@@ -19,9 +19,7 @@ permissions:
 jobs:
   gates:
     name: Gates
-    # The self-hosted Mac runner. The tests need a logged-in GUI session
-    # (status items, popovers, an end-to-end app launch).
-    runs-on: [self-hosted, macOS, ARM64, menu-bar-calendar]
+    runs-on: macos-15
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
