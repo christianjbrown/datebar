@@ -1,1 +1,1 @@
-Der Monat, eine Weltuhr und ein Tagezähler, mit einem Klick in der Menüleiste.
+Der Monat mit Kalenderwochen, eine Weltuhr, die sich vor- und zurückstellen lässt, und ein Tagezähler, der auch die Nächte kennt. Mit einem Klick in der Menüleiste.

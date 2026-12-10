@@ -1,1 +1,1 @@
-El mes, un reloj mundial y un contador de días, a un clic en la barra de menús.
+El mes con números de semana, un reloj mundial que puedes adelantar o atrasar y un contador de días que también cuenta las noches. A un clic en la barra de menús.

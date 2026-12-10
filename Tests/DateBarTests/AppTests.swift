@@ -9,10 +9,11 @@ func appTests() {
 
     // MARK: CalendarViewController
 
-    func makeController(_ now: Date = date(2026, 11, 18), strings: AppStrings = .english)
-        -> (CalendarViewController, FakeClock) {
+    func makeController(_ now: Date = date(2026, 11, 18), strings: AppStrings = .english,
+                        countdown: Countdowning? = nil) -> (CalendarViewController, FakeClock) {
         let clock = FakeClock(now)
-        return (CalendarViewController(clock: clock, calendar: calendar, strings: strings), clock)
+        let keeper = countdown ?? CountdownKeeper(store: FakeCountdownStore())
+        return (CalendarViewController(clock: clock, calendar: calendar, strings: strings, countdown: keeper), clock)
     }
     func titles(_ controller: CalendarViewController) -> [String] {
         controller.titleButtons.filter { !$0.isHidden }.map(\.title)
@@ -289,6 +290,106 @@ func appTests() {
         try expect(now >= before && now <= Date())
     }
 
+    // MARK: Countdown
+
+    let christmas = Day(year: 2026, month: 12, day: 25)
+    let tenth = Day(year: 2026, month: 12, day: 10)
+
+    t.run("Countdown", "counts the nights until the day") {
+        let countdown = Countdown(target: christmas)
+        try expectEqual(countdown.nights(from: tenth, calendar: calendar), 15)
+        try expectEqual(countdown.nights(from: christmas, calendar: calendar), 0)
+        try expectEqual(countdown.nights(from: Day(year: 2026, month: 12, day: 26), calendar: calendar), -1)
+        try expectEqual(Countdown(target: Day(year: 2027, month: 3, day: 29)).nights(from: Day(year: 2027, month: 3, day: 27), calendar: calendar),
+                        2, "a clock change in between makes no difference")
+    }
+    t.run("CountdownLabel", "says the nights, today on the day, and nothing once it has passed") {
+        let countdown = Countdown(target: christmas)
+        let label = CountdownLabel(countdown: countdown, today: tenth, strings: .english, calendar: calendar)!
+        try expectEqual(label.title, "15 nights")
+        try expectEqual(label.detail, "15 nights until 25 December")
+        let eve = CountdownLabel(countdown: countdown, today: Day(year: 2026, month: 12, day: 24), strings: .english,
+                                 calendar: calendar)!
+        try expectEqual(eve.title, "1 night")
+        let day = CountdownLabel(countdown: countdown, today: christmas, strings: .english, calendar: calendar)!
+        try expectEqual(day.title, "Today")
+        try expectEqual(day.detail, "Today · 25 December")
+        try expectEqual(CountdownLabel(countdown: countdown, today: Day(year: 2026, month: 12, day: 26),
+                                       strings: .english, calendar: calendar), nil)
+        var german = calendar
+        german.locale = Locale(identifier: "de_DE")
+        try expectEqual(CountdownLabel(countdown: countdown, today: tenth, strings: .german, calendar: german)!.detail,
+                        "15 Nächte bis 25. Dezember")
+    }
+    t.run("DefaultsCountdownStore", "saves, forgets and loads the day, and shrugs off junk") {
+        let settings = FakeDataSettings()
+        let store = DefaultsCountdownStore(settings: settings)
+        try expectEqual(store.load(), nil)
+        store.save(christmas)
+        try expectEqual(store.load(), christmas)
+        store.save(nil)
+        try expectEqual(store.load(), nil)
+        settings.values[DefaultsCountdownStore.key] = Data("junk".utf8)
+        try expectEqual(store.load(), nil)
+    }
+    t.run("CountdownKeeper", "starts from the saved day, and saves and reports each change") {
+        let store = FakeCountdownStore(christmas)
+        let keeper = CountdownKeeper(store: store)
+        try expectEqual(keeper.countdown, Countdown(target: christmas))
+        var changes = 0
+        keeper.addObserver { changes += 1 }
+        keeper.stop()
+        try expectEqual(keeper.countdown, nil)
+        try expectEqual(store.saved, nil)
+        keeper.start(to: tenth)
+        try expectEqual(keeper.countdown, Countdown(target: tenth))
+        try expectEqual(store.saved, tenth)
+        try expectEqual(changes, 2)
+    }
+    t.run("CalendarViewController", "offers a countdown to a day still to come, and a way to stop it") {
+        let keeper = CountdownKeeper(store: FakeCountdownStore())
+        let (controller, _) = makeController(date(2026, 12, 10), countdown: keeper)
+        _ = controller.view
+        try expect(controller.gridView(controller.grid, menuFor: tenth) == nil, "not today")
+        try expect(controller.gridView(controller.grid, menuFor: Day(year: 2026, month: 12, day: 1)) == nil, "not the past")
+        let menu = controller.gridView(controller.grid, menuFor: christmas)!
+        try expectEqual(menu.items.map(\.title), ["Count Down to 25 December"])
+        menu.performActionForItem(at: 0)
+        try expectEqual(keeper.countdown, Countdown(target: christmas))
+        try expectEqual(controller.gridView(controller.grid, menuFor: christmas)!.items.map(\.title),
+                        ["Stop Counting Down"], "already counting down to it")
+        let other = controller.gridView(controller.grid, menuFor: Day(year: 2026, month: 12, day: 31))!
+        try expectEqual(other.items.map(\.title), ["Count Down to 31 December", "Stop Counting Down"])
+        other.performActionForItem(at: 1)
+        try expectEqual(keeper.countdown, nil)
+    }
+
+    t.run("CalendarViewController", "shows the countdown under the calendar, or a muted hint") {
+        let keeper = CountdownKeeper(store: FakeCountdownStore())
+        let (controller, clock) = makeController(date(2026, 12, 10), countdown: keeper)
+        _ = controller.view
+        let line = controller.countdownLabel
+        try expectEqual(line.stringValue, "Right-click a date to count down")
+        try expectEqual(line.textColor, Palette.summaryHint)
+        try expectEqual(line.toolTip, nil)
+        keeper.start(to: christmas)
+        try expectEqual(line.stringValue, "15 nights until 25 December")
+        try expectEqual(line.textColor, Palette.summary)
+        try expectEqual(line.font, Palette.summaryCountFont)
+        try expectEqual(line.toolTip, "Right-click a date to change or stop the countdown")
+        clock.current = date(2026, 12, 25)
+        controller.refreshToday()
+        try expectEqual(line.stringValue, "Today · 25 December")
+        keeper.stop()
+        try expectEqual(line.stringValue, "Right-click a date to count down")
+    }
+    t.run("AppStrings", "the countdown hint fits under the calendar in every language") {
+        for (code, strings) in AppStrings.byLanguage {
+            let width = (strings.countdownHint as NSString).size(withAttributes: [.font: Palette.summaryFont]).width
+            try expect(width <= GridGeometry.standard.size.width, "\(code) is \(width) wide")
+        }
+    }
+
     // MARK: AppController
 
     @MainActor
@@ -303,15 +404,21 @@ func appTests() {
         let question = FakeQuestion()
         let events = FakeEvents()
         let activator = FakeActivator()
+        let clock = FakeClock(date(2026, 12, 10))
+        let countdownStore: FakeCountdownStore
+        let countdown: CountdownKeeper
         let controller: AppController
 
-        init() {
+        init(countdownTo day: Day? = nil) {
+            countdownStore = FakeCountdownStore(day)
+            countdown = CountdownKeeper(store: countdownStore)
             controller = AppController(dependencies: .init(
                 strings: .french, statusBar: NSStatusBar.system, presenter: presenter, today: today,
                 dayChanges: dayChanges, loginItem: loginItem,
                 launchAtLoginPrompt: LaunchAtLoginPrompt(loginItem: loginItem, settings: settings, question: question,
                                                          errorPresenter: errorPresenter),
-                menuPresenter: menuPresenter, errorPresenter: errorPresenter, events: events, activator: activator))
+                menuPresenter: menuPresenter, errorPresenter: errorPresenter, events: events, activator: activator,
+                clock: clock, calendar: gregorian(), countdown: countdown))
         }
 
         func tearDown() {
@@ -367,6 +474,36 @@ func appTests() {
         h.loginItem.error = FakeError()
         h.controller.toggleLaunchAtLogin()
         try expectEqual(h.errorPresenter.errors.count, 1)
+    }
+
+    t.run("AppController", "shows the nights left beside the icon, and follows the countdown") {
+        let h = Harness(countdownTo: christmas)
+        defer { h.tearDown() }
+        h.controller.start()
+        let button = h.controller.statusItem!.button!
+        try expectEqual(button.title, "15 nuits")
+        try expectEqual(button.imagePosition, .imageLeading)
+        try expectEqual(button.toolTip, "15 nuits avant le 25 December", "dates follow the region, here British")
+        h.countdown.stop()
+        try expectEqual(button.title, "")
+        try expectEqual(button.imagePosition, .imageOnly)
+        try expectEqual(button.toolTip, "Calendrier")
+        h.countdown.start(to: Day(year: 2026, month: 12, day: 11))
+        try expectEqual(button.title, "1 nuit")
+    }
+    t.run("AppController", "counts down each day and stops once the day has passed") {
+        let h = Harness(countdownTo: Day(year: 2026, month: 12, day: 11))
+        defer { h.tearDown() }
+        h.controller.start()
+        let button = h.controller.statusItem!.button!
+        h.clock.current = date(2026, 12, 11)
+        h.dayChanges.onChange!()
+        try expectEqual(button.title, "Aujourd’hui")
+        h.clock.current = date(2026, 12, 12)
+        h.dayChanges.onChange!()
+        try expectEqual(button.title, "")
+        try expectEqual(h.countdown.countdown, nil)
+        try expectEqual(h.countdownStore.saved, nil)
     }
 
     // MARK: AppDelegate, AppLauncher, AppComposition

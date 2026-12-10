@@ -31,6 +31,7 @@ It's free. Or build it yourself (see below).
 - Earliest time first, so it reads west to east and follows the sun. A city that's already in tomorrow (or still in yesterday) shows its weekday next to the time.
 - Every city wears its flag 🇦🇺, and a ☀️ or 🌙 says whether it's day or night there (6am to 6pm counts as day, since the clock knows time zones, not sunrises).
 - Drag the slider under the clocks to move them all up to 12 hours forwards or back, in quarter hours. Great for "when's a good time to call Sydney?". The button next to it says how far you've gone and snaps back to now.
+- Hit the copy button beside the slider and every clock lands on your clipboard in 24 hour time with its zone code, like `London 15:00 GMT · New York 10:00 EST · Tokyo 00:00 JST (Fri)`. Paste it straight into a chat 📋
 - Click the ⚙️ to edit: type in the field to find a city (suggestions say the country, so you know which Perth you're getting), use the arrow keys or the mouse to pick one and press Return to add it. The red minus buttons remove cities. Your list is remembered.
 - It knows a few hundred cities: big ones by name, plus the city behind every time zone on your Mac.
 - Times follow your 12 or 24 hour setting and tick over on the minute.
@@ -42,6 +43,7 @@ It's free. Or build it yourself (see below).
 - Follows the system light or dark theme, always. No setting for it.
 - Starts the week on whatever day your macOS region settings say.
 - Week numbers run down the left, counted your region's way: ISO weeks in the UK and most of Europe, the week with 1 January in it as week 1 in the US.
+- Right-click a day and pick "Count Down to 25 December". The menu bar shows how many nights are left, "15 nights", and the line under the calendar spells it out, "15 nights until 25 December", ticking down each day until it says "Today". With no countdown running, that line reminds you how to start one. Right-click any day again to stop it ⏳
 - The app icon is the same calendar on a blue tile, drawn from the same vector shape at every size when you build.
 - The first time it starts, it asks whether to open at login (yes, please 🙋). Right-click the icon to change your mind later, or to quit.
 - Available in English, German, French, Spanish, Dutch and Danish. Month and day names follow your Mac's language and region.
@@ -57,8 +59,10 @@ It's free. Or build it yourself (see below).
 | Back / forward | `‹` `›` buttons, scroll wheel, Page Up / Page Down. A month at a time on days, a year on months, six years on years |
 | Move the selected day | Arrow keys |
 | Count days | Click one date, then another |
+| Count down to a day | Right-click it |
 | Add a city | ⚙️, type, Return |
 | Check another time | Drag the slider under the clocks |
+| Share the times | The copy button beside the slider |
 | Close | `Esc` or click anywhere else |
 
 ## 💡 Tip

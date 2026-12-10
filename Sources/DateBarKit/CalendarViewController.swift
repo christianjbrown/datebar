@@ -26,6 +26,8 @@ public final class CalendarViewController: NSViewController, CalendarGridViewDel
     let grid = CalendarGridView()
     /// "Click two dates to count days", then the count.
     let summaryLabel = NSTextField(labelWithString: "")
+    /// "8 nights until 18 December", or how to start a countdown.
+    let countdownLabel = NSTextField(labelWithString: "")
     /// The title pieces: month name and year, just the year, or a range of years.
     let titleButtons = [makeTitleButton(tag: 0), makeTitleButton(tag: 1)]
     let previousButton: NSButton
@@ -35,13 +37,15 @@ public final class CalendarViewController: NSViewController, CalendarGridViewDel
     private let clock: Clock
     private let calendar: Calendar
     private let strings: AppStrings
+    private let countdown: Countdowning
     private(set) var state: CalendarState
     private var titleParts: [HeaderPart] = []
 
-    public init(clock: Clock, calendar: Calendar, strings: AppStrings) {
+    public init(clock: Clock, calendar: Calendar, strings: AppStrings, countdown: Countdowning) {
         self.clock = clock
         self.calendar = calendar
         self.strings = strings
+        self.countdown = countdown
         previousButton = Self.makeButton(symbol: "chevron.left", label: strings.previous, pointSize: 11)
         nextButton = Self.makeButton(symbol: "chevron.right", label: strings.next, pointSize: 11)
         state = CalendarState(today: Day(clock.now(), calendar: calendar))
@@ -72,7 +76,10 @@ public final class CalendarViewController: NSViewController, CalendarGridViewDel
         summaryLabel.alignment = .center
         summaryLabel.lineBreakMode = .byTruncatingTail
         summaryLabel.allowsDefaultTighteningForTruncation = true
-        let stack = NSStackView(views: [header, grid, summaryLabel])
+        countdownLabel.alignment = .center
+        countdownLabel.lineBreakMode = .byTruncatingTail
+        countdownLabel.allowsDefaultTighteningForTruncation = true
+        let stack = NSStackView(views: [header, grid, summaryLabel, countdownLabel])
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = Self.rowSpacing
@@ -83,12 +90,14 @@ public final class CalendarViewController: NSViewController, CalendarGridViewDel
         NSLayoutConstraint.activate([
             header.widthAnchor.constraint(equalTo: grid.widthAnchor),
             summaryLabel.widthAnchor.constraint(equalTo: grid.widthAnchor),
+            countdownLabel.widthAnchor.constraint(equalTo: grid.widthAnchor),
             stack.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: Self.horizontalInset),
             stack.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -Self.horizontalInset),
             stack.topAnchor.constraint(equalTo: container.topAnchor, constant: Self.verticalInset),
             stack.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -Self.verticalInset),
         ])
         view = container
+        countdown.addObserver { [weak self] in self?.render() }
         render()
     }
 
@@ -146,6 +155,32 @@ public final class CalendarViewController: NSViewController, CalendarGridViewDel
         apply(.step(steps))
     }
 
+    /// A day still to come can be counted down to, and a running countdown can be stopped.
+    func gridView(_ gridView: CalendarGridView, menuFor day: Day) -> NSMenu? {
+        let menu = NSMenu()
+        if day > state.today && countdown.countdown?.target != day {
+            let title = String(format: strings.countDownTo, CountdownLabel.date(day, calendar: calendar))
+            let item = NSMenuItem(title: title, action: #selector(countDownClicked(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = day
+            menu.addItem(item)
+        }
+        if countdown.countdown != nil {
+            let item = NSMenuItem(title: strings.stopCountdown, action: #selector(stopCountdownClicked), keyEquivalent: "")
+            item.target = self
+            menu.addItem(item)
+        }
+        return menu.items.isEmpty ? nil : menu
+    }
+
+    @objc func countDownClicked(_ sender: NSMenuItem) {
+        countdown.start(to: sender.representedObject as! Day)
+    }
+
+    @objc func stopCountdownClicked() {
+        countdown.stop()
+    }
+
     // MARK: Private
 
     private func apply(_ command: CalendarCommand) {
@@ -166,6 +201,13 @@ public final class CalendarViewController: NSViewController, CalendarGridViewDel
         summaryLabel.stringValue = summary.text
         summaryLabel.font = summary.isCount ? Palette.summaryCountFont : Palette.summaryFont
         summaryLabel.textColor = summary.isCount ? Palette.summary : Palette.summaryHint
+        let label = countdown.countdown.flatMap {
+            CountdownLabel(countdown: $0, today: state.today, strings: strings, calendar: calendar)
+        }
+        countdownLabel.stringValue = label?.detail ?? strings.countdownHint
+        countdownLabel.font = label == nil ? Palette.summaryFont : Palette.summaryCountFont
+        countdownLabel.textColor = label == nil ? Palette.summaryHint : Palette.summary
+        countdownLabel.toolTip = label == nil ? nil : strings.countdownChangeHint
     }
 
     private static func makeTitleButton(tag: Int) -> NSButton {

@@ -1,1 +1,1 @@
-calendrier,horloge mondiale,fuseau horaire,compteur,jours,jours ouvrés,barre des menus,mois,date
+calendrier,fuseau horaire,compteur,jours,jours ouvrés,numéro de semaine,nuits,barre des menus,date

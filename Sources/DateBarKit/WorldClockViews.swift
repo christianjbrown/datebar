@@ -165,20 +165,36 @@ final class SuggestionView: NSView {
     }
 }
 
-/// Under the cities: a slider that moves every clock up to twelve hours either way from now,
-/// and a button that says how far, and brings the clocks back to now when clicked.
+/// Under the cities: a slider that moves every clock up to twelve hours either way from now, a
+/// button that copies the times as text, and a button that says how far the clocks have moved
+/// and brings them back to now when clicked.
 final class TimeShiftView: NSStackView {
     /// Both sides of now.
     static let sides = 2
+    static let copySymbol = "doc.on.doc"
+    static let copiedSymbol = "checkmark"
+    static let copyPointSize: CGFloat = 11
 
     let slider: NSSlider
+    let copyButton: NSButton
     let nowButton: NSButton
+    private let copyDescription: String
+    private let copiedDescription: String
 
-    init(description: String, target: AnyObject, sliderAction: Selector, nowAction: Selector) {
+    init(strings: AppStrings, target: AnyObject, sliderAction: Selector, copyAction: Selector, nowAction: Selector) {
+        let description = strings.shiftTime
         let limit = Double(WorldClockState.shiftLimit)
         slider = NSSlider(value: 0, minValue: -limit, maxValue: limit, target: target, action: sliderAction)
+        copyButton = NSButton(image: Self.symbol(Self.copySymbol, description: strings.copyTimes),
+                              target: target, action: copyAction)
         nowButton = NSButton(title: "", target: target, action: nowAction)
+        copyDescription = strings.copyTimes
+        copiedDescription = strings.copied
         super.init(frame: .zero)
+        copyButton.isBordered = false
+        copyButton.contentTintColor = .secondaryLabelColor
+        copyButton.toolTip = copyDescription
+        copyButton.widthAnchor.constraint(equalToConstant: WorldClockStyle.buttonSide).isActive = true
         slider.controlSize = .small
         slider.isContinuous = true
         slider.numberOfTickMarks = WorldClockState.shiftHours * Self.sides / WorldClockStyle.shiftTickHours + 1
@@ -189,6 +205,7 @@ final class TimeShiftView: NSStackView {
         nowButton.alignment = .right
         nowButton.widthAnchor.constraint(equalToConstant: WorldClockStyle.shiftButtonWidth).isActive = true
         addArrangedSubview(slider)
+        addArrangedSubview(copyButton)
         addArrangedSubview(nowButton)
         spacing = WorldClockStyle.itemSpacing
     }
@@ -198,10 +215,24 @@ final class TimeShiftView: NSStackView {
         return nil
     }
 
+    /// The copy button turns into a tick until the clocks next change.
+    func showCopied() {
+        copyButton.image = Self.symbol(Self.copiedSymbol, description: copiedDescription)
+        copyButton.toolTip = copiedDescription
+    }
+
     func show(shift: Int, now: String) {
+        copyButton.image = Self.symbol(Self.copySymbol, description: copyDescription)
+        copyButton.toolTip = copyDescription
         slider.integerValue = shift
         nowButton.title = TimeShiftLabel(shift: shift, now: now).text
         nowButton.isEnabled = shift != 0
         nowButton.toolTip = shift != 0 ? now : nil
+    }
+
+    private static func symbol(_ name: String, description: String) -> NSImage {
+        let configuration = NSImage.SymbolConfiguration(pointSize: copyPointSize, weight: .semibold)
+        return NSImage(systemSymbolName: name, accessibilityDescription: description)!
+            .withSymbolConfiguration(configuration)!
     }
 }

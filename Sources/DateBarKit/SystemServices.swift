@@ -30,6 +30,13 @@ public protocol DataSettingsStore: AnyObject {
     func set(_ value: Any?, forKey key: String)
 }
 
+/// Somewhere to put text for the user to paste.
+@MainActor
+public protocol TextPasteboard: AnyObject {
+    @discardableResult func clearContents() -> Int
+    @discardableResult func setString(_ string: String, forType dataType: NSPasteboard.PasteboardType) -> Bool
+}
+
 @MainActor
 public protocol EventSource: AnyObject {
     var currentEvent: NSEvent? { get }
@@ -48,6 +55,7 @@ public protocol ApplicationRunning: AnyObject {
 }
 
 extension NSStatusBar: StatusBarProviding {}
+extension NSPasteboard: TextPasteboard {}
 extension SMAppService: LoginItemService {}
 extension UserDefaults: SettingsStore {}
 extension UserDefaults: DataSettingsStore {}

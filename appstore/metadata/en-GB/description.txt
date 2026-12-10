@@ -11,10 +11,12 @@ World clock
 • Times follow your 12 or 24 hour setting.
 • Your own time sits among the cities in bold, every city has its flag, and a sun or moon shows whether it's day or night there.
 • Drag the slider under the clocks to move them all up to 12 hours forwards or back. Handy for finding a time that suits everyone.
+• The copy button next to the slider puts every time on your clipboard, in 24 hour time with each zone's code, ready to paste into a message: "London 15:00 GMT · New York 10:00 EST · Tokyo 00:00 JST (Fri)".
 
 The calendar
 • Today is highlighted, and the week starts on the day your region settings say.
 • Week numbers run down the side, counted the way your region counts them.
+• Right-click a day to count down to it. The menu bar and the line under the calendar show the nights left, like "15 nights", until the day arrives.
 • Click the month name to see the whole year, or the year to pick another one.
 • Arrow keys, Page Up and Page Down, the scroll wheel or the arrow buttons get you around.
 • Follows light and dark mode.

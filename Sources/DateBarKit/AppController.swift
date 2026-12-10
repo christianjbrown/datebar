@@ -16,11 +16,15 @@ public final class AppController: NSObject {
         let errorPresenter: ErrorPresenting
         let events: EventSource
         let activator: AppActivating
+        let clock: Clock
+        let calendar: Calendar
+        let countdown: Countdowning
 
         public init(strings: AppStrings, statusBar: StatusBarProviding, presenter: CalendarPresenting, today: TodayRefreshing,
                     dayChanges: DayChangeSource, loginItem: LoginItemService,
                     launchAtLoginPrompt: LaunchAtLoginPrompt, menuPresenter: MenuPresenting,
-                    errorPresenter: ErrorPresenting, events: EventSource, activator: AppActivating) {
+                    errorPresenter: ErrorPresenting, events: EventSource, activator: AppActivating,
+                    clock: Clock, calendar: Calendar, countdown: Countdowning) {
             self.strings = strings
             self.statusBar = statusBar
             self.presenter = presenter
@@ -32,6 +36,9 @@ public final class AppController: NSObject {
             self.errorPresenter = errorPresenter
             self.events = events
             self.activator = activator
+            self.clock = clock
+            self.calendar = calendar
+            self.countdown = countdown
         }
     }
 
@@ -54,7 +61,12 @@ public final class AppController: NSObject {
         button.action = #selector(statusItemClicked(_:))
         button.sendAction(on: [.leftMouseUp, .rightMouseUp])
         statusItem = item
-        dependencies.dayChanges.start { [weak self] in self?.dependencies.today.refreshToday() }
+        dependencies.countdown.addObserver { [weak self] in self?.showCountdown() }
+        showCountdown()
+        dependencies.dayChanges.start { [weak self] in
+            self?.dependencies.today.refreshToday()
+            self?.showCountdown()
+        }
         dependencies.launchAtLoginPrompt.apply()
     }
 
@@ -81,6 +93,27 @@ public final class AppController: NSObject {
         } catch {
             dependencies.errorPresenter.present(error)
         }
+    }
+
+    /// The nights left beside the icon, or just the icon. A countdown whose day has passed stops.
+    func showCountdown() {
+        let button = statusItem!.button!
+        let today = Day(dependencies.clock.now(), calendar: dependencies.calendar)
+        let label = dependencies.countdown.countdown.flatMap {
+            CountdownLabel(countdown: $0, today: today, strings: dependencies.strings, calendar: dependencies.calendar)
+        }
+        guard let label else {
+            button.title = ""
+            button.imagePosition = .imageOnly
+            button.toolTip = dependencies.strings.calendar
+            if dependencies.countdown.countdown != nil {
+                dependencies.countdown.stop()
+            }
+            return
+        }
+        button.title = label.title
+        button.imagePosition = .imageLeading
+        button.toolTip = label.detail
     }
 
     private func showMenu() {

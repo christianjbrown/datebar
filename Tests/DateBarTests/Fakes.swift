@@ -116,6 +116,16 @@ final class FakeGridDelegate: CalendarGridViewDelegate {
     func gridView(_ gridView: CalendarGridView, didRequest command: CalendarCommand) { commands.append(command) }
     func gridView(_ gridView: CalendarGridView, handle key: Key) -> Bool { keys.append(key); return handles }
     func gridView(_ gridView: CalendarGridView, didScroll steps: Int) { scrolled.append(steps) }
+    private(set) var menuDays: [Day] = []
+    func gridView(_ gridView: CalendarGridView, menuFor day: Day) -> NSMenu? { menuDays.append(day); return NSMenu() }
+}
+
+final class FakeCountdownStore: CountdownStore {
+    var saved: Day?
+    private(set) var saveCount = 0
+    init(_ saved: Day? = nil) { self.saved = saved }
+    func load() -> Day? { saved }
+    func save(_ day: Day?) { saved = day; saveCount += 1 }
 }
 
 /// Catches keys that the grid passes up the responder chain.
@@ -140,6 +150,21 @@ final class FakeDataSettings: DataSettingsStore {
 }
 
 @MainActor
+final class FakePasteboard: TextPasteboard {
+    private(set) var string: String?
+    private(set) var clears = 0
+    func clearContents() -> Int {
+        clears += 1
+        string = nil
+        return clears
+    }
+    func setString(_ string: String, forType dataType: NSPasteboard.PasteboardType) -> Bool {
+        self.string = dataType == .string ? string : nil
+        return true
+    }
+}
+
+@MainActor
 final class FakeTicker: Ticking {
     private(set) var tick: (@MainActor () -> Void)?
     func start(_ tick: @escaping @MainActor () -> Void) { self.tick = tick }
@@ -148,12 +173,14 @@ final class FakeTicker: Ticking {
 /// A world clock with fakes around it, at the given moment.
 @MainActor
 func makeWorldClock(_ now: Date = date(2026, 11, 18), store: FakeCityStore = FakeCityStore(),
-                    strings: AppStrings = .english, calendar: Calendar = gregorian())
+                    strings: AppStrings = .english, calendar: Calendar = gregorian(),
+                    pasteboard: FakePasteboard? = nil)
     -> (WorldClockViewController, FakeClock, FakeTicker) {
     let clock = FakeClock(now)
     let ticker = FakeTicker()
     let controller = WorldClockViewController(dependencies: .init(
         clock: clock, calendar: calendar, strings: strings,
-        catalogue: .standard(knownIdentifiers: TimeZone.knownTimeZoneIdentifiers), store: store, ticker: ticker))
+        catalogue: .standard(knownIdentifiers: TimeZone.knownTimeZoneIdentifiers), store: store, ticker: ticker,
+        pasteboard: pasteboard ?? FakePasteboard()))
     return (controller, clock, ticker)
 }

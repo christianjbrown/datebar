@@ -11,10 +11,12 @@ Reloj mundial
 • Las horas siguen tu ajuste de 12 o 24 horas.
 • Tu propia hora aparece en negrita entre las ciudades, cada ciudad lleva su bandera, y un sol o una luna indica si allí es de día o de noche.
 • Arrastra el control bajo los relojes para adelantarlos o atrasarlos todos hasta 12 horas. Muy útil para encontrar una hora que convenga a todos.
+• El botón de copiar junto al control pone todas las horas en el portapapeles, en formato de 24 horas con el código de cada zona, listas para pegar en un mensaje.
 
 El calendario
 • El día de hoy aparece resaltado, y la semana empieza el día que indique tu configuración regional.
 • Los números de semana aparecen al lado, contados según las reglas de tu región.
+• Haz clic derecho en un día para iniciar una cuenta atrás. La barra de menús y la línea bajo el calendario muestran las noches que faltan, como «15 noches», hasta que llegue el día.
 • Haz clic en el nombre del mes para ver todo el año, o en el año para elegir otro.
 • Las flechas, Re Pág y Av Pág, la rueda del ratón o los botones de flecha pasan los meses.
 • Se adapta al modo claro y al oscuro.

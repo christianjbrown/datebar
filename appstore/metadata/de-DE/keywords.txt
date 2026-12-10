@@ -1,1 +1,1 @@
-Kalender,Weltuhr,Zeitzone,Tagezähler,Tage zählen,Arbeitstage,Menüleiste,Monat,Datum,Uhrzeit
+Zeitzone,Tagezähler,Tage zählen,Arbeitstage,Kalenderwoche,Nächte,Menüleiste,Monat,Datum,Uhrzeit

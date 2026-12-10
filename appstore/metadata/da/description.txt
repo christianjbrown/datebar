@@ -11,10 +11,12 @@ Verdensur
 • Klokkeslættene følger din 12- eller 24-timers indstilling.
 • Dit eget klokkeslæt står med fed mellem byerne, hver by har sit flag, og en sol eller måne viser, om det er dag eller nat der.
 • Træk skyderen under urene for at stille dem alle op til 12 timer frem eller tilbage. Praktisk, når I skal finde et tidspunkt, der passer alle.
+• Kopiknappen ved siden af skyderen lægger alle tiderne i udklipsholderen, i 24-timersformat med hver tidszones kode, klar til at sætte ind i en besked.
 
 Kalenderen
 • Dagen i dag er fremhævet, og ugen starter på den dag, dine områdeindstillinger siger.
 • Ugenumre står i siden, talt efter reglerne i dit område.
+• Højreklik på en dag for at tælle ned til den. Menulinjen og linjen under kalenderen viser, hvor mange nætter der er tilbage, fx “15 nætter”, indtil dagen kommer.
 • Klik på månedens navn for at se hele året, eller på året for at vælge et andet.
 • Piletasterne, Page Up og Page Down, rullehjulet eller pileknapperne bladrer gennem månederne.
 • Følger lys og mørk tilstand.

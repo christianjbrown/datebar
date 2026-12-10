@@ -1,1 +1,1 @@
-The month, a world clock and a day counter, one click away in your menu bar.
+The month with week numbers, a world clock you can slide through time, and a day counter that knows the nights. One click away in your menu bar.

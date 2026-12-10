@@ -216,6 +216,54 @@ func worldClockCoreTests() {
         try expectEqual(TimeShiftLabel(shift: -105, now: "Now").text, "\u{2212}1:45")
         try expectEqual(TimeShiftLabel(shift: 720, now: "Now").text, "+12:00")
     }
+
+    // MARK: ZoneCode and SharedTimes
+
+    t.run("ZoneCode", "follows the time of year and falls back to the offset from GMT") {
+        let code = ZoneCode()
+        func zone(_ id: String) -> TimeZone { TimeZone(identifier: id)! }
+        try expectEqual(code.code(for: zone("Europe/London"), at: date(2026, 1, 15)), "GMT")
+        try expectEqual(code.code(for: zone("Europe/London"), at: date(2026, 7, 15)), "BST")
+        try expectEqual(code.code(for: zone("America/New_York"), at: date(2026, 1, 15)), "EST")
+        try expectEqual(code.code(for: zone("Australia/Sydney"), at: date(2026, 1, 15)), "AEDT")
+        try expectEqual(code.code(for: zone("Asia/Tokyo"), at: date(2026, 7, 15)), "JST")
+        try expectEqual(code.code(for: zone("Asia/Dubai"), at: date(2026, 7, 15)), "GMT+4")
+        try expectEqual(code.code(for: zone("Asia/Kathmandu"), at: date(2026, 7, 15)), "GMT+5:45")
+        try expectEqual(code.code(for: zone("Etc/GMT+3"), at: date(2026, 7, 15)), "GMT-3", "a zone not in the table")
+        try expectEqual(code.code(for: zone("UTC"), at: date(2026, 7, 15)), "GMT")
+        try expectEqual(ZoneCode.offsetCode(-9000), "GMT-2:30")
+        try expectEqual(code.code(for: zone("Etc/GMT-4"), at: date(2026, 7, 15)), "GMT+4")
+    }
+    t.run("SharedTimes", "writes every clock in 24 hour time with its zone code, the user's place once") {
+        let calendar = gregorian()
+        let clock = WorldClock(calendar: calendar, currentLocationName: "Current location")
+        let moment = date(2026, 11, 18, hour: 12)
+        let rows = clock.rows(for: City.defaults, at: moment, today: moment)
+        try expectEqual(SharedTimes(calendar: calendar, fallbackName: "Here").text(for: rows, at: moment),
+                        "San Francisco 04:00 PST · New York 07:00 EST · São Paulo 09:00 GMT-3 · London 12:00 GMT"
+                            + " · Berlin 13:00 CET · Singapore 20:00 GMT+8 · Sydney 23:00 AEDT")
+    }
+    t.run("SharedTimes", "gives the weekday where it is another day, at the moment the slider shows") {
+        let calendar = gregorian()
+        let clock = WorldClock(calendar: calendar, currentLocationName: "Current location")
+        let now = date(2026, 11, 18, hour: 12)
+        let moment = now.addingTimeInterval(11 * 3600)
+        let cities = [city("Tokyo"), city("New York")]
+        let rows = clock.rows(for: cities, at: moment, today: now)
+        try expectEqual(SharedTimes(calendar: calendar, fallbackName: "Here").text(for: rows, at: moment),
+                        "New York 18:00 EST · London 23:00 GMT · Tokyo 08:00 JST (Thu)")
+    }
+    t.run("SharedTimes", "names a place that is not a city by the fallback, and skips a zone that is gone") {
+        var calendar = gregorian()
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        let moment = date(2026, 11, 18, hour: 12)
+        let rows = [WorldClockRow(city: City(name: "UTC", timeZoneIdentifier: "UTC"), time: "", isDaytime: true,
+                                  weekday: nil, isCurrentLocation: true),
+                    WorldClockRow(city: City(name: "Nowhere", timeZoneIdentifier: "Not/AZone"), time: "",
+                                  isDaytime: true, weekday: nil)]
+        try expectEqual(SharedTimes(calendar: calendar, fallbackName: "Here").text(for: rows, at: moment),
+                        "Here 12:00 GMT")
+    }
 }
 
 @MainActor
@@ -228,7 +276,7 @@ func worldClockKitTests() {
         let ticker = MinuteTicker(clock: SystemClock(), period: 0.05)
         var ticks = 0
         ticker.start { ticks += 1 }
-        spinRunLoop(0.3)
+        spinRunLoop(until: { ticks >= 2 })
         try expect(ticks >= 2, "ticked \(ticks) times")
         ticker.stop()
         try expect(ticker.timer == nil)
@@ -429,7 +477,8 @@ func worldClockKitTests() {
     }
     t.run("WorldClockViewController", "keeps the slider still in the popover from one end to the other") {
         let clock = FakeClock(date(2026, 11, 18))
-        let calendarController = CalendarViewController(clock: clock, calendar: gregorian(), strings: .english)
+        let calendarController = CalendarViewController(clock: clock, calendar: gregorian(), strings: .english,
+                                                            countdown: CountdownKeeper(store: FakeCountdownStore()))
         let (worldClock, _, _) = makeWorldClock(date(2026, 11, 18, hour: 12))
         let content = PopoverContentViewController(worldClock: worldClock, calendar: calendarController)
         let anchor = hostWindow(for: NSView(), size: NSSize(width: 50, height: 50))
@@ -454,6 +503,24 @@ func worldClockKitTests() {
     }
     t.run("TimeShiftView", "is never built from a nib") {
         try expect(TimeShiftView(coder: NSCoder()) == nil)
+    }
+    t.run("WorldClockViewController", "copies the times the clocks show, and ticks until they change") {
+        let pasteboard = FakePasteboard()
+        let (controller, _, ticker) = makeWorldClock(date(2026, 11, 18, hour: 12), pasteboard: pasteboard)
+        _ = controller.view
+        let copy = controller.timeShift.copyButton
+        try expectEqual(copy.toolTip, "Copy the times to share")
+        controller.timeShift.slider.integerValue = 60
+        controller.sliderMoved()
+        copy.performClick(nil)
+        try expectEqual(pasteboard.clears, 1)
+        try expect(pasteboard.string!.hasPrefix("San Francisco 05:00 PST · "), pasteboard.string!)
+        try expect(pasteboard.string!.contains("London 13:00 GMT"))
+        try expectEqual(copy.toolTip, "Copied")
+        try expectEqual(copy.image?.accessibilityDescription, "Copied")
+        ticker.tick?()
+        try expectEqual(copy.toolTip, "Copy the times to share")
+        try expectEqual(copy.image?.accessibilityDescription, "Copy the times to share")
     }
     t.run("WorldClockViewController", "puts editing away when the popover opens again") {
         let (controller, _, _) = makeWorldClock()
@@ -496,7 +563,8 @@ func worldClockKitTests() {
     t.run("PopoverContentViewController", "stacks the world clock over the calendar") {
         try expect(PopoverContentViewController(coder: NSCoder()) == nil)
         let clock = FakeClock(date(2026, 11, 18))
-        let calendarController = CalendarViewController(clock: clock, calendar: gregorian(), strings: .english)
+        let calendarController = CalendarViewController(clock: clock, calendar: gregorian(), strings: .english,
+                                                            countdown: CountdownKeeper(store: FakeCountdownStore()))
         let (worldClock, worldTime, _) = makeWorldClock()
         let content = PopoverContentViewController(worldClock: worldClock, calendar: calendarController)
         let window = hostWindow(for: content.view, size: NSSize(width: 230, height: 500))

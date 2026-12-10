@@ -8,6 +8,8 @@ protocol CalendarGridViewDelegate: AnyObject {
     /// Returns false when the key is not a calendar shortcut, so it can travel up the responder chain.
     func gridView(_ gridView: CalendarGridView, handle key: Key) -> Bool
     func gridView(_ gridView: CalendarGridView, didScroll steps: Int)
+    /// The menu for a right click on a day, or nil for none.
+    func gridView(_ gridView: CalendarGridView, menuFor day: Day) -> NSMenu?
 }
 
 /// Draws the current page (a month of days, or a month or year picker) and reports
@@ -144,6 +146,11 @@ final class CalendarGridView: NSView {
     override func mouseDown(with event: NSEvent) {
         guard let page, let index = cellIndex(for: event) else { return }
         delegate?.gridView(self, didRequest: page.command(at: index))
+    }
+
+    override func menu(for event: NSEvent) -> NSMenu? {
+        guard case .days(let grid, _, _, _)? = page, let index = cellIndex(for: event) else { return nil }
+        return delegate?.gridView(self, menuFor: grid.days[index])
     }
 
     override func keyDown(with event: NSEvent) {

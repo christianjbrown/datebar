@@ -11,10 +11,12 @@ Horloge mondiale
 • Les heures suivent votre réglage 12 ou 24 heures.
 • Votre propre heure figure en gras parmi les villes, chaque ville a son drapeau, et un soleil ou une lune indique s’il y fait jour ou nuit.
 • Faites glisser le curseur sous les horloges pour les avancer ou les reculer toutes jusqu’à 12 heures. Pratique pour trouver une heure qui convient à tout le monde.
+• Le bouton de copie à côté du curseur place toutes les heures dans le presse-papiers, au format 24 heures avec le code de chaque fuseau, prêtes à coller dans un message.
 
 Le calendrier
 • Aujourd’hui est mis en évidence, et la semaine commence le jour indiqué par vos réglages de région.
 • Les numéros de semaine s’affichent sur le côté, comptés selon les règles de votre région.
+• Faites un clic droit sur un jour pour lancer un compte à rebours. La barre des menus et la ligne sous le calendrier affichent les nuits restantes, comme « 15 nuits », jusqu’au jour venu.
 • Cliquez sur le nom du mois pour voir toute l’année, ou sur l’année pour en choisir une autre.
 • Les flèches, Page précédente et Page suivante, la molette ou les boutons fléchés font défiler les mois.
 • Suit le mode clair et le mode sombre.
