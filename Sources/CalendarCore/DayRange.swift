@@ -19,13 +19,18 @@ public struct DayRange: Equatable {
     }
 }
 
-/// How many days a range covers, and how many of those are weekdays.
+/// How many days a range covers, the nights between them, and how many of the days are weekdays.
 /// Which days are the weekend comes from the calendar's region.
 public struct DayCount: Equatable {
     public static let daysPerWeek = 7
 
     public let days: Int
     public let weekdays: Int
+
+    /// One fewer than the days: a stay from the first date to the last.
+    public var nights: Int {
+        days - 1
+    }
 
     public init(days: Int, weekdays: Int) {
         self.days = days

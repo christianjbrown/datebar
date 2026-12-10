@@ -40,6 +40,7 @@ public struct AppStrings: Equatable {
     public let rangeHint: String
     public let rangePending: String
     public let days: PluralNoun
+    public let nights: PluralNoun
     public let weekdays: PluralNoun
     /// Read out for the sun beside a city's time.
     public let daytime: String
@@ -53,12 +54,13 @@ public struct AppStrings: Equatable {
     /// Read out for the slider that moves every clock forwards or back.
     public let shiftTime: String
 
-    /// Sits between the day count and the weekday count.
+    /// Sits between the counts.
     public static let summarySeparator = " · "
 
-    /// "12 days · 8 weekdays".
+    /// "12 days · 11 nights · 8 weekdays".
     public func summary(_ count: DayCount, locale: Locale?) -> String {
-        days.counted(count.days, locale: locale) + Self.summarySeparator + weekdays.counted(count.weekdays, locale: locale)
+        [days.counted(count.days, locale: locale), nights.counted(count.nights, locale: locale),
+         weekdays.counted(count.weekdays, locale: locale)].joined(separator: Self.summarySeparator)
     }
 
     public static let english = AppStrings(
@@ -70,7 +72,8 @@ public struct AppStrings: Equatable {
         yes: "Yes", no: "No",
         worldClock: "World Clock", editCities: "Edit Cities", addCity: "Add a city", remove: "Remove",
         rangeHint: "Click two dates to count days", rangePending: "Now click the end date",
-        days: PluralNoun(one: "day", other: "days"), weekdays: PluralNoun(one: "weekday", other: "weekdays"),
+        days: PluralNoun(one: "day", other: "days"), nights: PluralNoun(one: "night", other: "nights"),
+        weekdays: PluralNoun(one: "weekday", other: "weekdays"),
         daytime: "Daytime", nighttime: "Night-time",
         currentLocation: "Current location", now: "Now", shiftTime: "Move the clocks forwards or back")
 
@@ -83,7 +86,8 @@ public struct AppStrings: Equatable {
         yes: "Ja", no: "Nein",
         worldClock: "Weltuhr", editCities: "Städte bearbeiten", addCity: "Stadt hinzufügen", remove: "Entfernen",
         rangeHint: "Zum Zählen zwei Daten anklicken", rangePending: "Jetzt das Enddatum anklicken",
-        days: PluralNoun(one: "Tag", other: "Tage"), weekdays: PluralNoun(one: "Arbeitstag", other: "Arbeitstage"),
+        days: PluralNoun(one: "Tag", other: "Tage"), nights: PluralNoun(one: "Nacht", other: "Nächte"),
+        weekdays: PluralNoun(one: "Arbeitstag", other: "Arbeitstage"),
         daytime: "Tag", nighttime: "Nacht",
         currentLocation: "Aktueller Ort", now: "Jetzt", shiftTime: "Uhren vor- oder zurückstellen")
 
@@ -97,7 +101,8 @@ public struct AppStrings: Equatable {
         worldClock: "Horloge mondiale", editCities: "Modifier les villes", addCity: "Ajouter une ville",
         remove: "Supprimer",
         rangeHint: "Cliquez deux dates pour compter", rangePending: "Cliquez sur la date de fin",
-        days: PluralNoun(one: "jour", other: "jours"), weekdays: PluralNoun(one: "jour ouvré", other: "jours ouvrés"),
+        days: PluralNoun(one: "jour", other: "jours"), nights: PluralNoun(one: "nuit", other: "nuits"),
+        weekdays: PluralNoun(one: "jour ouvré", other: "jours ouvrés"),
         daytime: "Jour", nighttime: "Nuit",
         currentLocation: "Position actuelle", now: "Maintenant", shiftTime: "Avancer ou reculer les horloges")
 
@@ -111,6 +116,7 @@ public struct AppStrings: Equatable {
         worldClock: "Reloj mundial", editCities: "Editar ciudades", addCity: "Añadir una ciudad", remove: "Eliminar",
         rangeHint: "Pulsa dos fechas para contarlas", rangePending: "Ahora pulsa la fecha final",
         days: PluralNoun(one: "día", other: "días"),
+        nights: PluralNoun(one: "noche", other: "noches"),
         weekdays: PluralNoun(one: "día laborable", other: "días laborables"),
         daytime: "Día", nighttime: "Noche",
         currentLocation: "Ubicación actual", now: "Ahora", shiftTime: "Adelantar o atrasar los relojes")
@@ -124,7 +130,8 @@ public struct AppStrings: Equatable {
         yes: "Ja", no: "Nee",
         worldClock: "Wereldklok", editCities: "Steden wijzigen", addCity: "Stad toevoegen", remove: "Verwijder",
         rangeHint: "Klik twee datums om te tellen", rangePending: "Klik nu op de einddatum",
-        days: PluralNoun(one: "dag", other: "dagen"), weekdays: PluralNoun(one: "werkdag", other: "werkdagen"),
+        days: PluralNoun(one: "dag", other: "dagen"), nights: PluralNoun(one: "nacht", other: "nachten"),
+        weekdays: PluralNoun(one: "werkdag", other: "werkdagen"),
         daytime: "Dag", nighttime: "Nacht",
         currentLocation: "Huidige locatie", now: "Nu", shiftTime: "Klokken vooruit of terug zetten")
 
@@ -137,7 +144,8 @@ public struct AppStrings: Equatable {
         yes: "Ja", no: "Nej",
         worldClock: "Verdensur", editCities: "Rediger byer", addCity: "Tilføj en by", remove: "Fjern",
         rangeHint: "Klik på to datoer for at tælle", rangePending: "Klik nu på slutdatoen",
-        days: PluralNoun(one: "dag", other: "dage"), weekdays: PluralNoun(one: "hverdag", other: "hverdage"),
+        days: PluralNoun(one: "dag", other: "dage"), nights: PluralNoun(one: "nat", other: "nætter"),
+        weekdays: PluralNoun(one: "hverdag", other: "hverdage"),
         daytime: "Dag", nighttime: "Nat",
         currentLocation: "Nuværende placering", now: "Nu", shiftTime: "Stil urene frem eller tilbage")
 
