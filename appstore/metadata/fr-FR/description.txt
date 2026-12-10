@@ -1,7 +1,7 @@
 Un petit calendrier pour la barre des menus, avec une horloge mondiale au-dessus et un compteur de jours en dessous. Cliquez sur l’icône, voyez le mois et l’heure partout dans le monde, cliquez ailleurs.
 
 Compter les jours
-• Cliquez sur une date, puis sur une autre. La ligne sous le calendrier indique combien de jours cela fait et combien sont des jours ouvrés, les deux bouts compris. Pratique pour les préavis, les vacances et les échéances.
+• Cliquez sur une date, puis sur une autre. La ligne sous le calendrier indique combien de jours et de nuits cela fait, et combien de jours sont ouvrés, les deux bouts compris. Pratique pour les préavis, les vacances et les échéances.
 • Fonctionne d’un mois ou d’une année à l’autre, et le week-end suit votre région.
 
 Horloge mondiale

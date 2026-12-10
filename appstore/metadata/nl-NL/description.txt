@@ -1,7 +1,7 @@
 Een kleine kalender voor je menubalk, met een wereldklok erboven en een dagenteller eronder. Klik op het symbool, bekijk de maand en de tijd overal ter wereld, klik weg.
 
 Dagen tellen
-• Klik op een datum en dan op nog een. De regel onder de kalender vertelt hoeveel dagen dat zijn en hoeveel daarvan werkdagen, beide kanten meegeteld. Handig voor opzegtermijnen, vakanties en deadlines.
+• Klik op een datum en dan op nog een. De regel onder de kalender vertelt hoeveel dagen en nachten dat zijn en hoeveel van de dagen werkdagen, beide kanten meegeteld. Handig voor opzegtermijnen, vakanties en deadlines.
 • Werkt over maanden en jaren heen, en het weekend volgt je regio.
 
 Wereldklok

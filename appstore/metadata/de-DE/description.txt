@@ -1,7 +1,7 @@
 Ein kleiner Kalender für die Menüleiste, mit einer Weltuhr darüber und einem Tagezähler darunter. Auf das Symbol klicken, den Monat und die Uhrzeit in aller Welt sehen, wegklicken.
 
 Tage zählen
-• Ein Datum anklicken, dann ein zweites. Die Zeile unter dem Kalender zeigt, wie viele Tage das sind und wie viele davon Arbeitstage, beide Enden mitgezählt. Praktisch für Kündigungsfristen, Urlaub und Abgabetermine.
+• Ein Datum anklicken, dann ein zweites. Die Zeile unter dem Kalender zeigt, wie viele Tage und Nächte das sind und wie viele der Tage Arbeitstage, beide Enden mitgezählt. Praktisch für Kündigungsfristen, Urlaub und Abgabetermine.
 • Funktioniert über Monate und Jahre hinweg, und das Wochenende richtet sich nach der Region.
 
 Weltuhr
