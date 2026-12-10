@@ -9,6 +9,8 @@ Reloj mundial
 • Una ciudad que no está en tu mismo día muestra el día de la semana junto a la hora.
 • Haz clic en el engranaje para añadir cualquier ciudad: empieza a escribir y elígela de la lista. El signo menos quita una.
 • Las horas siguen tu ajuste de 12 o 24 horas.
+• Tu propia hora aparece en negrita entre las ciudades, cada ciudad lleva su bandera, y un sol o una luna indica si allí es de día o de noche.
+• Arrastra el control bajo los relojes para adelantarlos o atrasarlos todos hasta 12 horas. Muy útil para encontrar una hora que convenga a todos.
 
 El calendario
 • El día de hoy aparece resaltado, y la semana empieza el día que indique tu configuración regional.

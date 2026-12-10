@@ -101,35 +101,120 @@ func worldClockCoreTests() {
         try expect(state.suggestions.contains(city("London")))
     }
 
+    // MARK: CityLabeler
+
+    t.run("CityLabeler", "names the country after the city, in the user's language") {
+        let english = CityLabeler(locale: Locale(identifier: "en_GB"))
+        try expectEqual(english.label(for: city("Perth")), "🇦🇺 Perth, Australia")
+        try expectEqual(english.label(for: city("São Paulo")), "🇧🇷 São Paulo, Brazil")
+        try expectEqual(english.label(for: city("Kyiv")), "🇺🇦 Kyiv, Ukraine", "an older zone name still has a country")
+        try expectEqual(CityLabeler(locale: Locale(identifier: "de_DE")).label(for: city("Perth")), "🇦🇺 Perth, Australien")
+        try expect(CityLabeler(locale: nil).label(for: city("Perth")).hasPrefix("🇦🇺 Perth, "), "no locale means the user's own")
+    }
+    t.run("CityLabeler", "names a city-state once, and a city with no known country by itself") {
+        let english = CityLabeler(locale: Locale(identifier: "en_GB"))
+        try expectEqual(english.label(for: city("Singapore")), "🇸🇬 Singapore")
+        try expectEqual(english.label(for: City(name: "Atlantis", timeZoneIdentifier: "Sea/Atlantis")), "Atlantis")
+        try expectEqual(english.name(for: City(name: "Atlantis", timeZoneIdentifier: "Sea/Atlantis")), "Atlantis")
+    }
+    t.run("CityLabeler", "puts the flag in front of the name on the clock, without the country") {
+        let english = CityLabeler(locale: Locale(identifier: "en_GB"))
+        try expectEqual(english.name(for: city("Perth")), "🇦🇺 Perth")
+        try expectEqual(english.name(for: city("New York")), "🇺🇸 New York")
+    }
+    t.run("CountryFlag", "writes a region code as its flag") {
+        try expectEqual(CountryFlag(regionCode: "GB").emoji, "🇬🇧")
+        try expectEqual(CountryFlag(regionCode: "jp").emoji, "🇯🇵")
+    }
+    t.run("CityLabeler", "knows the country of every city the add field can find") {
+        let unknown = catalogue.cities.filter { CityCatalogue.countryCode(for: $0.timeZoneIdentifier) == nil }
+        try expectEqual(unknown.map(\.name), [])
+    }
+
     // MARK: WorldClock rows
 
     let noonInLondon = date(2026, 11, 18, hour: 12)
-    t.run("WorldClock", "lists the default cities earliest first, with times in the user's format") {
-        let rows = WorldClock(calendar: gregorian()).rows(for: City.defaults, at: noonInLondon)
+    let here = "Current location"
+    func clock(_ calendar: Calendar = gregorian()) -> WorldClock {
+        WorldClock(calendar: calendar, currentLocationName: here)
+    }
+    func rows(_ cities: [City] = City.defaults, at moment: Date, today: Date? = nil,
+              in calendar: Calendar = gregorian()) -> [WorldClockRow] {
+        clock(calendar).rows(for: cities, at: moment, today: today ?? moment)
+    }
+    t.run("WorldClock", "lists the cities and the current location earliest first, in the user's format") {
+        let rows = rows(at: noonInLondon)
         try expectEqual(rows.map(\.city.name),
-                        ["San Francisco", "New York", "São Paulo", "London", "Berlin", "Singapore", "Sydney"])
-        try expectEqual(rows.map(\.time), ["04:00", "07:00", "09:00", "12:00", "13:00", "20:00", "23:00"])
+                        ["San Francisco", "New York", "São Paulo", here, "London", "Berlin", "Singapore", "Sydney"])
+        try expectEqual(rows.map(\.time), ["04:00", "07:00", "09:00", "12:00", "12:00", "13:00", "20:00", "23:00"])
         try expect(rows.allSatisfy { $0.weekday == nil }, "it is Wednesday everywhere")
+        try expectEqual(rows.filter(\.isCurrentLocation).map(\.city.timeZoneIdentifier), ["Europe/London"])
+    }
+    t.run("WorldClock", "slots the current location in by its own time zone") {
+        var tokyo = gregorian()
+        tokyo.timeZone = TimeZone(identifier: "Asia/Tokyo")!
+        let rows = rows(at: noonInLondon, in: tokyo)
+        try expectEqual(rows.map(\.city.name),
+                        ["San Francisco", "New York", "São Paulo", "London", "Berlin", "Singapore", here, "Sydney"])
+        try expectEqual(rows[6].time, "21:00")
     }
     t.run("WorldClock", "shows the weekday where it is already tomorrow or still yesterday") {
-        let rows = WorldClock(calendar: gregorian()).rows(for: City.defaults, at: date(2026, 11, 18, hour: 21))
-        try expectEqual(rows.last!.city.name, "Sydney")
-        try expectEqual(rows.last!.time, "08:00")
-        try expectEqual(rows.last!.weekday, "Thu")
-        try expectEqual(rows.first!.weekday, nil)
-        let early = WorldClock(calendar: gregorian()).rows(for: City.defaults, at: date(2026, 11, 18, hour: 2))
+        let late = rows(at: date(2026, 11, 18, hour: 21))
+        try expectEqual(late.last!.city.name, "Sydney")
+        try expectEqual(late.last!.time, "08:00")
+        try expectEqual(late.last!.weekday, "Thu")
+        try expectEqual(late.first!.weekday, nil)
+        let early = rows(at: date(2026, 11, 18, hour: 2))
         try expectEqual(early.first!.weekday, "Tue", "San Francisco is still on Tuesday")
+    }
+    t.run("WorldClock", "shows the weekday against today, not the moment the slider moved to") {
+        let shifted = rows(at: date(2026, 11, 19, hour: 2), today: date(2026, 11, 18, hour: 20))
+        let current = shifted.first { $0.isCurrentLocation }!
+        try expectEqual(current.time, "02:00")
+        try expectEqual(current.weekday, "Thu", "the slider has moved here into tomorrow")
+        try expectEqual(shifted.first!.weekday, nil, "San Francisco is still on Wednesday")
     }
     t.run("WorldClock", "orders cities in the same zone by name, and skips unknown zones") {
         let cities = [city("Manchester"), city("London"), City(name: "Atlantis", timeZoneIdentifier: "Sea/Atlantis")]
-        let rows = WorldClock(calendar: gregorian()).rows(for: cities, at: noonInLondon)
-        try expectEqual(rows.map(\.city.name), ["London", "Manchester"])
+        try expectEqual(rows(cities, at: noonInLondon).map(\.city.name), [here, "London", "Manchester"])
+    }
+    t.run("WorldClock", "calls six in the morning until six in the evening daytime") {
+        try expectEqual(rows(at: noonInLondon).map(\.isDaytime), [false, true, true, true, true, true, false, false])
+        let london = TimeZone(identifier: "Europe/London")!
+        let minute: TimeInterval = 60
+        try expect(!clock().isDaytime(at: date(2026, 11, 18, hour: 6).addingTimeInterval(-minute), in: london))
+        try expect(clock().isDaytime(at: date(2026, 11, 18, hour: 6), in: london))
+        try expect(clock().isDaytime(at: date(2026, 11, 18, hour: 18).addingTimeInterval(-minute), in: london))
+        try expect(!clock().isDaytime(at: date(2026, 11, 18, hour: 18), in: london))
     }
     t.run("WorldClock", "uses 12 hour time where the region does") {
         var american = gregorian()
         american.locale = Locale(identifier: "en_US")
-        let rows = WorldClock(calendar: american).rows(for: [city("London")], at: noonInLondon)
-        try expect(rows[0].time.hasPrefix("12:00") && rows[0].time.hasSuffix("PM"), rows[0].time)
+        let row = rows([city("London")], at: noonInLondon, in: american)[1]
+        try expect(row.time.hasPrefix("12:00") && row.time.hasSuffix("PM"), row.time)
+    }
+
+    // MARK: Moving through time
+
+    t.run("WorldClockState", "moves the clocks in quarter hours, up to twelve hours either way") {
+        var state = WorldClockState(cities: City.defaults)
+        try expectEqual(state.shift, 0)
+        try expect(!state.apply(.shiftTime(minutes: 97), catalogue: catalogue), "nothing to save")
+        try expectEqual(state.shift, 90)
+        state.apply(.shiftTime(minutes: -53), catalogue: catalogue)
+        try expectEqual(state.shift, -60)
+        state.apply(.shiftTime(minutes: 5000), catalogue: catalogue)
+        try expectEqual(state.shift, 720)
+        state.apply(.shiftTime(minutes: -5000), catalogue: catalogue)
+        try expectEqual(state.shift, -720)
+        try expect(!state.apply(.resetTime, catalogue: catalogue))
+        try expectEqual(state.shift, 0)
+    }
+    t.run("TimeShiftLabel", "says now, or how far ahead or behind") {
+        try expectEqual(TimeShiftLabel(shift: 0, now: "Now").text, "Now")
+        try expectEqual(TimeShiftLabel(shift: 150, now: "Now").text, "+2:30")
+        try expectEqual(TimeShiftLabel(shift: -105, now: "Now").text, "\u{2212}1:45")
+        try expectEqual(TimeShiftLabel(shift: 720, now: "Now").text, "+12:00")
     }
 }
 
@@ -185,7 +270,7 @@ func worldClockKitTests() {
     // MARK: WorldClockViewController
 
     func names(_ controller: WorldClockViewController) -> [String] {
-        controller.rowsStack.arrangedSubviews.map { ($0 as! WorldClockRowView).nameLabel.stringValue }
+        controller.rows.map(\.city.name)
     }
     func rowViews(_ controller: WorldClockViewController) -> [WorldClockRowView] {
         controller.rowsStack.arrangedSubviews.map { $0 as! WorldClockRowView }
@@ -210,8 +295,21 @@ func worldClockKitTests() {
         try expectEqual(controller.titleLabel.stringValue, "Weltuhr")
         try expectEqual(controller.cogButton.toolTip, "Städte bearbeiten")
         try expectEqual(controller.field.placeholderString, "Stadt hinzufügen")
-        try expectEqual(names(controller), ["San Francisco", "New York", "São Paulo", "London", "Berlin", "Singapore", "Sydney"])
+        try expectEqual(names(controller),
+                        ["San Francisco", "New York", "São Paulo", "Aktueller Ort", "London", "Berlin", "Singapore", "Sydney"])
+        try expectEqual(rowViews(controller).first!.nameLabel.stringValue, "🇺🇸 San Francisco", "a flag before each city")
+        try expectEqual(rowViews(controller)[3].nameLabel.stringValue, "🇬🇧 Aktueller Ort")
+        try expectEqual(rowViews(controller)[3].nameLabel.font, WorldClockStyle.currentLocationFont, "the current location is bold")
+        try expectEqual(rowViews(controller)[3].timeLabel.font, WorldClockStyle.currentLocationTimeFont)
+        try expectEqual(rowViews(controller)[4].nameLabel.font, WorldClockStyle.cityFont)
         try expectEqual(rowViews(controller).first!.timeLabel.stringValue, "04:00")
+        try expectEqual(rowViews(controller).map { $0.periodIcon.toolTip! },
+                        ["Nacht", "Tag", "Tag", "Tag", "Tag", "Tag", "Nacht", "Nacht"])
+        try expectEqual(rowViews(controller)[0].periodIcon.contentTintColor, WorldClockStyle.moonColor)
+        try expectEqual(rowViews(controller)[1].periodIcon.contentTintColor, WorldClockStyle.sunColor)
+        try expectEqual(rowViews(controller)[0].arrangedSubviews.suffix(2), [rowViews(controller)[0].periodIcon,
+                                                                          rowViews(controller)[0].timeLabel],
+                        "the sun or moon sits just before the time")
         try expect(rowViews(controller).allSatisfy { $0.removeButton == nil && $0.weekdayLabel == nil })
         try expect(controller.field.isHidden)
         clock.current = date(2026, 11, 18, hour: 21)
@@ -225,7 +323,7 @@ func worldClockKitTests() {
     t.run("WorldClockViewController", "loads the saved cities") {
         let (controller, _, _) = makeWorldClock(store: FakeCityStore([City.defaults[3]]))
         _ = controller.view
-        try expectEqual(names(controller), ["London"])
+        try expectEqual(names(controller), ["Current location", "London"])
     }
     t.run("WorldClockViewController", "the cog shows the add field and remove buttons, and Escape puts them away") {
         let (controller, _, _) = makeWorldClock()
@@ -250,9 +348,14 @@ func worldClockKitTests() {
         let (controller, _, _) = makeWorldClock(store: store)
         _ = controller.view
         controller.cogClicked()
-        rowViews(controller)[3].removeButton!.performClick(nil)
+        try expect(rowViews(controller)[3].removeButton == nil, "the current location cannot be removed")
+        try expect(rowViews(controller)[3].arrangedSubviews.first === rowViews(controller)[3].removeGap,
+                   "but keeps in line with the cities")
+        try expectEqual(rowViews(controller)[4].removeGap, nil)
+        rowViews(controller)[4].removeButton!.performClick(nil)
         try expect(!names(controller).contains("London"))
         try expectEqual(store.saved?.count, 6)
+        try expectEqual(store.saved?.contains(City.defaults[3]), false)
         try expectEqual(store.saveCount, 1)
     }
     t.run("WorldClockViewController", "suggests as you type, moves with the arrows, and adds on Return") {
@@ -267,7 +370,7 @@ func worldClockKitTests() {
         try expect(command(controller, #selector(NSResponder.moveDown(_:))))
         try expect(command(controller, #selector(NSResponder.moveUp(_:))))
         try expect(suggestions(controller)[1].isHighlighted)
-        let picked = suggestions(controller)[1].nameLabel.stringValue
+        let picked = controller.state.suggestions[1].name
         try expect(command(controller, #selector(NSResponder.insertNewline(_:))))
         try expect(names(controller).contains(picked))
         try expectEqual(controller.field.stringValue, "")
@@ -282,15 +385,59 @@ func worldClockKitTests() {
         type("Tokyo", into: controller)
         let suggestion = suggestions(controller)[0]
         try expectEqual(suggestion.timeLabel.stringValue, "21:00")
+        try expectEqual(suggestion.nameLabel.stringValue, "🇯🇵 Tokyo, Japan", "suggestions name the flag and country")
+        try expectEqual(suggestion.periodIcon.toolTip, "Night-time")
+        try expectEqual(suggestion.periodIcon.contentTintColor, Palette.textColor(.today), "white on the highlight")
         suggestion.mouseDown(with: mouseEvent(.leftMouseDown))
         try expect(names(controller).contains("Tokyo"))
+    }
+    t.run("WorldClockViewController", "the slider moves every clock, and the button brings them back to now") {
+        let (controller, _, _) = makeWorldClock(date(2026, 11, 18, hour: 12))
+        _ = controller.view
+        let shift = controller.timeShift
+        try expectEqual(shift.nowButton.title, "Now")
+        try expect(!shift.nowButton.isEnabled)
+        try expectEqual(shift.slider.toolTip, "Move the clocks forwards or back")
+        try expectEqual(shift.slider.minValue, -720)
+        try expectEqual(shift.slider.maxValue, 720)
+        try expectEqual(shift.slider.numberOfTickMarks, 9)
+        shift.slider.integerValue = 160
+        shift.slider.sendAction(shift.slider.action, to: shift.slider.target)
+        try expectEqual(controller.state.shift, 165)
+        try expectEqual(shift.slider.integerValue, 165, "the slider snaps to the quarter hour")
+        try expectEqual(shift.nowButton.title, "+2:45")
+        try expect(shift.nowButton.isEnabled)
+        try expectEqual(shift.nowButton.toolTip, "Now")
+        try expectEqual(rowViews(controller)[3].timeLabel.stringValue, "14:45", "the current location moves too")
+        try expectEqual(rowViews(controller).last!.timeLabel.stringValue, "01:45")
+        try expectEqual(rowViews(controller).last!.weekdayLabel?.stringValue, "Thu")
+        shift.nowButton.performClick(nil)
+        try expectEqual(controller.state.shift, 0)
+        try expectEqual(rowViews(controller)[3].timeLabel.stringValue, "12:00")
+        try expectEqual(shift.nowButton.toolTip, nil)
+    }
+    t.run("WorldClockViewController", "suggestions show the time the slider moved to") {
+        let (controller, _, _) = makeWorldClock(date(2026, 11, 18, hour: 12))
+        _ = controller.view
+        controller.timeShift.slider.integerValue = -180
+        controller.sliderMoved()
+        controller.cogClicked()
+        type("Tokyo", into: controller)
+        try expectEqual(suggestions(controller)[0].timeLabel.stringValue, "18:00")
+        try expectEqual(suggestions(controller)[0].periodIcon.toolTip, "Night-time")
+    }
+    t.run("TimeShiftView", "is never built from a nib") {
+        try expect(TimeShiftView(coder: NSCoder()) == nil)
     }
     t.run("WorldClockViewController", "puts editing away when the popover opens again") {
         let (controller, _, _) = makeWorldClock()
         _ = controller.view
         controller.cogClicked()
         type("Par", into: controller)
+        controller.timeShift.slider.integerValue = 60
+        controller.sliderMoved()
         controller.reset()
+        try expectEqual(controller.state.shift, 0, "back to the real time")
         try expect(!controller.state.isEditing)
         try expect(controller.field.isHidden)
         try expectEqual(controller.field.stringValue, "")
@@ -307,7 +454,8 @@ func worldClockKitTests() {
         try expect(SuggestionView(coder: NSCoder()) == nil)
         let london = City.defaults[3]
         for highlighted in [true, false] {
-            let view = SuggestionView(city: london, time: "12:00", isHighlighted: highlighted) {}
+            let view = SuggestionView(label: london.name, time: "12:00", isDaytime: true, periodLabel: "Daytime",
+                                      isHighlighted: highlighted) {}
             view.frame = NSRect(x: 0, y: 0, width: 180, height: WorldClockStyle.suggestionHeight)
             view.appearance = NSAppearance(named: .aqua)
             let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds)!

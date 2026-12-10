@@ -5,6 +5,14 @@ import CalendarCore
 enum WorldClockStyle {
     static let cityFont = NSFont.systemFont(ofSize: 13)
     static let timeFont = NSFont.monospacedDigitSystemFont(ofSize: 13, weight: .medium)
+    /// The current location stands out from the cities.
+    static let currentLocationFont = NSFont.boldSystemFont(ofSize: 13)
+    static let currentLocationTimeFont = NSFont.monospacedDigitSystemFont(ofSize: 13, weight: .bold)
+    static let shiftFont = NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .medium)
+    /// Wide enough for "−12:00" or the longest word for now, so the slider never jumps.
+    static let shiftButtonWidth: CGFloat = 64
+    /// A tick on the slider every this many hours.
+    static let shiftTickHours = 3
     static let weekdayFont = NSFont.systemFont(ofSize: 11)
     static let removeSymbol = "minus.circle.fill"
     static let removePointSize: CGFloat = 12
@@ -15,6 +23,13 @@ enum WorldClockStyle {
     static let suggestionCornerRadius: CGFloat = 4
     /// The gap between a city and its time gives way before anything else does.
     static let spacerHugging = NSLayoutConstraint.Priority(1)
+    static let sunSymbol = "sun.max.fill"
+    static let moonSymbol = "moon.fill"
+    static let periodPointSize: CGFloat = 11
+    static let sunColor = NSColor.systemOrange
+    static let moonColor = NSColor.systemIndigo
+    /// Wide enough for either symbol, so times line up whether it is day or night.
+    static let periodWidth: CGFloat = 14
 
     static func label(_ text: String, font: NSFont, color: NSColor) -> NSTextField {
         let label = NSTextField(labelWithString: text)
@@ -23,24 +38,46 @@ enum WorldClockStyle {
         label.lineBreakMode = .byTruncatingTail
         return label
     }
+
+    /// A sun by day or a moon by night, beside a time. Tinted to match the text on a highlight.
+    static func periodIcon(isDaytime: Bool, description: String, highlightColor: NSColor? = nil) -> NSImageView {
+        let configuration = NSImage.SymbolConfiguration(pointSize: periodPointSize, weight: .regular)
+        let image = NSImage(systemSymbolName: isDaytime ? sunSymbol : moonSymbol, accessibilityDescription: description)!
+            .withSymbolConfiguration(configuration)!
+        let view = NSImageView(image: image)
+        view.contentTintColor = highlightColor ?? (isDaytime ? sunColor : moonColor)
+        view.toolTip = description
+        view.widthAnchor.constraint(equalToConstant: periodWidth).isActive = true
+        return view
+    }
 }
 
-/// One city on the world clock: an optional remove button, the name, and the time on the right.
+/// One city on the world clock: an optional remove button, the name, and on the right a sun or
+/// moon and the time.
 final class WorldClockRowView: NSStackView {
     let nameLabel: NSTextField
     let timeLabel: NSTextField
+    let periodIcon: NSImageView
     /// The weekday, shown only when it is not today here.
     let weekdayLabel: NSTextField?
     /// Only while editing.
     let removeButton: NSButton?
+    /// Holds the current location's name in line with the cities while they show remove buttons.
+    let removeGap: NSView?
 
-    init(row: WorldClockRow, removeLabel: String?, target: AnyObject?, removeAction: Selector?, tag: Int) {
-        nameLabel = WorldClockStyle.label(row.city.name, font: WorldClockStyle.cityFont, color: .labelColor)
-        timeLabel = WorldClockStyle.label(row.time, font: WorldClockStyle.timeFont, color: .labelColor)
+    /// The current location is bold and has no remove button.
+    init(row: WorldClockRow, name: String, periodLabel: String, removeLabel: String?, target: AnyObject?,
+         removeAction: Selector?, tag: Int) {
+        let isCurrent = row.isCurrentLocation
+        nameLabel = WorldClockStyle.label(name, font: isCurrent ? WorldClockStyle.currentLocationFont : WorldClockStyle.cityFont,
+                                          color: .labelColor)
+        timeLabel = WorldClockStyle.label(row.time, font: isCurrent ? WorldClockStyle.currentLocationTimeFont
+                                                                    : WorldClockStyle.timeFont, color: .labelColor)
+        periodIcon = WorldClockStyle.periodIcon(isDaytime: row.isDaytime, description: periodLabel)
         weekdayLabel = row.weekday.map {
             WorldClockStyle.label($0, font: WorldClockStyle.weekdayFont, color: .secondaryLabelColor)
         }
-        removeButton = removeLabel.map { label in
+        removeButton = (isCurrent ? nil : removeLabel).map { label in
             let description = "\(label) \(row.city.name)"
             let configuration = NSImage.SymbolConfiguration(pointSize: WorldClockStyle.removePointSize, weight: .regular)
             let image = NSImage(systemSymbolName: WorldClockStyle.removeSymbol, accessibilityDescription: description)!
@@ -56,11 +93,13 @@ final class WorldClockRowView: NSStackView {
             ])
             return button
         }
+        removeGap = (isCurrent && removeLabel != nil) ? NSView() : nil
         super.init(frame: .zero)
+        removeGap?.widthAnchor.constraint(equalToConstant: WorldClockStyle.buttonSide).isActive = true
         nameLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         let spacer = NSView()
         spacer.setContentHuggingPriority(WorldClockStyle.spacerHugging, for: .horizontal)
-        let views: [NSView?] = [removeButton, nameLabel, spacer, weekdayLabel, timeLabel]
+        let views: [NSView?] = [removeButton ?? removeGap, nameLabel, spacer, weekdayLabel, periodIcon, timeLabel]
         for view in views.compactMap({ $0 }) {
             addArrangedSubview(view)
         }
@@ -73,22 +112,27 @@ final class WorldClockRowView: NSStackView {
     }
 }
 
-/// A city the add field found. Click it, or highlight it with the arrow keys and press Return.
+/// A city the add field found, named with its country, with a sun or moon and its time. Click it,
+/// or highlight it with the arrow keys and press Return.
 final class SuggestionView: NSView {
     let nameLabel: NSTextField
     let timeLabel: NSTextField
+    let periodIcon: NSImageView
     let isHighlighted: Bool
     private let onPick: () -> Void
 
-    init(city: City, time: String, isHighlighted: Bool, onPick: @escaping () -> Void) {
+    init(label: String, time: String, isDaytime: Bool, periodLabel: String, isHighlighted: Bool,
+         onPick: @escaping () -> Void) {
         let color: NSColor = isHighlighted ? Palette.textColor(.today) : .labelColor
-        nameLabel = WorldClockStyle.label(city.name, font: WorldClockStyle.cityFont, color: color)
+        nameLabel = WorldClockStyle.label(label, font: WorldClockStyle.cityFont, color: color)
+        periodIcon = WorldClockStyle.periodIcon(isDaytime: isDaytime, description: periodLabel,
+                                                highlightColor: isHighlighted ? color : nil)
         timeLabel = WorldClockStyle.label(time, font: WorldClockStyle.timeFont,
                                           color: isHighlighted ? color : .secondaryLabelColor)
         self.isHighlighted = isHighlighted
         self.onPick = onPick
         super.init(frame: .zero)
-        let row = NSStackView(views: [nameLabel, NSView(), timeLabel])
+        let row = NSStackView(views: [nameLabel, NSView(), periodIcon, timeLabel])
         row.spacing = WorldClockStyle.itemSpacing
         nameLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         row.translatesAutoresizingMaskIntoConstraints = false
@@ -116,5 +160,46 @@ final class SuggestionView: NSView {
 
     override func mouseDown(with event: NSEvent) {
         onPick()
+    }
+}
+
+/// Under the cities: a slider that moves every clock up to twelve hours either way from now,
+/// and a button that says how far, and brings the clocks back to now when clicked.
+final class TimeShiftView: NSStackView {
+    /// Both sides of now.
+    static let sides = 2
+
+    let slider: NSSlider
+    let nowButton: NSButton
+
+    init(description: String, target: AnyObject, sliderAction: Selector, nowAction: Selector) {
+        let limit = Double(WorldClockState.shiftLimit)
+        slider = NSSlider(value: 0, minValue: -limit, maxValue: limit, target: target, action: sliderAction)
+        nowButton = NSButton(title: "", target: target, action: nowAction)
+        super.init(frame: .zero)
+        slider.controlSize = .small
+        slider.isContinuous = true
+        slider.numberOfTickMarks = WorldClockState.shiftHours * Self.sides / WorldClockStyle.shiftTickHours + 1
+        slider.toolTip = description
+        slider.setAccessibilityLabel(description)
+        nowButton.isBordered = false
+        nowButton.font = WorldClockStyle.shiftFont
+        nowButton.alignment = .right
+        nowButton.widthAnchor.constraint(equalToConstant: WorldClockStyle.shiftButtonWidth).isActive = true
+        addArrangedSubview(slider)
+        addArrangedSubview(nowButton)
+        spacing = WorldClockStyle.itemSpacing
+    }
+
+    /// The slider is built in code, never from a nib.
+    required init?(coder: NSCoder) {
+        return nil
+    }
+
+    func show(shift: Int, now: String) {
+        slider.integerValue = shift
+        nowButton.title = TimeShiftLabel(shift: shift, now: now).text
+        nowButton.isEnabled = shift != 0
+        nowButton.toolTip = shift != 0 ? now : nil
     }
 }

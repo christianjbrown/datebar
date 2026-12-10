@@ -13,7 +13,7 @@ let canvasPixels = NSSize(width: 2880, height: 1800)
 /// Points to pixels, as on a Retina screen.
 let canvasScale: CGFloat = 2
 /// How much bigger than life the menu bar and calendar are drawn, so they read at store size.
-let zoom: CGFloat = 1.75
+let zoom: CGFloat = 1.55
 let menuBarHeight: CGFloat = 24
 let popoverCornerRadius: CGFloat = 10
 let arrowSize = NSSize(width: 18, height: 9)
@@ -25,6 +25,9 @@ let captionInset: CGFloat = 110
 let shownDay = DateComponents(year: 2027, month: 5, day: 13, hour: 12)
 /// The two dates clicked to show off the day count.
 let rangeEnds = [Day(year: 2027, month: 5, day: 10), Day(year: 2027, month: 5, day: 21)]
+/// The time zone the screenshots are taken in, which the world clock's current location row
+/// shows. Fictional, and picked to sit between the default cities.
+let shownTimeZone = TimeZone(identifier: "America/Chicago")!
 /// Where on the command line the optional README folder goes.
 let readmeArgument = 2
 /// Typed into the add field to show the suggestions.
@@ -274,7 +277,7 @@ MainActor.assumeIsolated {
     for language in languages {
         var calendar = Calendar(identifier: .gregorian)
         calendar.locale = Locale(identifier: language.locale)
-        calendar.timeZone = TimeZone(identifier: "UTC")!
+        calendar.timeZone = shownTimeZone
         let strings = AppStrings.byLanguage[language.app]!
         let folder = output.appendingPathComponent(language.store)
         try! FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -290,7 +293,7 @@ MainActor.assumeIsolated {
         try! FileManager.default.createDirectory(at: readme, withIntermediateDirectories: true)
         var calendar = Calendar(identifier: .gregorian)
         calendar.locale = Locale(identifier: "en_GB")
-        calendar.timeZone = TimeZone(identifier: "UTC")!
+        calendar.timeZone = shownTimeZone
         for shot in readmeShots {
             try! renderReadme(dark: shot.dark, scene: shot.scene, calendar: calendar)
                 .write(to: readme.appendingPathComponent("\(shot.name).png"))

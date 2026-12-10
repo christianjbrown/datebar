@@ -9,6 +9,8 @@ World clock
 • A city whose date isn't yours shows its weekday next to the time.
 • Click the cog to add any city: start typing and pick it from the list. Click the minus to remove one.
 • Times follow your 12 or 24 hour setting.
+• Your own time sits among the cities in bold, every city has its flag, and a sun or moon shows whether it's day or night there.
+• Drag the slider under the clocks to move them all up to 12 hours forwards or back. Handy for finding a time that suits everyone.
 
 The calendar
 • Today is highlighted, and the week starts on the day your region settings say.
