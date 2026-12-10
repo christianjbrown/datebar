@@ -1,1 +1,1 @@
-World clock and day counter
+Mini calendar & world clock
