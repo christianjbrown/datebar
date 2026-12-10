@@ -408,7 +408,7 @@ func localisationTests() {
                        strings.launchAtLoginQuestion, strings.launchAtLoginQuestionDetail, strings.yes, strings.no,
                        strings.worldClock, strings.editCities, strings.addCity, strings.remove,
                        strings.rangeHint, strings.rangePending, strings.days.one, strings.days.other,
-                       strings.weekdays.one, strings.weekdays.other]
+                       strings.weekdays.one, strings.weekdays.other, strings.copyTimes, strings.copied]
             try expect(all.allSatisfy { !$0.isEmpty }, "\(code) has an empty string")
             try expect(strings.quit.contains("DateBar"), "\(code) quit names the app")
             try expect(strings.launchAtLoginQuestion.contains("DateBar"), "\(code) question names the app")

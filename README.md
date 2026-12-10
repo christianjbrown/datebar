@@ -31,6 +31,7 @@ It's free. Or build it yourself (see below).
 - Earliest time first, so it reads west to east and follows the sun. A city that's already in tomorrow (or still in yesterday) shows its weekday next to the time.
 - Every city wears its flag 🇦🇺, and a ☀️ or 🌙 says whether it's day or night there (6am to 6pm counts as day, since the clock knows time zones, not sunrises).
 - Drag the slider under the clocks to move them all up to 12 hours forwards or back, in quarter hours. Great for "when's a good time to call Sydney?". The button next to it says how far you've gone and snaps back to now.
+- Hit the copy button beside the slider and every clock lands on your clipboard in 24 hour time with its zone code, like `London 15:00 GMT · New York 10:00 EST · Tokyo 00:00 JST (Fri)`. Paste it straight into a chat 📋
 - Click the ⚙️ to edit: type in the field to find a city (suggestions say the country, so you know which Perth you're getting), use the arrow keys or the mouse to pick one and press Return to add it. The red minus buttons remove cities. Your list is remembered.
 - It knows a few hundred cities: big ones by name, plus the city behind every time zone on your Mac.
 - Times follow your 12 or 24 hour setting and tick over on the minute.
@@ -59,6 +60,7 @@ It's free. Or build it yourself (see below).
 | Count days | Click one date, then another |
 | Add a city | ⚙️, type, Return |
 | Check another time | Drag the slider under the clocks |
+| Share the times | The copy button beside the slider |
 | Close | `Esc` or click anywhere else |
 
 ## 💡 Tip

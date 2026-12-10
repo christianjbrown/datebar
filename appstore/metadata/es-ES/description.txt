@@ -11,6 +11,7 @@ Reloj mundial
 • Las horas siguen tu ajuste de 12 o 24 horas.
 • Tu propia hora aparece en negrita entre las ciudades, cada ciudad lleva su bandera, y un sol o una luna indica si allí es de día o de noche.
 • Arrastra el control bajo los relojes para adelantarlos o atrasarlos todos hasta 12 horas. Muy útil para encontrar una hora que convenga a todos.
+• El botón de copiar junto al control pone todas las horas en el portapapeles, en formato de 24 horas con el código de cada zona, listas para pegar en un mensaje.
 
 El calendario
 • El día de hoy aparece resaltado, y la semana empieza el día que indique tu configuración regional.

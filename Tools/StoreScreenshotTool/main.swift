@@ -28,6 +28,8 @@ let rangeEnds = [Day(year: 2027, month: 5, day: 10), Day(year: 2027, month: 5, d
 /// The time zone the screenshots are taken in, which the world clock's current location row
 /// shows. Fictional, and picked to sit between the default cities.
 let shownTimeZone = TimeZone(identifier: "America/Chicago")!
+/// The screenshots never copy anything, but the world clock needs somewhere it could copy to.
+let screenshotPasteboard = "DateBarStoreScreenshots"
 /// Where on the command line the optional README folder goes.
 let readmeArgument = 2
 /// Typed into the add field to show the suggestions.
@@ -131,7 +133,7 @@ func popoverImage(scene: Scene, strings: AppStrings, calendar: Calendar, appeara
     let worldClock = WorldClockViewController(dependencies: .init(
         clock: clock, calendar: calendar, strings: strings,
         catalogue: .standard(knownIdentifiers: TimeZone.knownTimeZoneIdentifiers),
-        store: DefaultCities(), ticker: StillTicker()))
+        store: DefaultCities(), ticker: StillTicker(), pasteboard: NSPasteboard(name: .init(screenshotPasteboard))))
     let controller = PopoverContentViewController(worldClock: worldClock, calendar: calendarController)
     let view = controller.view
     // The view takes its light or dark look from the window it sits in.

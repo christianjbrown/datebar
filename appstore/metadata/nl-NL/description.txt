@@ -11,6 +11,7 @@ Wereldklok
 • De tijden volgen je 12- of 24-uursinstelling.
 • Je eigen tijd staat vetgedrukt tussen de steden, elke stad heeft zijn vlag, en een zon of maan laat zien of het daar dag of nacht is.
 • Sleep de schuifregelaar onder de klokken om ze allemaal tot 12 uur vooruit of terug te zetten. Handig om een tijd te vinden die iedereen past.
+• De kopieerknop naast de schuifregelaar zet alle tijden op het klembord, in 24-uursnotatie met de code van elke tijdzone, klaar om in een bericht te plakken.
 
 De kalender
 • Vandaag is gemarkeerd, en de week begint op de dag die je regio-instellingen aangeven.

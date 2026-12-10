@@ -11,6 +11,7 @@ Horloge mondiale
 • Les heures suivent votre réglage 12 ou 24 heures.
 • Votre propre heure figure en gras parmi les villes, chaque ville a son drapeau, et un soleil ou une lune indique s’il y fait jour ou nuit.
 • Faites glisser le curseur sous les horloges pour les avancer ou les reculer toutes jusqu’à 12 heures. Pratique pour trouver une heure qui convient à tout le monde.
+• Le bouton de copie à côté du curseur place toutes les heures dans le presse-papiers, au format 24 heures avec le code de chaque fuseau, prêtes à coller dans un message.
 
 Le calendrier
 • Aujourd’hui est mis en évidence, et la semaine commence le jour indiqué par vos réglages de région.

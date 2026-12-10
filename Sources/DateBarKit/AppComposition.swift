@@ -16,7 +16,7 @@ public enum AppComposition {
                 clock: clock, calendar: calendar, strings: strings,
                 catalogue: .standard(knownIdentifiers: TimeZone.knownTimeZoneIdentifiers),
                 store: DefaultsCityStore(settings: UserDefaults.standard),
-                ticker: MinuteTicker(clock: clock))),
+                ticker: MinuteTicker(clock: clock), pasteboard: NSPasteboard.general)),
             calendar: CalendarViewController(clock: clock, calendar: calendar, strings: strings))
         return AppController(dependencies: .init(
             strings: strings,

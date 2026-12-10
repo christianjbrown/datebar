@@ -11,15 +11,17 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
         let catalogue: CityCatalogue
         let store: CityStore
         let ticker: Ticking
+        let pasteboard: TextPasteboard
 
         public init(clock: Clock, calendar: Calendar, strings: AppStrings, catalogue: CityCatalogue,
-                    store: CityStore, ticker: Ticking) {
+                    store: CityStore, ticker: Ticking, pasteboard: TextPasteboard) {
             self.clock = clock
             self.calendar = calendar
             self.strings = strings
             self.catalogue = catalogue
             self.store = store
             self.ticker = ticker
+            self.pasteboard = pasteboard
         }
     }
 
@@ -37,8 +39,9 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
     let rowsStack = NSStackView()
     let field = NSTextField()
     let suggestionsStack = NSStackView()
-    private(set) lazy var timeShift = TimeShiftView(description: dependencies.strings.shiftTime, target: self,
-                                                     sliderAction: #selector(sliderMoved), nowAction: #selector(nowClicked))
+    private(set) lazy var timeShift = TimeShiftView(strings: dependencies.strings, target: self,
+                                                     sliderAction: #selector(sliderMoved), copyAction: #selector(copyClicked),
+                                                     nowAction: #selector(nowClicked))
     /// Puts keyboard focus back on the calendar once editing ends.
     var onFinishEditing: (() -> Void)?
     /// Rows, the add field or suggestions came or went, so the popover can resize.
@@ -47,6 +50,7 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
     private let dependencies: Dependencies
     private let worldClock: WorldClock
     private let labeler: CityLabeler
+    private let sharedTimes: SharedTimes
     private(set) var state: WorldClockState
     private(set) var rows: [WorldClockRow] = []
 
@@ -54,6 +58,7 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
         self.dependencies = dependencies
         worldClock = WorldClock(calendar: dependencies.calendar, currentLocationName: dependencies.strings.currentLocation)
         labeler = CityLabeler(locale: dependencies.calendar.locale)
+        sharedTimes = SharedTimes(calendar: dependencies.calendar, fallbackName: dependencies.strings.currentLocation)
         state = WorldClockState(cities: dependencies.store.load() ?? City.defaults)
         titleLabel = NSTextField(labelWithString: dependencies.strings.worldClock)
         cogButton = NSButton(image: Self.cogImage(editing: false, label: dependencies.strings.editCities),
@@ -138,6 +143,13 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
         apply(.shiftTime(minutes: timeShift.slider.integerValue))
     }
 
+    /// Puts every clock's time on the clipboard, at the time the slider shows.
+    @objc func copyClicked() {
+        dependencies.pasteboard.clearContents()
+        dependencies.pasteboard.setString(sharedTimes.text(for: rows, at: shownMoment), forType: .string)
+        timeShift.showCopied()
+    }
+
     @objc func nowClicked() {
         apply(.resetTime)
     }
@@ -173,7 +185,7 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
     }
 
     private func render() {
-        let now = dependencies.clock.now().addingTimeInterval(TimeInterval(state.shift) * MinuteTicker.minute)
+        let now = shownMoment
         rows = worldClock.rows(for: state.cities, at: now, today: dependencies.clock.now())
         let removeLabel = state.isEditing ? dependencies.strings.remove : nil
         let rowViews = rows.enumerated().map { index, row in
@@ -202,6 +214,11 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
         suggestionsStack.isHidden = suggestionViews.isEmpty
         suggestionViews.forEach { $0.widthAnchor.constraint(equalTo: suggestionsStack.widthAnchor).isActive = true }
         onContentChange?()
+    }
+
+    /// Now, moved by the slider.
+    private var shownMoment: Date {
+        dependencies.clock.now().addingTimeInterval(TimeInterval(state.shift) * MinuteTicker.minute)
     }
 
     private func periodLabel(isDaytime: Bool) -> String {
