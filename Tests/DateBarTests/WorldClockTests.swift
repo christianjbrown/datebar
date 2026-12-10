@@ -228,7 +228,7 @@ func worldClockKitTests() {
         let ticker = MinuteTicker(clock: SystemClock(), period: 0.05)
         var ticks = 0
         ticker.start { ticks += 1 }
-        spinRunLoop(0.3)
+        spinRunLoop(until: { ticks >= 2 })
         try expect(ticks >= 2, "ticked \(ticks) times")
         ticker.stop()
         try expect(ticker.timer == nil)

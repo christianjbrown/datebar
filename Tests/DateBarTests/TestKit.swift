@@ -42,6 +42,16 @@ func spinRunLoop(_ seconds: TimeInterval = 0.05) {
     RunLoop.main.run(until: Date().addingTimeInterval(seconds))
 }
 
+/// Spins the main run loop until `condition` holds or `timeout` passes, so a test that waits on a
+/// real timer does not fail on a slow machine.
+@MainActor
+func spinRunLoop(until condition: () -> Bool, timeout: TimeInterval = 5) {
+    let deadline = Date().addingTimeInterval(timeout)
+    while !condition() && Date() < deadline {
+        spinRunLoop()
+    }
+}
+
 func gregorian(firstWeekday: Int = 2) -> Calendar {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = TimeZone(identifier: "Europe/London")!
