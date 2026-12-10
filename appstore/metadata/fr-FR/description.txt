@@ -9,6 +9,8 @@ Horloge mondiale
 • Une ville qui n’est pas au même jour que vous affiche le jour de la semaine à côté de l’heure.
 • Cliquez sur la roue dentée pour ajouter n’importe quelle ville : tapez son nom et choisissez-la dans la liste. Le signe moins en retire une.
 • Les heures suivent votre réglage 12 ou 24 heures.
+• Votre propre heure figure en gras parmi les villes, chaque ville a son drapeau, et un soleil ou une lune indique s’il y fait jour ou nuit.
+• Faites glisser le curseur sous les horloges pour les avancer ou les reculer toutes jusqu’à 12 heures. Pratique pour trouver une heure qui convient à tout le monde.
 
 Le calendrier
 • Aujourd’hui est mis en évidence, et la semaine commence le jour indiqué par vos réglages de région.

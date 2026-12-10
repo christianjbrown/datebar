@@ -9,6 +9,8 @@ Verdensur
 • En by, hvor det er en anden dag end hos dig, viser ugedagen ved siden af klokkeslættet.
 • Klik på tandhjulet for at tilføje en hvilken som helst by: begynd at skrive, og vælg den på listen. Minusset fjerner en.
 • Klokkeslættene følger din 12- eller 24-timers indstilling.
+• Dit eget klokkeslæt står med fed mellem byerne, hver by har sit flag, og en sol eller måne viser, om det er dag eller nat der.
+• Træk skyderen under urene for at stille dem alle op til 12 timer frem eller tilbage. Praktisk, når I skal finde et tidspunkt, der passer alle.
 
 Kalenderen
 • Dagen i dag er fremhævet, og ugen starter på den dag, dine områdeindstillinger siger.

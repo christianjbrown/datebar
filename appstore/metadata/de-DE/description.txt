@@ -9,6 +9,8 @@ Weltuhr
 • Eine Stadt, in der schon oder noch ein anderer Tag ist, zeigt den Wochentag neben der Uhrzeit.
 • Ein Klick auf das Zahnrad fügt jede beliebige Stadt hinzu: einfach lostippen und aus der Liste wählen. Das Minus entfernt eine.
 • Die Uhrzeiten folgen der 12- oder 24-Stunden-Einstellung.
+• Die eigene Uhrzeit steht fett zwischen den Städten, jede Stadt hat ihre Flagge, und Sonne oder Mond zeigen, ob dort Tag oder Nacht ist.
+• Mit dem Regler unter den Uhren stellen Sie alle bis zu 12 Stunden vor oder zurück. Praktisch, um eine Uhrzeit zu finden, die allen passt.
 
 Der Kalender
 • Heute ist hervorgehoben, und die Woche beginnt mit dem Tag, den die Regionseinstellungen vorgeben.

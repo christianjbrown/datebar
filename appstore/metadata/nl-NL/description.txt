@@ -9,6 +9,8 @@ Wereldklok
 • Een stad waar het een andere dag is, toont de weekdag naast de tijd.
 • Klik op het tandwiel om elke stad toe te voegen: begin te typen en kies hem uit de lijst. Met het minteken haal je er een weg.
 • De tijden volgen je 12- of 24-uursinstelling.
+• Je eigen tijd staat vetgedrukt tussen de steden, elke stad heeft zijn vlag, en een zon of maan laat zien of het daar dag of nacht is.
+• Sleep de schuifregelaar onder de klokken om ze allemaal tot 12 uur vooruit of terug te zetten. Handig om een tijd te vinden die iedereen past.
 
 De kalender
 • Vandaag is gemarkeerd, en de week begint op de dag die je regio-instellingen aangeven.
