@@ -313,7 +313,7 @@ func appTests() {
         try expectEqual(eve.title, "1 night")
         let day = CountdownLabel(countdown: countdown, today: christmas, strings: .english, calendar: calendar)!
         try expectEqual(day.title, "Today")
-        try expectEqual(day.detail, "Today")
+        try expectEqual(day.detail, "Today · 25 December")
         try expectEqual(CountdownLabel(countdown: countdown, today: Day(year: 2026, month: 12, day: 26),
                                        strings: .english, calendar: calendar), nil)
         var german = calendar
@@ -337,7 +337,7 @@ func appTests() {
         let keeper = CountdownKeeper(store: store)
         try expectEqual(keeper.countdown, Countdown(target: christmas))
         var changes = 0
-        keeper.onChange = { changes += 1 }
+        keeper.addObserver { changes += 1 }
         keeper.stop()
         try expectEqual(keeper.countdown, nil)
         try expectEqual(store.saved, nil)
@@ -362,6 +362,32 @@ func appTests() {
         try expectEqual(other.items.map(\.title), ["Count Down to 31 December", "Stop Counting Down"])
         other.performActionForItem(at: 1)
         try expectEqual(keeper.countdown, nil)
+    }
+
+    t.run("CalendarViewController", "shows the countdown under the calendar, or a muted hint") {
+        let keeper = CountdownKeeper(store: FakeCountdownStore())
+        let (controller, clock) = makeController(date(2026, 12, 10), countdown: keeper)
+        _ = controller.view
+        let line = controller.countdownLabel
+        try expectEqual(line.stringValue, "Right-click a date to count down")
+        try expectEqual(line.textColor, Palette.summaryHint)
+        try expectEqual(line.toolTip, nil)
+        keeper.start(to: christmas)
+        try expectEqual(line.stringValue, "15 nights until 25 December")
+        try expectEqual(line.textColor, Palette.summary)
+        try expectEqual(line.font, Palette.summaryCountFont)
+        try expectEqual(line.toolTip, "Right-click a date to change or stop the countdown")
+        clock.current = date(2026, 12, 25)
+        controller.refreshToday()
+        try expectEqual(line.stringValue, "Today · 25 December")
+        keeper.stop()
+        try expectEqual(line.stringValue, "Right-click a date to count down")
+    }
+    t.run("AppStrings", "the countdown hint fits under the calendar in every language") {
+        for (code, strings) in AppStrings.byLanguage {
+            let width = (strings.countdownHint as NSString).size(withAttributes: [.font: Palette.summaryFont]).width
+            try expect(width <= GridGeometry.standard.size.width, "\(code) is \(width) wide")
+        }
     }
 
     // MARK: AppController

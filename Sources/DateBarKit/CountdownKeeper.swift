@@ -33,8 +33,8 @@ public final class DefaultsCountdownStore: CountdownStore {
 @MainActor
 public protocol Countdowning: AnyObject {
     var countdown: Countdown? { get }
-    /// Called after the countdown starts or stops.
-    var onChange: (@MainActor () -> Void)? { get set }
+    /// Calls observer after every start or stop.
+    func addObserver(_ observer: @escaping @MainActor () -> Void)
     func start(to day: Day)
     func stop()
 }
@@ -43,7 +43,7 @@ public protocol Countdowning: AnyObject {
 @MainActor
 public final class CountdownKeeper: Countdowning {
     public private(set) var countdown: Countdown?
-    public var onChange: (@MainActor () -> Void)?
+    private var observers: [@MainActor () -> Void] = []
 
     private let store: CountdownStore
 
@@ -52,15 +52,19 @@ public final class CountdownKeeper: Countdowning {
         countdown = store.load().map(Countdown.init(target:))
     }
 
+    public func addObserver(_ observer: @escaping @MainActor () -> Void) {
+        observers.append(observer)
+    }
+
     public func start(to day: Day) {
         countdown = Countdown(target: day)
         store.save(day)
-        onChange?()
+        observers.forEach { $0() }
     }
 
     public func stop() {
         countdown = nil
         store.save(nil)
-        onChange?()
+        observers.forEach { $0() }
     }
 }

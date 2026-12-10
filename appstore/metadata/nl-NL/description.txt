@@ -16,7 +16,7 @@ Wereldklok
 De kalender
 • Vandaag is gemarkeerd, en de week begint op de dag die je regio-instellingen aangeven.
 • Weeknummers staan aan de zijkant, geteld zoals jouw regio dat doet.
-• Klik met de rechtermuisknop op een dag om ernaartoe af te tellen. De menubalk toont hoeveel nachten het nog is, zoals “15 nachten”, tot de dag er is.
+• Klik met de rechtermuisknop op een dag om ernaartoe af te tellen. De menubalk en de regel onder de kalender tonen hoeveel nachten het nog is, zoals “15 nachten”, tot de dag er is.
 • Klik op de naam van de maand om het hele jaar te zien, of op het jaar om een ander te kiezen.
 • Pijltoetsen, Page Up en Page Down, het scrollwiel of de pijlknoppen bladeren door de maanden.
 • Volgt de lichte en donkere modus.

@@ -61,7 +61,7 @@ public final class AppController: NSObject {
         button.action = #selector(statusItemClicked(_:))
         button.sendAction(on: [.leftMouseUp, .rightMouseUp])
         statusItem = item
-        dependencies.countdown.onChange = { [weak self] in self?.showCountdown() }
+        dependencies.countdown.addObserver { [weak self] in self?.showCountdown() }
         showCountdown()
         dependencies.dayChanges.start { [weak self] in
             self?.dependencies.today.refreshToday()

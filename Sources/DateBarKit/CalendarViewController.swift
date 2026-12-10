@@ -26,6 +26,8 @@ public final class CalendarViewController: NSViewController, CalendarGridViewDel
     let grid = CalendarGridView()
     /// "Click two dates to count days", then the count.
     let summaryLabel = NSTextField(labelWithString: "")
+    /// "8 nights until 18 December", or how to start a countdown.
+    let countdownLabel = NSTextField(labelWithString: "")
     /// The title pieces: month name and year, just the year, or a range of years.
     let titleButtons = [makeTitleButton(tag: 0), makeTitleButton(tag: 1)]
     let previousButton: NSButton
@@ -74,7 +76,10 @@ public final class CalendarViewController: NSViewController, CalendarGridViewDel
         summaryLabel.alignment = .center
         summaryLabel.lineBreakMode = .byTruncatingTail
         summaryLabel.allowsDefaultTighteningForTruncation = true
-        let stack = NSStackView(views: [header, grid, summaryLabel])
+        countdownLabel.alignment = .center
+        countdownLabel.lineBreakMode = .byTruncatingTail
+        countdownLabel.allowsDefaultTighteningForTruncation = true
+        let stack = NSStackView(views: [header, grid, summaryLabel, countdownLabel])
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = Self.rowSpacing
@@ -85,12 +90,14 @@ public final class CalendarViewController: NSViewController, CalendarGridViewDel
         NSLayoutConstraint.activate([
             header.widthAnchor.constraint(equalTo: grid.widthAnchor),
             summaryLabel.widthAnchor.constraint(equalTo: grid.widthAnchor),
+            countdownLabel.widthAnchor.constraint(equalTo: grid.widthAnchor),
             stack.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: Self.horizontalInset),
             stack.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -Self.horizontalInset),
             stack.topAnchor.constraint(equalTo: container.topAnchor, constant: Self.verticalInset),
             stack.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -Self.verticalInset),
         ])
         view = container
+        countdown.addObserver { [weak self] in self?.render() }
         render()
     }
 
@@ -194,6 +201,13 @@ public final class CalendarViewController: NSViewController, CalendarGridViewDel
         summaryLabel.stringValue = summary.text
         summaryLabel.font = summary.isCount ? Palette.summaryCountFont : Palette.summaryFont
         summaryLabel.textColor = summary.isCount ? Palette.summary : Palette.summaryHint
+        let label = countdown.countdown.flatMap {
+            CountdownLabel(countdown: $0, today: state.today, strings: strings, calendar: calendar)
+        }
+        countdownLabel.stringValue = label?.detail ?? strings.countdownHint
+        countdownLabel.font = label == nil ? Palette.summaryFont : Palette.summaryCountFont
+        countdownLabel.textColor = label == nil ? Palette.summaryHint : Palette.summary
+        countdownLabel.toolTip = label == nil ? nil : strings.countdownChangeHint
     }
 
     private static func makeTitleButton(tag: Int) -> NSButton {

@@ -5,7 +5,7 @@ On first launch it asks whether to open at login. After that, click the calendar
 1. Day counter: click any date, then a second date. The line under the calendar shows the number of days between them, the nights, and how many of the days are weekdays, both ends included.
 2. World clock: the top section shows the time in seven cities and, in bold, the Mac's own time zone, ordered west to east. Each city has its flag and a sun or moon for day or night. Drag the slider under the cities to move every clock up to 12 hours forwards or back; the copy button beside it puts every time on the clipboard as text, in 24 hour time with zone codes, and the button after it returns to now. Click the cog at the top right, type a city such as "Tokyo" in the field that appears (suggestions name the country) and press Return to add it. The red minus buttons remove cities.
 3. Calendar: week numbers run down the left. Click the month name to see the year, or the year to pick another year.
-4. Countdown: right-click a later date and choose "Count Down to". The menu bar shows the nights left beside the icon. Right-click any date and choose "Stop Counting Down" to remove it.
+4. Countdown: right-click a later date and choose "Count Down to". The menu bar shows the nights left beside the icon, and the line under the calendar shows them with the date. Right-click any date and choose "Stop Counting Down" to remove it.
 
 Right-click the icon for Launch at Login and Quit.
 
