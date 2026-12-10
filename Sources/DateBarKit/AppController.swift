@@ -35,7 +35,7 @@ public final class AppController: NSObject {
         }
     }
 
-    static let autosaveName = "MenuBarCalendarStatusItem"
+    static let autosaveName = "DateBarStatusItem"
 
     private let dependencies: Dependencies
     private(set) var statusItem: NSStatusItem?

@@ -1,7 +1,7 @@
 #!/bin/zsh
-# Builds a universal, sandboxed MenuBarCalendar for the Mac App Store and signs it there.
+# Builds a universal, sandboxed DateBar for the Mac App Store and signs it there.
 #
-# Usage: scripts/app-store.sh            # writes build/app-store/MenuBarCalendar.pkg
+# Usage: scripts/app-store.sh            # writes build/app-store/DateBar.pkg
 #        scripts/app-store.sh --upload   # uploads the build to App Store Connect instead
 #
 # Settings come from app-store.env (copy app-store.env.example) or the environment:
@@ -19,7 +19,7 @@ cd "${0:A:h}/.."
 : "${TEAM_ID:?set TEAM_ID in app-store.env}"
 BUILD_NUMBER="${BUILD_NUMBER:-$(git rev-list --count HEAD)}"
 
-readonly app_name=MenuBarCalendar
+readonly app_name=DateBar
 readonly archive="build/$app_name.xcarchive"
 readonly export_dir=build/app-store
 readonly export_options=build/ExportOptions.plist
@@ -66,7 +66,7 @@ for key value in "${(@kv)toolchain_keys}"; do
 done
 
 # Signed here only to carry the entitlements; the export re-signs it for distribution.
-codesign --force --options runtime --entitlements Support/MenuBarCalendar.entitlements --sign - "$app"
+codesign --force --options runtime --entitlements Support/DateBar.entitlements --sign - "$app"
 
 short_version="$("$plistbuddy" -c "Print :CFBundleShortVersionString" "$info")"
 cat > "$archive/Info.plist" <<PLIST

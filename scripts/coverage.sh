@@ -22,11 +22,11 @@ bin="$(swift build --build-path "$build" --show-bin-path)"
 
 rm -rf "$profiles" && mkdir -p "$profiles"
 # %p gives each process its own file, so the launched app writes its own profile.
-LLVM_PROFILE_FILE="$PWD/$profiles/%p.profraw" MBC_APP_BINARY="$bin/MenuBarCalendar" \
-  "$bin/MenuBarCalendarTests"
+LLVM_PROFILE_FILE="$PWD/$profiles/%p.profraw" MBC_APP_BINARY="$bin/DateBar" \
+  "$bin/DateBarTests"
 
 xcrun llvm-profdata merge -sparse "$profiles"/*.profraw -o "$profiles/merged.profdata"
-cov_args=("$bin/MenuBarCalendarTests" -object "$bin/MenuBarCalendar"
+cov_args=("$bin/DateBarTests" -object "$bin/DateBar"
           -instr-profile "$profiles/merged.profdata" -ignore-filename-regex "(Tests|\.build)/")
 
 xcrun llvm-cov report "${cov_args[@]}"

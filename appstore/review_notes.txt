@@ -1,4 +1,4 @@
-MenuBarCalendar is a menu bar app. It has no Dock icon and no window of its own.
+DateBar is a menu bar app. It has no Dock icon and no window of its own.
 
 On first launch it asks whether to open at login. After that, click the calendar icon near the right of the menu bar to open it. Three things to try:
 

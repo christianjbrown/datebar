@@ -1,1 +1,1 @@
-MenuBarCalendar: Maandbeeld
+DateBar

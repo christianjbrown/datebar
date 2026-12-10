@@ -1,1 +1,1 @@
-MenuBarCalendar: vista mensual
+DateBar
