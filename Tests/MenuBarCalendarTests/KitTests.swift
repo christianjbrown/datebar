@@ -21,6 +21,7 @@ func kitTests() {
     t.run("Palette", "maps every cell style to colours and fonts") {
         try expectEqual(Palette.background(.none), nil)
         try expect(Palette.background(.today) === Palette.today)
+        try expect(Palette.background(.range) === Palette.range)
         try expectEqual(Palette.background(.hover), .quaternaryLabelColor)
         try expectEqual(Palette.textColor(.today), .white)
         try expectEqual(Palette.textColor(.current), .labelColor)

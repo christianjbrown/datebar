@@ -13,10 +13,19 @@ protocol CalendarDismissing: AnyObject {
     func close()
 }
 
-/// The popover content: a clickable title and navigation buttons above the grid.
+/// The calendar half of the popover: a clickable title and navigation buttons above the grid,
+/// and the day count for a picked range below it.
 /// It owns the calendar state and turns user input into state changes.
 public final class CalendarViewController: NSViewController, CalendarGridViewDelegate, TodayRefreshing {
+    /// Space around the calendar inside the popover.
+    static let horizontalInset: CGFloat = 14
+    static let verticalInset: CGFloat = 12
+    /// Space between the header, the grid and the summary line.
+    static let rowSpacing: CGFloat = 6
+
     let grid = CalendarGridView()
+    /// "Click two dates to count days", then the count.
+    let summaryLabel = NSTextField(labelWithString: "")
     /// The title pieces: month name and year, just the year, or a range of years.
     let titleButtons = [makeTitleButton(tag: 0), makeTitleButton(tag: 1)]
     let previousButton: NSButton
@@ -25,12 +34,14 @@ public final class CalendarViewController: NSViewController, CalendarGridViewDel
 
     private let clock: Clock
     private let calendar: Calendar
+    private let strings: AppStrings
     private(set) var state: CalendarState
     private var titleParts: [HeaderPart] = []
 
     public init(clock: Clock, calendar: Calendar, strings: AppStrings) {
         self.clock = clock
         self.calendar = calendar
+        self.strings = strings
         previousButton = Self.makeButton(symbol: "chevron.left", label: strings.previous, pointSize: 11)
         nextButton = Self.makeButton(symbol: "chevron.right", label: strings.next, pointSize: 11)
         state = CalendarState(today: Day(clock.now(), calendar: calendar))
@@ -58,20 +69,24 @@ public final class CalendarViewController: NSViewController, CalendarGridViewDel
         let buttons = NSStackView(views: [previousButton, nextButton])
         buttons.spacing = 2
         let header = NSStackView(views: [title, NSView(), buttons])
-        let stack = NSStackView(views: [header, grid])
+        summaryLabel.alignment = .center
+        summaryLabel.lineBreakMode = .byTruncatingTail
+        summaryLabel.allowsDefaultTighteningForTruncation = true
+        let stack = NSStackView(views: [header, grid, summaryLabel])
         stack.orientation = .vertical
         stack.alignment = .leading
-        stack.spacing = 6
+        stack.spacing = Self.rowSpacing
         stack.translatesAutoresizingMaskIntoConstraints = false
 
         let container = NSView()
         container.addSubview(stack)
         NSLayoutConstraint.activate([
             header.widthAnchor.constraint(equalTo: grid.widthAnchor),
-            stack.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 14),
-            stack.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -14),
-            stack.topAnchor.constraint(equalTo: container.topAnchor, constant: 12),
-            stack.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -12),
+            summaryLabel.widthAnchor.constraint(equalTo: grid.widthAnchor),
+            stack.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: Self.horizontalInset),
+            stack.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -Self.horizontalInset),
+            stack.topAnchor.constraint(equalTo: container.topAnchor, constant: Self.verticalInset),
+            stack.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -Self.verticalInset),
         ])
         view = container
         render()
@@ -147,6 +162,10 @@ public final class CalendarViewController: NSViewController, CalendarGridViewDel
                 string: button.isHidden ? "" : titleParts[index].text,
                 attributes: [.font: Palette.titleFont, .foregroundColor: NSColor.labelColor])
         }
+        let summary = RangeSummary(state: state, strings: strings, calendar: calendar)
+        summaryLabel.stringValue = summary.text
+        summaryLabel.font = summary.isCount ? Palette.summaryCountFont : Palette.summaryFont
+        summaryLabel.textColor = summary.isCount ? Palette.summary : Palette.summaryHint
     }
 
     private static func makeTitleButton(tag: Int) -> NSButton {

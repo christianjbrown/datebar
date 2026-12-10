@@ -206,7 +206,7 @@ func coreTests() {
     t.run("CalendarPage", "shows days, months or years to match the zoom level") {
         var state = CalendarState(today: today)
         try expectEqual(CalendarPage(state: state, calendar: monday),
-                        .days(MonthGrid(month: state.month, calendar: monday), today: today, selected: today))
+                        .days(MonthGrid(month: state.month, calendar: monday), today: today, selected: today, range: nil))
         state.apply(.showMonths, calendar: monday)
         try expectEqual(CalendarPage(state: state, calendar: monday),
                         .picker(.months(of: 2026, displayed: state.month, today: today, calendar: monday)))
@@ -308,10 +308,10 @@ func coreTests() {
     let month = Month(year: 2026, month: 11)
     let selected = Day(year: 2026, month: 11, day: 3)
     func style(_ day: Day, hovered: Day? = nil) -> CellStyle {
-        CellStyle(day: day, month: month, today: today, selected: selected, hovered: hovered)
+        CellStyle(day: day, month: month, today: today, selected: selected, range: nil, hovered: hovered)
     }
     t.run("CellStyle", "fills today and never outlines it") {
-        let todayStyle = CellStyle(day: today, month: month, today: today, selected: today, hovered: today)
+        let todayStyle = CellStyle(day: today, month: month, today: today, selected: today, range: nil, hovered: today)
         try expectEqual(todayStyle.background, .today)
         try expectEqual(todayStyle.text, .today)
         try expect(!todayStyle.outlined)
@@ -391,7 +391,10 @@ func localisationTests() {
         for (code, strings) in AppStrings.byLanguage {
             let all = [strings.calendar, strings.previous, strings.next,
                        strings.launchAtLogin, strings.quit, strings.launchAtLoginFailed,
-                       strings.launchAtLoginQuestion, strings.launchAtLoginQuestionDetail, strings.yes, strings.no]
+                       strings.launchAtLoginQuestion, strings.launchAtLoginQuestionDetail, strings.yes, strings.no,
+                       strings.worldClock, strings.editCities, strings.addCity, strings.remove,
+                       strings.rangeHint, strings.rangePending, strings.days.one, strings.days.other,
+                       strings.weekdays.one, strings.weekdays.other]
             try expect(all.allSatisfy { !$0.isEmpty }, "\(code) has an empty string")
             try expect(strings.quit.contains("MenuBarCalendar"), "\(code) quit names the app")
             try expect(strings.launchAtLoginQuestion.contains("MenuBarCalendar"), "\(code) question names the app")

@@ -24,6 +24,12 @@ public protocol SettingsStore: AnyObject {
     func set(_ value: Bool, forKey key: String)
 }
 
+/// Remembers small blobs of data between launches.
+public protocol DataSettingsStore: AnyObject {
+    func data(forKey key: String) -> Data?
+    func set(_ value: Any?, forKey key: String)
+}
+
 @MainActor
 public protocol EventSource: AnyObject {
     var currentEvent: NSEvent? { get }
@@ -44,4 +50,5 @@ public protocol ApplicationRunning: AnyObject {
 extension NSStatusBar: StatusBarProviding {}
 extension SMAppService: LoginItemService {}
 extension UserDefaults: SettingsStore {}
+extension UserDefaults: DataSettingsStore {}
 extension NSApplication: EventSource, AppActivating, ApplicationRunning {}

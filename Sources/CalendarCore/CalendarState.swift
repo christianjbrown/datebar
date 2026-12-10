@@ -14,7 +14,9 @@ public enum CalendarMode: Equatable {
 public enum CalendarCommand: Equatable {
     /// Page back (negative) or forward: a month of days, a year of months, or six years.
     case step(Int)
+    /// Arrow keys: move the selected day, which also lets go of any range.
     case moveSelection(days: Int)
+    /// A click on a day. The first click starts a range and the second one ends it.
     case select(Day)
     case showMonths
     case showYears
@@ -22,7 +24,8 @@ public enum CalendarCommand: Equatable {
     case pickYear(Int)
 }
 
-/// What the calendar shows: the zoom level, the month on screen, today, and the selected day.
+/// What the calendar shows: the zoom level, the month on screen, today, the selected day,
+/// and the range between two clicked days.
 public struct CalendarState: Equatable {
     public static let yearsPerPage = 12
     public static let yearsBeforeDisplayed = 5
@@ -32,6 +35,10 @@ public struct CalendarState: Equatable {
     public private(set) var month: Month
     public private(set) var today: Day
     public private(set) var selected: Day
+    /// The first click of a range, waiting for the second.
+    public private(set) var rangeStart: Day?
+    /// The days between the last two clicks.
+    public private(set) var range: DayRange?
     /// The first year on the years page.
     public private(set) var firstYear: Int
 
@@ -52,9 +59,12 @@ public struct CalendarState: Equatable {
             step(count)
         case .moveSelection(let days):
             guard mode == .days else { return }
+            rangeStart = nil
+            range = nil
             select(selected.adding(days: days, calendar: calendar))
         case .select(let day):
             select(day)
+            pickRangeEnd(day)
         case .showMonths:
             mode = .months
         case .showYears:
@@ -85,6 +95,16 @@ public struct CalendarState: Equatable {
         case .days: month = month.adding(months: count)
         case .months: month = month.adding(months: count * 12)
         case .years: firstYear += count * Self.yearStep
+        }
+    }
+
+    private mutating func pickRangeEnd(_ day: Day) {
+        if let start = rangeStart {
+            range = DayRange(start, day)
+            rangeStart = nil
+        } else {
+            rangeStart = day
+            range = nil
         }
     }
 

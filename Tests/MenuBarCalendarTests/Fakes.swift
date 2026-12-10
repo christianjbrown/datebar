@@ -124,3 +124,36 @@ final class KeyCatcher: NSResponder {
     override func keyDown(with event: NSEvent) { caught += 1 }
 }
 
+
+final class FakeCityStore: CityStore {
+    var saved: [City]?
+    private(set) var saveCount = 0
+    init(_ saved: [City]? = nil) { self.saved = saved }
+    func load() -> [City]? { saved }
+    func save(_ cities: [City]) { saved = cities; saveCount += 1 }
+}
+
+final class FakeDataSettings: DataSettingsStore {
+    var values: [String: Any] = [:]
+    func data(forKey key: String) -> Data? { values[key] as? Data }
+    func set(_ value: Any?, forKey key: String) { values[key] = value }
+}
+
+@MainActor
+final class FakeTicker: Ticking {
+    private(set) var tick: (@MainActor () -> Void)?
+    func start(_ tick: @escaping @MainActor () -> Void) { self.tick = tick }
+}
+
+/// A world clock with fakes around it, at the given moment.
+@MainActor
+func makeWorldClock(_ now: Date = date(2026, 11, 18), store: FakeCityStore = FakeCityStore(),
+                    strings: AppStrings = .english, calendar: Calendar = gregorian())
+    -> (WorldClockViewController, FakeClock, FakeTicker) {
+    let clock = FakeClock(now)
+    let ticker = FakeTicker()
+    let controller = WorldClockViewController(dependencies: .init(
+        clock: clock, calendar: calendar, strings: strings,
+        catalogue: .standard(knownIdentifiers: TimeZone.knownTimeZoneIdentifiers), store: store, ticker: ticker))
+    return (controller, clock, ticker)
+}

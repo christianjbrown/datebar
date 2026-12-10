@@ -6,8 +6,11 @@ MainActor.assumeIsolated {
 
     coreTests()
     localisationTests()
+    rangeTests()
+    worldClockCoreTests()
     kitTests()
     appTests()
+    worldClockKitTests()
     endToEndTests()
 
     let run = TestRun.shared

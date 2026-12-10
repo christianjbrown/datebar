@@ -1,5 +1,25 @@
 import Foundation
 
+/// A noun with its singular and plural, for counts like "1 day" and "12 days".
+/// Every supported language puts the number first and needs only these two forms.
+public struct PluralNoun: Equatable {
+    public let one: String
+    public let other: String
+
+    public init(one: String, other: String) {
+        self.one = one
+        self.other = other
+    }
+
+    /// "1,234 days", with the digits grouped for the locale (the user's own when nil).
+    public func counted(_ count: Int, locale: Locale?) -> String {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        formatter.locale = locale
+        return "\(formatter.string(from: NSNumber(value: count))!) \(count == 1 ? one : other)"
+    }
+}
+
 /// The app's own words. Dates, month and weekday names come from the system calendar's
 /// locale instead, so they follow the user's region.
 public struct AppStrings: Equatable {
@@ -13,6 +33,22 @@ public struct AppStrings: Equatable {
     public let launchAtLoginQuestionDetail: String
     public let yes: String
     public let no: String
+    public let worldClock: String
+    public let editCities: String
+    public let addCity: String
+    public let remove: String
+    public let rangeHint: String
+    public let rangePending: String
+    public let days: PluralNoun
+    public let weekdays: PluralNoun
+
+    /// Sits between the day count and the weekday count.
+    public static let summarySeparator = " · "
+
+    /// "12 days · 8 weekdays".
+    public func summary(_ count: DayCount, locale: Locale?) -> String {
+        days.counted(count.days, locale: locale) + Self.summarySeparator + weekdays.counted(count.weekdays, locale: locale)
+    }
 
     public static let english = AppStrings(
         calendar: "Calendar", previous: "Previous", next: "Next",
@@ -20,7 +56,10 @@ public struct AppStrings: Equatable {
         launchAtLoginFailed: "Could not change Launch at Login",
         launchAtLoginQuestion: "Open MenuBarCalendar when you log in?",
         launchAtLoginQuestionDetail: "You can change this later by right-clicking the calendar in the menu bar.",
-        yes: "Yes", no: "No")
+        yes: "Yes", no: "No",
+        worldClock: "World Clock", editCities: "Edit Cities", addCity: "Add a city", remove: "Remove",
+        rangeHint: "Click two dates to count days", rangePending: "Now click the end date",
+        days: PluralNoun(one: "day", other: "days"), weekdays: PluralNoun(one: "weekday", other: "weekdays"))
 
     public static let german = AppStrings(
         calendar: "Kalender", previous: "Zurück", next: "Weiter",
@@ -28,7 +67,10 @@ public struct AppStrings: Equatable {
         launchAtLoginFailed: "„Beim Anmelden öffnen“ konnte nicht geändert werden",
         launchAtLoginQuestion: "MenuBarCalendar beim Anmelden öffnen?",
         launchAtLoginQuestionDetail: "Das lässt sich später per Rechtsklick auf den Kalender in der Menüleiste ändern.",
-        yes: "Ja", no: "Nein")
+        yes: "Ja", no: "Nein",
+        worldClock: "Weltuhr", editCities: "Städte bearbeiten", addCity: "Stadt hinzufügen", remove: "Entfernen",
+        rangeHint: "Zum Zählen zwei Daten anklicken", rangePending: "Jetzt das Enddatum anklicken",
+        days: PluralNoun(one: "Tag", other: "Tage"), weekdays: PluralNoun(one: "Arbeitstag", other: "Arbeitstage"))
 
     public static let french = AppStrings(
         calendar: "Calendrier", previous: "Précédent", next: "Suivant",
@@ -36,7 +78,11 @@ public struct AppStrings: Equatable {
         launchAtLoginFailed: "Impossible de modifier « Ouvrir à la connexion »",
         launchAtLoginQuestion: "Ouvrir MenuBarCalendar à la connexion ?",
         launchAtLoginQuestionDetail: "Vous pourrez modifier ce choix plus tard en cliquant avec le bouton droit sur le calendrier dans la barre des menus.",
-        yes: "Oui", no: "Non")
+        yes: "Oui", no: "Non",
+        worldClock: "Horloge mondiale", editCities: "Modifier les villes", addCity: "Ajouter une ville",
+        remove: "Supprimer",
+        rangeHint: "Cliquez deux dates pour compter", rangePending: "Cliquez sur la date de fin",
+        days: PluralNoun(one: "jour", other: "jours"), weekdays: PluralNoun(one: "jour ouvré", other: "jours ouvrés"))
 
     public static let spanish = AppStrings(
         calendar: "Calendario", previous: "Anterior", next: "Siguiente",
@@ -44,7 +90,11 @@ public struct AppStrings: Equatable {
         launchAtLoginFailed: "No se ha podido cambiar «Abrir al iniciar sesión»",
         launchAtLoginQuestion: "¿Abrir MenuBarCalendar al iniciar sesión?",
         launchAtLoginQuestionDetail: "Puedes cambiarlo más tarde haciendo clic con el botón derecho en el calendario de la barra de menús.",
-        yes: "Sí", no: "No")
+        yes: "Sí", no: "No",
+        worldClock: "Reloj mundial", editCities: "Editar ciudades", addCity: "Añadir una ciudad", remove: "Eliminar",
+        rangeHint: "Pulsa dos fechas para contarlas", rangePending: "Ahora pulsa la fecha final",
+        days: PluralNoun(one: "día", other: "días"),
+        weekdays: PluralNoun(one: "día laborable", other: "días laborables"))
 
     public static let dutch = AppStrings(
         calendar: "Kalender", previous: "Vorige", next: "Volgende",
@@ -52,7 +102,10 @@ public struct AppStrings: Equatable {
         launchAtLoginFailed: "Kan ‘Open bij inloggen’ niet wijzigen",
         launchAtLoginQuestion: "MenuBarCalendar openen bij inloggen?",
         launchAtLoginQuestionDetail: "Je kunt dit later wijzigen door met de rechtermuisknop op de kalender in de menubalk te klikken.",
-        yes: "Ja", no: "Nee")
+        yes: "Ja", no: "Nee",
+        worldClock: "Wereldklok", editCities: "Steden wijzigen", addCity: "Stad toevoegen", remove: "Verwijder",
+        rangeHint: "Klik twee datums om te tellen", rangePending: "Klik nu op de einddatum",
+        days: PluralNoun(one: "dag", other: "dagen"), weekdays: PluralNoun(one: "werkdag", other: "werkdagen"))
 
     public static let danish = AppStrings(
         calendar: "Kalender", previous: "Forrige", next: "Næste",
@@ -60,7 +113,10 @@ public struct AppStrings: Equatable {
         launchAtLoginFailed: "Kunne ikke ændre “Åbn ved login”",
         launchAtLoginQuestion: "Åbn MenuBarCalendar ved login?",
         launchAtLoginQuestionDetail: "Du kan ændre det senere ved at højreklikke på kalenderen i menulinjen.",
-        yes: "Ja", no: "Nej")
+        yes: "Ja", no: "Nej",
+        worldClock: "Verdensur", editCities: "Rediger byer", addCity: "Tilføj en by", remove: "Fjern",
+        rangeHint: "Klik på to datoer for at tælle", rangePending: "Klik nu på slutdatoen",
+        days: PluralNoun(one: "dag", other: "dage"), weekdays: PluralNoun(one: "hverdag", other: "hverdage"))
 
     /// Supported languages by ISO 639-1 code. Adding a language is one entry here.
     public static let byLanguage: [String: AppStrings] = [

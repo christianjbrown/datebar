@@ -1,0 +1,182 @@
+import AppKit
+import CalendarCore
+
+/// The world clock above the calendar: each city with its time, earliest first.
+/// The cog shows a remove button on each city and a field to add more.
+public final class WorldClockViewController: NSViewController, NSTextFieldDelegate {
+    public struct Dependencies {
+        let clock: Clock
+        let calendar: Calendar
+        let strings: AppStrings
+        let catalogue: CityCatalogue
+        let store: CityStore
+        let ticker: Ticking
+
+        public init(clock: Clock, calendar: Calendar, strings: AppStrings, catalogue: CityCatalogue,
+                    store: CityStore, ticker: Ticking) {
+            self.clock = clock
+            self.calendar = calendar
+            self.strings = strings
+            self.catalogue = catalogue
+            self.store = store
+            self.ticker = ticker
+        }
+    }
+
+    static let topInset: CGFloat = 10
+    static let bottomInset: CGFloat = 8
+    static let rowSpacing: CGFloat = 4
+    static let cogSymbol = "gearshape"
+    static let editingCogSymbol = "gearshape.fill"
+    static let cogPointSize: CGFloat = 11
+
+    let titleLabel: NSTextField
+    let cogButton: NSButton
+    let rowsStack = NSStackView()
+    let field = NSTextField()
+    let suggestionsStack = NSStackView()
+    /// Puts keyboard focus back on the calendar once editing ends.
+    var onFinishEditing: (() -> Void)?
+    /// Rows, the add field or suggestions came or went, so the popover can resize.
+    var onContentChange: (() -> Void)?
+
+    private let dependencies: Dependencies
+    private let worldClock: WorldClock
+    private(set) var state: WorldClockState
+    private(set) var rows: [WorldClockRow] = []
+
+    public init(dependencies: Dependencies) {
+        self.dependencies = dependencies
+        worldClock = WorldClock(calendar: dependencies.calendar)
+        state = WorldClockState(cities: dependencies.store.load() ?? City.defaults)
+        titleLabel = NSTextField(labelWithString: dependencies.strings.worldClock)
+        cogButton = NSButton(image: Self.cogImage(editing: false, label: dependencies.strings.editCities),
+                             target: nil, action: nil)
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    /// The world clock is built in code, never from a nib.
+    required init?(coder: NSCoder) {
+        return nil
+    }
+
+    public override func loadView() {
+        titleLabel.font = Palette.headerFont
+        titleLabel.textColor = Palette.header
+        cogButton.isBordered = false
+        cogButton.contentTintColor = .secondaryLabelColor
+        cogButton.toolTip = dependencies.strings.editCities
+        cogButton.target = self
+        cogButton.action = #selector(cogClicked)
+        let header = NSStackView(views: [titleLabel, NSView(), cogButton])
+
+        rowsStack.orientation = .vertical
+        rowsStack.spacing = Self.rowSpacing
+        suggestionsStack.orientation = .vertical
+        suggestionsStack.spacing = 0
+        field.placeholderString = dependencies.strings.addCity
+        field.delegate = self
+
+        let stack = NSStackView(views: [header, rowsStack, field, suggestionsStack])
+        stack.orientation = .vertical
+        stack.spacing = Self.rowSpacing
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        let container = NSView()
+        container.addSubview(stack)
+        let inset = CalendarViewController.horizontalInset
+        NSLayoutConstraint.activate([
+            stack.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: inset),
+            stack.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -inset),
+            stack.topAnchor.constraint(equalTo: container.topAnchor, constant: Self.topInset),
+            stack.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -Self.bottomInset),
+        ] + [header, rowsStack, field, suggestionsStack].map { $0.widthAnchor.constraint(equalTo: stack.widthAnchor) })
+        view = container
+        dependencies.ticker.start { [weak self] in self?.render() }
+        render()
+    }
+
+    /// Each time the popover opens: fresh times, and editing put away.
+    func reset() {
+        if state.isEditing {
+            state.apply(.toggleEditing, catalogue: dependencies.catalogue)
+        }
+        render()
+    }
+
+    /// Re-reads the times, after a clock or time zone change.
+    func refresh() {
+        render()
+    }
+
+    // MARK: Actions
+
+    @objc func cogClicked() {
+        apply(.toggleEditing)
+        if state.isEditing {
+            view.window?.makeFirstResponder(field)
+        } else {
+            onFinishEditing?()
+        }
+    }
+
+    @objc func removeClicked(_ sender: NSButton) {
+        apply(.remove(rows[sender.tag].city))
+    }
+
+    // MARK: NSTextFieldDelegate
+
+    public func controlTextDidChange(_ notification: Notification) {
+        apply(.search(field.stringValue))
+    }
+
+    public func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector) -> Bool {
+        switch selector {
+        case #selector(NSResponder.insertNewline(_:)): apply(.addHighlighted)
+        case #selector(NSResponder.moveUp(_:)): apply(.moveHighlight(-1))
+        case #selector(NSResponder.moveDown(_:)): apply(.moveHighlight(1))
+        case #selector(NSResponder.cancelOperation(_:)): cogClicked()
+        default: return false
+        }
+        return true
+    }
+
+    // MARK: Private
+
+    private func apply(_ command: WorldClockCommand) {
+        if state.apply(command, catalogue: dependencies.catalogue) {
+            dependencies.store.save(state.cities)
+        }
+        render()
+    }
+
+    private func render() {
+        let now = dependencies.clock.now()
+        rows = worldClock.rows(for: state.cities, at: now)
+        let removeLabel = state.isEditing ? dependencies.strings.remove : nil
+        let rowViews = rows.enumerated().map { index, row in
+            WorldClockRowView(row: row, removeLabel: removeLabel, target: self,
+                              removeAction: #selector(removeClicked(_:)), tag: index)
+        }
+        rowsStack.setViews(rowViews, in: .top)
+        rowViews.forEach { $0.widthAnchor.constraint(equalTo: rowsStack.widthAnchor).isActive = true }
+
+        cogButton.image = Self.cogImage(editing: state.isEditing, label: dependencies.strings.editCities)
+        field.isHidden = !state.isEditing
+        if field.stringValue != state.query {
+            field.stringValue = state.query
+        }
+        let suggestionViews = state.suggestions.enumerated().map { index, city in
+            SuggestionView(city: city, time: worldClock.time(at: now, in: city.timeZone!),
+                           isHighlighted: index == state.highlighted) { [weak self] in self?.apply(.add(city)) }
+        }
+        suggestionsStack.setViews(suggestionViews, in: .top)
+        suggestionViews.forEach { $0.widthAnchor.constraint(equalTo: suggestionsStack.widthAnchor).isActive = true }
+        onContentChange?()
+    }
+
+    private static func cogImage(editing: Bool, label: String) -> NSImage {
+        let configuration = NSImage.SymbolConfiguration(pointSize: cogPointSize, weight: .semibold)
+        return NSImage(systemSymbolName: editing ? editingCogSymbol : cogSymbol, accessibilityDescription: label)!
+            .withSymbolConfiguration(configuration)!
+    }
+}

@@ -12,9 +12,9 @@ public protocol CalendarPresenting: AnyObject {
 @MainActor
 public final class CalendarPopover: CalendarPresenting, CalendarDismissing {
     let popover = NSPopover()
-    private let content: CalendarViewController
+    private let content: PopoverContentViewController
 
-    public init(content: CalendarViewController) {
+    public init(content: PopoverContentViewController) {
         self.content = content
         popover.contentViewController = content
         popover.behavior = .transient

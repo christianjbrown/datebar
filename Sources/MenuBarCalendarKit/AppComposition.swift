@@ -9,12 +9,20 @@ public enum AppComposition {
         let strings = AppStrings.preferred(Locale.preferredLanguages)
         let loginItem = SMAppService.mainApp
         let errorPresenter = AlertErrorPresenter(title: strings.launchAtLoginFailed)
-        let calendar = CalendarViewController(clock: SystemClock(), calendar: .autoupdatingCurrent, strings: strings)
+        let clock = SystemClock()
+        let calendar = Calendar.autoupdatingCurrent
+        let content = PopoverContentViewController(
+            worldClock: WorldClockViewController(dependencies: .init(
+                clock: clock, calendar: calendar, strings: strings,
+                catalogue: .standard(knownIdentifiers: TimeZone.knownTimeZoneIdentifiers),
+                store: DefaultsCityStore(settings: UserDefaults.standard),
+                ticker: MinuteTicker(clock: clock))),
+            calendar: CalendarViewController(clock: clock, calendar: calendar, strings: strings))
         return AppController(dependencies: .init(
             strings: strings,
             statusBar: NSStatusBar.system,
-            presenter: CalendarPopover(content: calendar),
-            today: calendar,
+            presenter: CalendarPopover(content: content),
+            today: content,
             dayChanges: DayChangeObserver(center: .default, workspaceCenter: NSWorkspace.shared.notificationCenter),
             loginItem: loginItem,
             launchAtLoginPrompt: LaunchAtLoginPrompt(
