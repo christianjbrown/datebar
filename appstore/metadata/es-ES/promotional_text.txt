@@ -1,1 +1,1 @@
-Un pequeño calendario en la barra de menús. Haz clic, mira el mes y sigue con lo tuyo.
+El mes, un reloj mundial y un contador de días, a un clic en la barra de menús.

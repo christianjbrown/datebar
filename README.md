@@ -1,23 +1,39 @@
 # macOS Menu Bar Calendar 📅
 
-A tiny calendar that lives in your Mac menu bar. Click the icon, see the month, click away. That's the whole app.
+A small calendar that lives in your Mac menu bar, with a world clock on top and a day counter underneath. Click the icon, see the month, click away.
 
-If you've come from Windows, it's the calendar you get by clicking the clock in the taskbar: a quick look at the month and nothing else. macOS doesn't have one out of the box, and it's surprising how much you miss it. 🪟
-
-It's deliberately small. If all you want is a quick glance at "what's the date on Thursday week?", this is for you.
+If you've come from Windows, it's the calendar you get by clicking the clock in the taskbar, plus a couple of tricks: what time is it in Sydney right now, and how many working days until that deadline? 🪟
 
 <a href="https://apps.apple.com/app/id6836826594"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/mac-app-store-white.svg"><img src="docs/badges/mac-app-store-black.svg" alt="Download on the Mac App Store" height="40"></picture></a>
 
 It's free. Or build it yourself (see below).
 
-| Light | Dark |
+| Counting days | Adding a city |
 | --- | --- |
-| ![The month view in light mode](docs/screenshots/days-light.png) | ![The month view in dark mode](docs/screenshots/days-dark.png) |
+| ![Two dates picked, with the day count underneath](docs/screenshots/day-count-light.png) | ![The world clock being edited, with a city suggested](docs/screenshots/world-clock-dark.png) |
 
 ## ✨ What it does
 
 - Shows a calendar-page icon in the menu bar: <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/menu-bar-icon-dark.png"><img src="docs/screenshots/menu-bar-icon-light.png" alt="the menu bar icon" height="16"></picture>
-- Click it for a popover with the current month. Today is highlighted in blue.
+- Click it for a popover with the world clock and the current month. Today is highlighted in blue.
+
+### 🧮 Counting days
+
+- Click a date, then another. The range lights up and the line under the calendar says how many days it covers and how many of those are weekdays, both ends included. "17 days · 13 weekdays".
+- It works across months and years, so page forward as far as you like before the second click.
+- The weekend comes from your region, so it's Saturday and Sunday in the UK and Friday and Saturday where that's the norm.
+- A third click starts a new range. The arrow keys let go of it.
+
+### 🌍 World clock
+
+- Starts with Sydney, Singapore, Berlin, London, New York, São Paulo and San Francisco.
+- Earliest time first, so it reads west to east and follows the sun. A city that's already in tomorrow (or still in yesterday) shows its weekday next to the time.
+- Click the ⚙️ to edit: type in the field to find a city, use the arrow keys or the mouse to pick one and press Return to add it. The red minus buttons remove cities. Your list is remembered.
+- It knows a few hundred cities: big ones by name, plus the city behind every time zone on your Mac.
+- Times follow your 12 or 24 hour setting and tick over on the minute.
+
+### 📅 The calendar
+
 - Click **November** to see the twelve months of the year. Click **2026** to see twelve years: five before, the current one and six after. Pick a year to see its months, and a month to get back to its days.
 - Every time you open it, it starts on this month with today selected, wherever you left it.
 - Follows the system light or dark theme, always. No setting for it.
@@ -26,9 +42,9 @@ It's free. Or build it yourself (see below).
 - The first time it starts, it asks whether to open at login (yes, please 🙋). Right-click the icon to change your mind later, or to quit.
 - Available in English, German, French, Spanish, Dutch and Danish. Month and day names follow your Mac's language and region.
 
-| Months | Years |
+| Months | Months, after dark |
 | --- | --- |
-| ![The month picker](docs/screenshots/months-light.png) | ![The year picker](docs/screenshots/years-dark.png) |
+| ![The month picker](docs/screenshots/months-light.png) | ![The month picker in dark mode](docs/screenshots/months-dark.png) |
 
 ### ⌨️ Getting around
 
@@ -36,6 +52,8 @@ It's free. Or build it yourself (see below).
 | --- | --- |
 | Back / forward | `‹` `›` buttons, scroll wheel, Page Up / Page Down. A month at a time on days, a year on months, six years on years |
 | Move the selected day | Arrow keys |
+| Count days | Click one date, then another |
+| Add a city | ⚙️, type, Return |
 | Close | `Esc` or click anywhere else |
 
 ## 💡 Tip

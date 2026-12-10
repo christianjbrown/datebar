@@ -1,1 +1,1 @@
-kalender,maand,datum,menubalk,mini,taakbalk,windows,week,vandaag,jaar,eenvoudig,dagen,overzicht
+kalender,wereldklok,tijdzone,dagenteller,dagen tellen,werkdagen,menubalk,maand,datum,tijd

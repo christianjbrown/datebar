@@ -1,1 +1,1 @@
-En lille kalender i menulinjen. Klik, se måneden, og fortsæt med det, du var i gang med.
+Måneden, et verdensur og en dagetæller, ét klik væk i menulinjen.

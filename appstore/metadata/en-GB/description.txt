@@ -1,12 +1,20 @@
-A tiny calendar that lives in your menu bar. Click the icon, see the month, click away. That's the whole app.
+A small calendar for your menu bar, with a world clock on top and a day counter underneath. Click the icon, see the month and the time around the world, click away.
 
-If you've used Windows, it's the calendar you get by clicking the clock in the taskbar: a quick look at the month and nothing else.
+Count the days
+• Click a date, then another. The line under the calendar tells you how many days that is and how many of them are weekdays, both ends included. Handy for notice periods, holidays and deadlines.
+• Works across months and years, and takes the weekend from your region.
 
+World clock
+• Sydney, Singapore, Berlin, London, New York, São Paulo and San Francisco to start with, earliest time first, so the order follows the sun.
+• A city whose date isn't yours shows its weekday next to the time.
+• Click the cog to add any city: start typing and pick it from the list. Click the minus to remove one.
+• Times follow your 12 or 24 hour setting.
+
+The calendar
 • Today is highlighted, and the week starts on the day your region settings say.
 • Click the month name to see the whole year, or the year to pick another one.
-• Arrow keys move the selected day. Page Up and Page Down, the scroll wheel or the arrow buttons flip through the months.
+• Arrow keys, Page Up and Page Down, the scroll wheel or the arrow buttons get you around.
 • Follows light and dark mode.
-• Asks once whether to open at login. Right-click the icon to change your mind.
 • Speaks English, German, French, Spanish, Dutch and Danish.
 
-What it leaves out, on purpose: no events, no accounts, no settings window, no permissions to grant. It collects nothing and never goes online.
+What it leaves out, on purpose: no accounts, no settings window, no permissions to grant. It collects nothing and never goes online.

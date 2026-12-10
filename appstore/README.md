@@ -6,7 +6,7 @@ Everything the Mac App Store listing needs, kept next to the code so it changes 
 
 - `metadata/<locale>/`: the name, subtitle, promotional text, description and keywords for each language the app speaks, one file per App Store Connect field. Copy and paste them in, or point a tool like fastlane's `deliver` at the folder, since the file names follow its layout.
 - `review_notes.txt`: the note for App Review, because a menu bar app with no window confuses people who expect one.
-- `screenshots/`: not in git. Make them with `swift run StoreScreenshotTool appstore/screenshots`. You get four 2880 x 1800 shots per language, drawn from the real calendar view.
+- `screenshots/`: not in git. Make them with `swift run StoreScreenshotTool appstore/screenshots`. You get four 2880 x 1800 shots per language, drawn from the real popover. Add a second folder (`swift run StoreScreenshotTool appstore/screenshots docs/screenshots`) to redraw the README's pictures too.
 
 The privacy policy is [PRIVACY.md](../PRIVACY.md) at the top of the repo, and the support page is the repo's issues page.
 

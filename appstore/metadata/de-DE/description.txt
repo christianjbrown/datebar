@@ -1,12 +1,20 @@
-Ein kleiner Kalender, der in der Menüleiste wohnt. Auf das Symbol klicken, den Monat sehen, wegklicken. Mehr ist es nicht.
+Ein kleiner Kalender für die Menüleiste, mit einer Weltuhr darüber und einem Tagezähler darunter. Auf das Symbol klicken, den Monat und die Uhrzeit in aller Welt sehen, wegklicken.
 
-Wer Windows kennt: Es ist der Kalender, der sich öffnet, wenn man in der Taskleiste auf die Uhr klickt. Ein schneller Blick auf den Monat, sonst nichts.
+Tage zählen
+• Ein Datum anklicken, dann ein zweites. Die Zeile unter dem Kalender zeigt, wie viele Tage das sind und wie viele davon Arbeitstage, beide Enden mitgezählt. Praktisch für Kündigungsfristen, Urlaub und Abgabetermine.
+• Funktioniert über Monate und Jahre hinweg, und das Wochenende richtet sich nach der Region.
 
+Weltuhr
+• Zum Start Sydney, Singapur, Berlin, London, New York, São Paulo und San Francisco, die früheste Uhrzeit zuerst, also dem Lauf der Sonne nach.
+• Eine Stadt, in der schon oder noch ein anderer Tag ist, zeigt den Wochentag neben der Uhrzeit.
+• Ein Klick auf das Zahnrad fügt jede beliebige Stadt hinzu: einfach lostippen und aus der Liste wählen. Das Minus entfernt eine.
+• Die Uhrzeiten folgen der 12- oder 24-Stunden-Einstellung.
+
+Der Kalender
 • Heute ist hervorgehoben, und die Woche beginnt mit dem Tag, den die Regionseinstellungen vorgeben.
 • Ein Klick auf den Monatsnamen zeigt das ganze Jahr, ein Klick auf das Jahr wählt ein anderes.
-• Die Pfeiltasten bewegen den ausgewählten Tag. Bild auf und Bild ab, das Mausrad oder die Pfeilschaltflächen blättern durch die Monate.
+• Pfeiltasten, Bild auf und Bild ab, das Mausrad oder die Pfeilschaltflächen blättern durch die Monate.
 • Passt sich dem hellen und dunklen Modus an.
-• Fragt einmal, ob er beim Anmelden öffnen soll. Ein Rechtsklick auf das Symbol ändert das später.
 • Spricht Deutsch, Englisch, Französisch, Spanisch, Niederländisch und Dänisch.
 
-Was bewusst fehlt: keine Termine, keine Konten, kein Einstellungsfenster, keine Berechtigungen. Er sammelt nichts und geht nie online.
+Was bewusst fehlt: keine Konten, kein Einstellungsfenster, keine Berechtigungen. Er sammelt nichts und geht nie online.

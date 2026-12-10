@@ -1,12 +1,20 @@
-Un petit calendrier qui vit dans la barre des menus. Cliquez sur l’icône, regardez le mois, cliquez ailleurs. C’est toute l’app.
+Un petit calendrier pour la barre des menus, avec une horloge mondiale au-dessus et un compteur de jours en dessous. Cliquez sur l’icône, voyez le mois et l’heure partout dans le monde, cliquez ailleurs.
 
-Si vous venez de Windows, c’est le calendrier qui s’ouvre quand on clique sur l’horloge de la barre des tâches : un coup d’œil au mois, rien de plus.
+Compter les jours
+• Cliquez sur une date, puis sur une autre. La ligne sous le calendrier indique combien de jours cela fait et combien sont des jours ouvrés, les deux bouts compris. Pratique pour les préavis, les vacances et les échéances.
+• Fonctionne d’un mois ou d’une année à l’autre, et le week-end suit votre région.
 
+Horloge mondiale
+• Pour commencer, Sydney, Singapour, Berlin, Londres, New York, São Paulo et San Francisco, l’heure la plus matinale en premier, au rythme du soleil.
+• Une ville qui n’est pas au même jour que vous affiche le jour de la semaine à côté de l’heure.
+• Cliquez sur la roue dentée pour ajouter n’importe quelle ville : tapez son nom et choisissez-la dans la liste. Le signe moins en retire une.
+• Les heures suivent votre réglage 12 ou 24 heures.
+
+Le calendrier
 • Aujourd’hui est mis en évidence, et la semaine commence le jour indiqué par vos réglages de région.
 • Cliquez sur le nom du mois pour voir toute l’année, ou sur l’année pour en choisir une autre.
-• Les flèches du clavier déplacent le jour sélectionné. Page précédente et Page suivante, la molette ou les boutons fléchés font défiler les mois.
+• Les flèches, Page précédente et Page suivante, la molette ou les boutons fléchés font défiler les mois.
 • Suit le mode clair et le mode sombre.
-• Demande une fois s’il doit s’ouvrir à la connexion. Un clic droit sur l’icône permet de changer d’avis.
 • Parle français, anglais, allemand, espagnol, néerlandais et danois.
 
-Ce qu’il ne fait pas, volontairement : pas d’événements, pas de comptes, pas de fenêtre de réglages, aucune autorisation à accorder. Il ne collecte rien et ne se connecte jamais à Internet.
+Ce qu’il ne fait pas, volontairement : pas de comptes, pas de fenêtre de réglages, aucune autorisation à accorder. Il ne collecte rien et ne se connecte jamais à Internet.
