@@ -35,6 +35,8 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
     let rowsStack = NSStackView()
     let field = NSTextField()
     let suggestionsStack = NSStackView()
+    private(set) lazy var timeShift = TimeShiftView(description: dependencies.strings.shiftTime, target: self,
+                                                     sliderAction: #selector(sliderMoved), nowAction: #selector(nowClicked))
     /// Puts keyboard focus back on the calendar once editing ends.
     var onFinishEditing: (() -> Void)?
     /// Rows, the add field or suggestions came or went, so the popover can resize.
@@ -48,7 +50,7 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
 
     public init(dependencies: Dependencies) {
         self.dependencies = dependencies
-        worldClock = WorldClock(calendar: dependencies.calendar)
+        worldClock = WorldClock(calendar: dependencies.calendar, currentLocationName: dependencies.strings.currentLocation)
         labeler = CityLabeler(locale: dependencies.calendar.locale)
         state = WorldClockState(cities: dependencies.store.load() ?? City.defaults)
         titleLabel = NSTextField(labelWithString: dependencies.strings.worldClock)
@@ -79,7 +81,7 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
         field.placeholderString = dependencies.strings.addCity
         field.delegate = self
 
-        let stack = NSStackView(views: [header, rowsStack, field, suggestionsStack])
+        let stack = NSStackView(views: [header, rowsStack, timeShift, field, suggestionsStack])
         stack.orientation = .vertical
         stack.spacing = Self.rowSpacing
         stack.translatesAutoresizingMaskIntoConstraints = false
@@ -91,17 +93,18 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
             stack.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -inset),
             stack.topAnchor.constraint(equalTo: container.topAnchor, constant: Self.topInset),
             stack.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -Self.bottomInset),
-        ] + [header, rowsStack, field, suggestionsStack].map { $0.widthAnchor.constraint(equalTo: stack.widthAnchor) })
+        ] + [header, rowsStack, timeShift, field, suggestionsStack].map { $0.widthAnchor.constraint(equalTo: stack.widthAnchor) })
         view = container
         dependencies.ticker.start { [weak self] in self?.render() }
         render()
     }
 
-    /// Each time the popover opens: fresh times, and editing put away.
+    /// Each time the popover opens: the real time, and editing put away.
     func reset() {
         if state.isEditing {
             state.apply(.toggleEditing, catalogue: dependencies.catalogue)
         }
+        state.apply(.resetTime, catalogue: dependencies.catalogue)
         render()
     }
 
@@ -119,6 +122,14 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
         } else {
             onFinishEditing?()
         }
+    }
+
+    @objc func sliderMoved() {
+        apply(.shiftTime(minutes: timeShift.slider.integerValue))
+    }
+
+    @objc func nowClicked() {
+        apply(.resetTime)
     }
 
     @objc func removeClicked(_ sender: NSButton) {
@@ -152,11 +163,11 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
     }
 
     private func render() {
-        let now = dependencies.clock.now()
-        rows = worldClock.rows(for: state.cities, at: now)
+        let now = dependencies.clock.now().addingTimeInterval(TimeInterval(state.shift) * MinuteTicker.minute)
+        rows = worldClock.rows(for: state.cities, at: now, today: dependencies.clock.now())
         let removeLabel = state.isEditing ? dependencies.strings.remove : nil
         let rowViews = rows.enumerated().map { index, row in
-            WorldClockRowView(row: row, periodLabel: periodLabel(isDaytime: row.isDaytime), removeLabel: removeLabel, target: self,
+            WorldClockRowView(row: row, name: labeler.name(for: row.city), periodLabel: periodLabel(isDaytime: row.isDaytime), removeLabel: removeLabel, target: self,
                               removeAction: #selector(removeClicked(_:)), tag: index)
         }
         rowsStack.setViews(rowViews, in: .top)
@@ -174,6 +185,7 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
                                   isDaytime: isDaytime, periodLabel: periodLabel(isDaytime: isDaytime),
                                   isHighlighted: index == state.highlighted) { [weak self] in self?.apply(.add(city)) }
         }
+        timeShift.show(shift: state.shift, now: dependencies.strings.now)
         suggestionsStack.setViews(suggestionViews, in: .top)
         suggestionViews.forEach { $0.widthAnchor.constraint(equalTo: suggestionsStack.widthAnchor).isActive = true }
         onContentChange?()

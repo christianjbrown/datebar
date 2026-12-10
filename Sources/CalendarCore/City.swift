@@ -91,10 +91,12 @@ public struct CityCatalogue: Equatable {
     }
 }
 
-/// How the add field names a city: with its country, so "Perth, Australia" is told apart from
-/// any other Perth. A city that is its own country ("Singapore") is named once.
+/// How a city is named: with its flag on the clock ("🇦🇺 Perth"), and with its flag and country
+/// in the add field ("🇦🇺 Perth, Australia") so cities that share a name can be told apart. A
+/// city that is its own country ("Singapore") names the country once.
 public struct CityLabeler {
     public static let separator = ", "
+    public static let flagSeparator = " "
 
     private let locale: Locale
 
@@ -103,10 +105,38 @@ public struct CityLabeler {
         self.locale = locale ?? .current
     }
 
+    /// "🇦🇺 Perth", or just the name when the country is not known.
+    public func name(for city: City) -> String {
+        flagged(city.name, for: city)
+    }
+
+    /// "🇦🇺 Perth, Australia".
     public func label(for city: City) -> String {
         guard let code = CityCatalogue.countryCode(for: city.timeZoneIdentifier),
               let country = locale.localizedString(forRegionCode: code),
-              CityCatalogue.fold(country) != CityCatalogue.fold(city.name) else { return city.name }
-        return city.name + Self.separator + country
+              CityCatalogue.fold(country) != CityCatalogue.fold(city.name) else { return name(for: city) }
+        return flagged(city.name + Self.separator + country, for: city)
+    }
+
+    private func flagged(_ text: String, for city: City) -> String {
+        guard let code = CityCatalogue.countryCode(for: city.timeZoneIdentifier) else { return text }
+        return CountryFlag(regionCode: code).emoji + Self.flagSeparator + text
+    }
+}
+
+/// A country's flag, which is the two letters of its region code written as regional
+/// indicator symbols: "AU" becomes 🇦🇺.
+public struct CountryFlag: Equatable {
+    /// Regional indicator symbol letter A. The other letters follow it in order.
+    static let indicatorA: UInt32 = 0x1F1E6
+    static let letterA = Unicode.Scalar("A").value
+
+    public let emoji: String
+
+    public init(regionCode: String) {
+        let scalars = regionCode.uppercased().unicodeScalars.compactMap {
+            Unicode.Scalar(Self.indicatorA + $0.value - Self.letterA)
+        }
+        emoji = String(String.UnicodeScalarView(scalars))
     }
 }
