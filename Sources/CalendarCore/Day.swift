@@ -1,7 +1,7 @@
 import Foundation
 
 /// A calendar day without a time or time zone, so comparisons never drift.
-public struct Day: Hashable, Comparable, CustomStringConvertible {
+public struct Day: Hashable, Comparable, Codable, CustomStringConvertible {
     public let year: Int
     public let month: Int
     public let day: Int

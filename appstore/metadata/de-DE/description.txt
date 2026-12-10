@@ -16,6 +16,7 @@ Weltuhr
 Der Kalender
 • Heute ist hervorgehoben, und die Woche beginnt mit dem Tag, den die Regionseinstellungen vorgeben.
 • Kalenderwochen stehen am Rand, gezählt nach den Regeln Ihrer Region.
+• Mit einem Rechtsklick auf einen Tag starten Sie einen Countdown. Die Menüleiste zeigt die verbleibenden Nächte, etwa „15 Nächte“, bis der Tag da ist.
 • Ein Klick auf den Monatsnamen zeigt das ganze Jahr, ein Klick auf das Jahr wählt ein anderes.
 • Pfeiltasten, Bild auf und Bild ab, das Mausrad oder die Pfeilschaltflächen blättern durch die Monate.
 • Passt sich dem hellen und dunklen Modus an.

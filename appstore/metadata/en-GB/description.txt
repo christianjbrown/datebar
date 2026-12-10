@@ -16,6 +16,7 @@ World clock
 The calendar
 • Today is highlighted, and the week starts on the day your region settings say.
 • Week numbers run down the side, counted the way your region counts them.
+• Right-click a day to count down to it. The menu bar shows the nights left, like "15 nights", until the day arrives.
 • Click the month name to see the whole year, or the year to pick another one.
 • Arrow keys, Page Up and Page Down, the scroll wheel or the arrow buttons get you around.
 • Follows light and dark mode.

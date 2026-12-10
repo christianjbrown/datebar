@@ -477,7 +477,8 @@ func worldClockKitTests() {
     }
     t.run("WorldClockViewController", "keeps the slider still in the popover from one end to the other") {
         let clock = FakeClock(date(2026, 11, 18))
-        let calendarController = CalendarViewController(clock: clock, calendar: gregorian(), strings: .english)
+        let calendarController = CalendarViewController(clock: clock, calendar: gregorian(), strings: .english,
+                                                            countdown: CountdownKeeper(store: FakeCountdownStore()))
         let (worldClock, _, _) = makeWorldClock(date(2026, 11, 18, hour: 12))
         let content = PopoverContentViewController(worldClock: worldClock, calendar: calendarController)
         let anchor = hostWindow(for: NSView(), size: NSSize(width: 50, height: 50))
@@ -562,7 +563,8 @@ func worldClockKitTests() {
     t.run("PopoverContentViewController", "stacks the world clock over the calendar") {
         try expect(PopoverContentViewController(coder: NSCoder()) == nil)
         let clock = FakeClock(date(2026, 11, 18))
-        let calendarController = CalendarViewController(clock: clock, calendar: gregorian(), strings: .english)
+        let calendarController = CalendarViewController(clock: clock, calendar: gregorian(), strings: .english,
+                                                            countdown: CountdownKeeper(store: FakeCountdownStore()))
         let (worldClock, worldTime, _) = makeWorldClock()
         let content = PopoverContentViewController(worldClock: worldClock, calendar: calendarController)
         let window = hostWindow(for: content.view, size: NSSize(width: 230, height: 500))

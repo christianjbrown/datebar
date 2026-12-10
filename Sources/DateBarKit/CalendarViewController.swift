@@ -35,13 +35,15 @@ public final class CalendarViewController: NSViewController, CalendarGridViewDel
     private let clock: Clock
     private let calendar: Calendar
     private let strings: AppStrings
+    private let countdown: Countdowning
     private(set) var state: CalendarState
     private var titleParts: [HeaderPart] = []
 
-    public init(clock: Clock, calendar: Calendar, strings: AppStrings) {
+    public init(clock: Clock, calendar: Calendar, strings: AppStrings, countdown: Countdowning) {
         self.clock = clock
         self.calendar = calendar
         self.strings = strings
+        self.countdown = countdown
         previousButton = Self.makeButton(symbol: "chevron.left", label: strings.previous, pointSize: 11)
         nextButton = Self.makeButton(symbol: "chevron.right", label: strings.next, pointSize: 11)
         state = CalendarState(today: Day(clock.now(), calendar: calendar))
@@ -144,6 +146,32 @@ public final class CalendarViewController: NSViewController, CalendarGridViewDel
 
     func gridView(_ gridView: CalendarGridView, didScroll steps: Int) {
         apply(.step(steps))
+    }
+
+    /// A day still to come can be counted down to, and a running countdown can be stopped.
+    func gridView(_ gridView: CalendarGridView, menuFor day: Day) -> NSMenu? {
+        let menu = NSMenu()
+        if day > state.today && countdown.countdown?.target != day {
+            let title = String(format: strings.countDownTo, CountdownLabel.date(day, calendar: calendar))
+            let item = NSMenuItem(title: title, action: #selector(countDownClicked(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = day
+            menu.addItem(item)
+        }
+        if countdown.countdown != nil {
+            let item = NSMenuItem(title: strings.stopCountdown, action: #selector(stopCountdownClicked), keyEquivalent: "")
+            item.target = self
+            menu.addItem(item)
+        }
+        return menu.items.isEmpty ? nil : menu
+    }
+
+    @objc func countDownClicked(_ sender: NSMenuItem) {
+        countdown.start(to: sender.representedObject as! Day)
+    }
+
+    @objc func stopCountdownClicked() {
+        countdown.stop()
     }
 
     // MARK: Private

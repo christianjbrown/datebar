@@ -46,6 +46,12 @@ final class DefaultCities: CityStore {
     func save(_ cities: [City]) {}
 }
 
+/// The screenshots show no countdown, and never keep one.
+final class NoCountdown: CountdownStore {
+    func load() -> Day? { nil }
+    func save(_ day: Day?) {}
+}
+
 /// The screenshots are still pictures, so the clock never needs to tick.
 final class StillTicker: Ticking {
     func start(_ tick: @escaping @MainActor () -> Void) {}
@@ -129,7 +135,8 @@ struct Palette {
 func popoverImage(scene: Scene, strings: AppStrings, calendar: Calendar, appearance: NSAppearance,
                   pixelScale: CGFloat = zoom * canvasScale) -> NSBitmapImageRep {
     let clock = FixedClock(date: calendar.date(from: shownDay)!)
-    let calendarController = CalendarViewController(clock: clock, calendar: calendar, strings: strings)
+    let calendarController = CalendarViewController(clock: clock, calendar: calendar, strings: strings,
+                                                    countdown: CountdownKeeper(store: NoCountdown()))
     let worldClock = WorldClockViewController(dependencies: .init(
         clock: clock, calendar: calendar, strings: strings,
         catalogue: .standard(knownIdentifiers: TimeZone.knownTimeZoneIdentifiers),

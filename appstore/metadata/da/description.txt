@@ -16,6 +16,7 @@ Verdensur
 Kalenderen
 • Dagen i dag er fremhævet, og ugen starter på den dag, dine områdeindstillinger siger.
 • Ugenumre står i siden, talt efter reglerne i dit område.
+• Højreklik på en dag for at tælle ned til den. Menulinjen viser, hvor mange nætter der er tilbage, fx “15 nætter”, indtil dagen kommer.
 • Klik på månedens navn for at se hele året, eller på året for at vælge et andet.
 • Piletasterne, Page Up og Page Down, rullehjulet eller pileknapperne bladrer gennem månederne.
 • Følger lys og mørk tilstand.

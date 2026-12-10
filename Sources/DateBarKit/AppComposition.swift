@@ -11,13 +11,14 @@ public enum AppComposition {
         let errorPresenter = AlertErrorPresenter(title: strings.launchAtLoginFailed)
         let clock = SystemClock()
         let calendar = Calendar.autoupdatingCurrent
+        let countdown = CountdownKeeper(store: DefaultsCountdownStore(settings: UserDefaults.standard))
         let content = PopoverContentViewController(
             worldClock: WorldClockViewController(dependencies: .init(
                 clock: clock, calendar: calendar, strings: strings,
                 catalogue: .standard(knownIdentifiers: TimeZone.knownTimeZoneIdentifiers),
                 store: DefaultsCityStore(settings: UserDefaults.standard),
                 ticker: MinuteTicker(clock: clock), pasteboard: NSPasteboard.general)),
-            calendar: CalendarViewController(clock: clock, calendar: calendar, strings: strings))
+            calendar: CalendarViewController(clock: clock, calendar: calendar, strings: strings, countdown: countdown))
         return AppController(dependencies: .init(
             strings: strings,
             statusBar: NSStatusBar.system,
@@ -32,7 +33,8 @@ public enum AppComposition {
             menuPresenter: StatusItemMenuPresenter(),
             errorPresenter: errorPresenter,
             events: NSApplication.shared,
-            activator: NSApplication.shared
+            activator: NSApplication.shared,
+            clock: clock, calendar: calendar, countdown: countdown
         ))
     }
 }

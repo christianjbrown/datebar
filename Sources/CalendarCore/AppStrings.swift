@@ -57,6 +57,14 @@ public struct AppStrings: Equatable {
     public let copyTimes: String
     /// Read out once the times are copied.
     public let copied: String
+    /// The calendar's right-click menu item that starts a countdown to a day: "Count Down to %@".
+    public let countDownTo: String
+    /// The calendar's right-click menu item that ends the countdown.
+    public let stopCountdown: String
+    /// The countdown's tooltip, "15 nights until 25 December": the nights, then the day.
+    public let until: String
+    /// The countdown in the menu bar on the day itself.
+    public let today: String
 
     /// Sits between the counts.
     public static let summarySeparator = " · "
@@ -80,7 +88,8 @@ public struct AppStrings: Equatable {
         weekdays: PluralNoun(one: "weekday", other: "weekdays"),
         daytime: "Daytime", nighttime: "Night-time",
         currentLocation: "Current location", now: "Now", shiftTime: "Move the clocks forwards or back",
-        copyTimes: "Copy the times to share", copied: "Copied")
+        copyTimes: "Copy the times to share", copied: "Copied",
+        countDownTo: "Count Down to %@", stopCountdown: "Stop Counting Down", until: "%@ until %@", today: "Today")
 
     public static let german = AppStrings(
         calendar: "Kalender", previous: "Zurück", next: "Weiter",
@@ -95,7 +104,8 @@ public struct AppStrings: Equatable {
         weekdays: PluralNoun(one: "Arbeitstag", other: "Arbeitstage"),
         daytime: "Tag", nighttime: "Nacht",
         currentLocation: "Aktueller Ort", now: "Jetzt", shiftTime: "Uhren vor- oder zurückstellen",
-        copyTimes: "Zeiten zum Teilen kopieren", copied: "Kopiert")
+        copyTimes: "Zeiten zum Teilen kopieren", copied: "Kopiert",
+        countDownTo: "Countdown bis %@", stopCountdown: "Countdown beenden", until: "%@ bis %@", today: "Heute")
 
     public static let french = AppStrings(
         calendar: "Calendrier", previous: "Précédent", next: "Suivant",
@@ -111,7 +121,9 @@ public struct AppStrings: Equatable {
         weekdays: PluralNoun(one: "jour ouvré", other: "jours ouvrés"),
         daytime: "Jour", nighttime: "Nuit",
         currentLocation: "Position actuelle", now: "Maintenant", shiftTime: "Avancer ou reculer les horloges",
-        copyTimes: "Copier les heures à partager", copied: "Copié")
+        copyTimes: "Copier les heures à partager", copied: "Copié",
+        countDownTo: "Compte à rebours jusqu’au %@", stopCountdown: "Arrêter le compte à rebours",
+        until: "%@ avant le %@", today: "Aujourd’hui")
 
     public static let spanish = AppStrings(
         calendar: "Calendario", previous: "Anterior", next: "Siguiente",
@@ -127,7 +139,9 @@ public struct AppStrings: Equatable {
         weekdays: PluralNoun(one: "día laborable", other: "días laborables"),
         daytime: "Día", nighttime: "Noche",
         currentLocation: "Ubicación actual", now: "Ahora", shiftTime: "Adelantar o atrasar los relojes",
-        copyTimes: "Copiar las horas para compartir", copied: "Copiado")
+        copyTimes: "Copiar las horas para compartir", copied: "Copiado",
+        countDownTo: "Cuenta atrás hasta el %@", stopCountdown: "Detener la cuenta atrás", until: "%@ hasta el %@",
+        today: "Hoy")
 
     public static let dutch = AppStrings(
         calendar: "Kalender", previous: "Vorige", next: "Volgende",
@@ -142,7 +156,8 @@ public struct AppStrings: Equatable {
         weekdays: PluralNoun(one: "werkdag", other: "werkdagen"),
         daytime: "Dag", nighttime: "Nacht",
         currentLocation: "Huidige locatie", now: "Nu", shiftTime: "Klokken vooruit of terug zetten",
-        copyTimes: "Tijden kopiëren om te delen", copied: "Gekopieerd")
+        copyTimes: "Tijden kopiëren om te delen", copied: "Gekopieerd",
+        countDownTo: "Aftellen tot %@", stopCountdown: "Stop met aftellen", until: "%@ tot %@", today: "Vandaag")
 
     public static let danish = AppStrings(
         calendar: "Kalender", previous: "Forrige", next: "Næste",
@@ -157,7 +172,8 @@ public struct AppStrings: Equatable {
         weekdays: PluralNoun(one: "hverdag", other: "hverdage"),
         daytime: "Dag", nighttime: "Nat",
         currentLocation: "Nuværende placering", now: "Nu", shiftTime: "Stil urene frem eller tilbage",
-        copyTimes: "Kopiér tiderne til deling", copied: "Kopieret")
+        copyTimes: "Kopiér tiderne til deling", copied: "Kopieret",
+        countDownTo: "Tæl ned til %@", stopCountdown: "Stop nedtælling", until: "%@ til %@", today: "I dag")
 
     /// Supported languages by ISO 639-1 code. Adding a language is one entry here.
     public static let byLanguage: [String: AppStrings] = [

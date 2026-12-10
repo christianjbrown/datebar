@@ -116,6 +116,16 @@ final class FakeGridDelegate: CalendarGridViewDelegate {
     func gridView(_ gridView: CalendarGridView, didRequest command: CalendarCommand) { commands.append(command) }
     func gridView(_ gridView: CalendarGridView, handle key: Key) -> Bool { keys.append(key); return handles }
     func gridView(_ gridView: CalendarGridView, didScroll steps: Int) { scrolled.append(steps) }
+    private(set) var menuDays: [Day] = []
+    func gridView(_ gridView: CalendarGridView, menuFor day: Day) -> NSMenu? { menuDays.append(day); return NSMenu() }
+}
+
+final class FakeCountdownStore: CountdownStore {
+    var saved: Day?
+    private(set) var saveCount = 0
+    init(_ saved: Day? = nil) { self.saved = saved }
+    func load() -> Day? { saved }
+    func save(_ day: Day?) { saved = day; saveCount += 1 }
 }
 
 /// Catches keys that the grid passes up the responder chain.

@@ -198,6 +198,17 @@ func kitTests() {
         grid.mouseDown(with: mouseEvent(.leftMouseDown, at: windowPoint(grid, NSPoint(x: 190, y: 160)), in: window))
         try expectEqual(delegate.commands.last!, .pickMonth(Month(year: 2026, month: 12)))
     }
+    t.run("CalendarGridView", "asks the delegate for a menu only on a day") {
+        let (grid, window, delegate) = makeGrid()
+        let point = windowPoint(grid, NSPoint(x: 50, y: 50))
+        try expect(grid.menu(for: mouseEvent(.rightMouseDown, at: point, in: window)) == nil, "no page, no menu")
+        grid.page = daysPage
+        try expect(grid.menu(for: mouseEvent(.rightMouseDown, at: windowPoint(grid, NSPoint(x: 30, y: 5)), in: window)) == nil)
+        try expect(grid.menu(for: mouseEvent(.rightMouseDown, at: point, in: window)) != nil)
+        try expectEqual(delegate.menuDays, [Day(year: 2026, month: 11, day: 3)])
+        grid.page = monthsPage
+        try expect(grid.menu(for: mouseEvent(.rightMouseDown, at: point, in: window)) == nil, "no menu on a picker")
+    }
     t.run("CalendarGridView", "passes keys to the delegate, then up the chain if unhandled") {
         let (grid, _, delegate) = makeGrid()
         let catcher = KeyCatcher()

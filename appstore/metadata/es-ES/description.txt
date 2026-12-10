@@ -16,6 +16,7 @@ Reloj mundial
 El calendario
 • El día de hoy aparece resaltado, y la semana empieza el día que indique tu configuración regional.
 • Los números de semana aparecen al lado, contados según las reglas de tu región.
+• Haz clic derecho en un día para iniciar una cuenta atrás. La barra de menús muestra las noches que faltan, como «15 noches», hasta que llegue el día.
 • Haz clic en el nombre del mes para ver todo el año, o en el año para elegir otro.
 • Las flechas, Re Pág y Av Pág, la rueda del ratón o los botones de flecha pasan los meses.
 • Se adapta al modo claro y al oscuro.
