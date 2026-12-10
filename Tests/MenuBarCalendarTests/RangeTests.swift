@@ -42,6 +42,11 @@ func rangeTests() {
         try expectEqual(count(day(2026, 11, 18), day(2026, 11, 18)), DayCount(days: 1, weekdays: 1))
         try expectEqual(count(day(2026, 11, 21), day(2026, 11, 21)), DayCount(days: 1, weekdays: 0))
     }
+    t.run("DayCount", "counts one night fewer than days") {
+        try expectEqual(count(day(2026, 11, 18), day(2026, 11, 18)).nights, 0)
+        try expectEqual(count(day(2026, 11, 18), day(2026, 11, 27)).nights, 9)
+        try expectEqual(count(day(2026, 11, 18), day(2026, 11, 19)).nights, 1)
+    }
     t.run("DayCount", "includes both ends") {
         try expectEqual(count(day(2026, 11, 16), day(2026, 11, 22)), DayCount(days: 7, weekdays: 5))
         try expectEqual(count(day(2026, 11, 18), day(2026, 12, 4)), DayCount(days: 17, weekdays: 13))
@@ -141,7 +146,7 @@ func rangeTests() {
                         RangeSummary(text: "Now click the end date", isCount: false))
         state.apply(.select(day(2026, 11, 18)), calendar: calendar)
         try expectEqual(RangeSummary(state: state, strings: .english, calendar: calendar),
-                        RangeSummary(text: "1 day · 1 weekday", isCount: true))
+                        RangeSummary(text: "1 day · 0 nights · 1 weekday", isCount: true))
     }
     t.run("RangeSummary", "speaks the user's language") {
         var german = gregorian()
@@ -149,7 +154,7 @@ func rangeTests() {
         var state = CalendarState(today: today)
         state.apply(.select(day(2026, 11, 16)), calendar: german)
         state.apply(.select(day(2026, 11, 22)), calendar: german)
-        try expectEqual(RangeSummary(state: state, strings: .german, calendar: german).text, "7 Tage · 5 Arbeitstage")
+        try expectEqual(RangeSummary(state: state, strings: .german, calendar: german).text, "7 Tage · 6 Nächte · 5 Arbeitstage")
         var noLocale = gregorian()
         noLocale.locale = nil
         try expect(RangeSummary(state: state, strings: .danish, calendar: noLocale).text.hasSuffix("5 hverdage"))

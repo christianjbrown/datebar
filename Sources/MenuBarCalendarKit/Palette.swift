@@ -20,6 +20,9 @@ enum Palette {
     static let header = NSColor.secondaryLabelColor
     static let headerFont = NSFont.systemFont(ofSize: 11, weight: .medium)
     static let titleFont = NSFont.systemFont(ofSize: 13, weight: .semibold)
+    /// Week numbers sit quietly beside the days.
+    static let weekNumberFont = NSFont.monospacedDigitSystemFont(ofSize: 10, weight: .regular)
+    static let weekNumber = NSColor.tertiaryLabelColor
     static let summaryFont = NSFont.systemFont(ofSize: 11)
     static let summaryCountFont = NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .medium)
     static let summary = NSColor.secondaryLabelColor

@@ -1,7 +1,7 @@
 En lille kalender til menulinjen, med et verdensur ovenover og en dagetæller nedenunder. Klik på symbolet, se måneden og klokken rundt om i verden, klik væk.
 
 Tæl dage
-• Klik på en dato og så på en til. Linjen under kalenderen fortæller, hvor mange dage det er, og hvor mange af dem der er hverdage, begge ender talt med. Praktisk til opsigelsesvarsler, ferier og deadlines.
+• Klik på en dato og så på en til. Linjen under kalenderen fortæller, hvor mange dage og nætter det er, og hvor mange af dagene der er hverdage, begge ender talt med. Praktisk til opsigelsesvarsler, ferier og deadlines.
 • Virker på tværs af måneder og år, og weekenden følger din region.
 
 Verdensur
@@ -14,6 +14,7 @@ Verdensur
 
 Kalenderen
 • Dagen i dag er fremhævet, og ugen starter på den dag, dine områdeindstillinger siger.
+• Ugenumre står i siden, talt efter reglerne i dit område.
 • Klik på månedens navn for at se hele året, eller på året for at vælge et andet.
 • Piletasterne, Page Up og Page Down, rullehjulet eller pileknapperne bladrer gennem månederne.
 • Følger lys og mørk tilstand.

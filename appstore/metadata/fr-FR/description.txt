@@ -1,7 +1,7 @@
 Un petit calendrier pour la barre des menus, avec une horloge mondiale au-dessus et un compteur de jours en dessous. Cliquez sur l’icône, voyez le mois et l’heure partout dans le monde, cliquez ailleurs.
 
 Compter les jours
-• Cliquez sur une date, puis sur une autre. La ligne sous le calendrier indique combien de jours cela fait et combien sont des jours ouvrés, les deux bouts compris. Pratique pour les préavis, les vacances et les échéances.
+• Cliquez sur une date, puis sur une autre. La ligne sous le calendrier indique combien de jours et de nuits cela fait, et combien de jours sont ouvrés, les deux bouts compris. Pratique pour les préavis, les vacances et les échéances.
 • Fonctionne d’un mois ou d’une année à l’autre, et le week-end suit votre région.
 
 Horloge mondiale
@@ -14,6 +14,7 @@ Horloge mondiale
 
 Le calendrier
 • Aujourd’hui est mis en évidence, et la semaine commence le jour indiqué par vos réglages de région.
+• Les numéros de semaine s’affichent sur le côté, comptés selon les règles de votre région.
 • Cliquez sur le nom du mois pour voir toute l’année, ou sur l’année pour en choisir une autre.
 • Les flèches, Page précédente et Page suivante, la molette ou les boutons fléchés font défiler les mois.
 • Suit le mode clair et le mode sombre.

@@ -107,7 +107,7 @@ func appTests() {
         controller.gridView(controller.grid, didRequest: .select(Day(year: 2026, month: 11, day: 18)))
         try expectEqual(controller.summaryLabel.stringValue, "Now click the end date")
         controller.gridView(controller.grid, didRequest: .select(Day(year: 2026, month: 12, day: 4)))
-        try expectEqual(controller.summaryLabel.stringValue, "17 days · 13 weekdays")
+        try expectEqual(controller.summaryLabel.stringValue, "17 days · 16 nights · 13 weekdays")
         try expectEqual(controller.summaryLabel.textColor, Palette.summary)
         try expectEqual(controller.summaryLabel.font, Palette.summaryCountFont)
         guard case .days(_, _, _, let range)? = controller.grid.page else { throw TestFailure(description: "not days") }

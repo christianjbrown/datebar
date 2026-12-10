@@ -21,8 +21,10 @@ enum WorldClockStyle {
     static let suggestionHeight: CGFloat = 20
     static let suggestionPadding: CGFloat = 6
     static let suggestionCornerRadius: CGFloat = 4
-    /// The gap between a city and its time gives way before anything else does.
-    static let spacerHugging = NSLayoutConstraint.Priority(1)
+    /// A city's name stretches to push its time to the right, before anything else does. The
+    /// name stretching, rather than an empty view between them, saves the gap either side of
+    /// that view, which is room a long name needs.
+    static let nameHugging = NSLayoutConstraint.Priority(1)
     static let sunSymbol = "sun.max.fill"
     static let moonSymbol = "moon.fill"
     static let periodPointSize: CGFloat = 11
@@ -97,9 +99,8 @@ final class WorldClockRowView: NSStackView {
         super.init(frame: .zero)
         removeGap?.widthAnchor.constraint(equalToConstant: WorldClockStyle.buttonSide).isActive = true
         nameLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        let spacer = NSView()
-        spacer.setContentHuggingPriority(WorldClockStyle.spacerHugging, for: .horizontal)
-        let views: [NSView?] = [removeButton ?? removeGap, nameLabel, spacer, weekdayLabel, periodIcon, timeLabel]
+        nameLabel.setContentHuggingPriority(WorldClockStyle.nameHugging, for: .horizontal)
+        let views: [NSView?] = [removeButton ?? removeGap, nameLabel, weekdayLabel, periodIcon, timeLabel]
         for view in views.compactMap({ $0 }) {
             addArrangedSubview(view)
         }
@@ -132,7 +133,8 @@ final class SuggestionView: NSView {
         self.isHighlighted = isHighlighted
         self.onPick = onPick
         super.init(frame: .zero)
-        let row = NSStackView(views: [nameLabel, NSView(), periodIcon, timeLabel])
+        nameLabel.setContentHuggingPriority(WorldClockStyle.nameHugging, for: .horizontal)
+        let row = NSStackView(views: [nameLabel, periodIcon, timeLabel])
         row.spacing = WorldClockStyle.itemSpacing
         nameLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         row.translatesAutoresizingMaskIntoConstraints = false

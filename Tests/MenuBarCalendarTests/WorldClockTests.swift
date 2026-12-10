@@ -375,6 +375,7 @@ func worldClockKitTests() {
         try expect(names(controller).contains(picked))
         try expectEqual(controller.field.stringValue, "")
         try expectEqual(suggestions(controller).count, 0)
+        try expect(controller.suggestionsStack.isHidden, "an empty list takes no room")
         try expectEqual(store.saved?.count, 8)
         try expect(!command(controller, #selector(NSResponder.insertTab(_:))), "other keys carry on as normal")
     }
@@ -425,6 +426,31 @@ func worldClockKitTests() {
         type("Tokyo", into: controller)
         try expectEqual(suggestions(controller)[0].timeLabel.stringValue, "18:00")
         try expectEqual(suggestions(controller)[0].periodIcon.toolTip, "Night-time")
+    }
+    t.run("WorldClockViewController", "keeps the slider still in the popover from one end to the other") {
+        let clock = FakeClock(date(2026, 11, 18))
+        let calendarController = CalendarViewController(clock: clock, calendar: gregorian(), strings: .english)
+        let (worldClock, _, _) = makeWorldClock(date(2026, 11, 18, hour: 12))
+        let content = PopoverContentViewController(worldClock: worldClock, calendar: calendarController)
+        let anchor = hostWindow(for: NSView(), size: NSSize(width: 50, height: 50))
+        anchor.orderFront(nil)
+        let popover = NSPopover()
+        popover.contentViewController = content
+        popover.show(relativeTo: anchor.contentView!.bounds, of: anchor.contentView!, preferredEdge: .minY)
+        defer { popover.close(); anchor.close() }
+        var positions: [CGFloat] = []
+        for shift in [-720, 0, 705, 720] {
+            worldClock.timeShift.slider.integerValue = shift
+            worldClock.sliderMoved()
+            spinRunLoop(0.2)
+            positions.append(worldClock.timeShift.convert(worldClock.timeShift.bounds, to: nil).minY)
+        }
+        try expectEqual(Set(positions).count, 1, "slider row at \(positions)")
+        worldClock.timeShift.slider.integerValue = 0
+        worldClock.sliderMoved()
+        spinRunLoop(0.2)
+        let current = rowViews(worldClock).first { $0.nameLabel.stringValue.hasSuffix("Current location") }!
+        try expect(current.nameLabel.frame.width >= current.nameLabel.intrinsicContentSize.width, "Current location fits")
     }
     t.run("TimeShiftView", "is never built from a nib") {
         try expect(TimeShiftView(coder: NSCoder()) == nil)

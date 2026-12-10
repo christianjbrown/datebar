@@ -1,34 +1,44 @@
 import CoreGraphics
 
-/// Where the weekday headers and date cells sit, in flipped (top-left origin) coordinates.
+/// Where the week numbers, weekday headers and date cells sit, in flipped (top-left origin)
+/// coordinates. The week numbers take a narrow column on the left.
 public struct GridGeometry: Equatable {
-    public static let standard = GridGeometry(cellSize: CGSize(width: 28, height: 24), headerHeight: 20)
+    public static let standard = GridGeometry(cellSize: CGSize(width: 28, height: 24), headerHeight: 20,
+                                              weekColumnWidth: 20)
 
     public let cellSize: CGSize
     public let headerHeight: CGFloat
+    public let weekColumnWidth: CGFloat
 
-    public init(cellSize: CGSize, headerHeight: CGFloat) {
+    public init(cellSize: CGSize, headerHeight: CGFloat, weekColumnWidth: CGFloat) {
         self.cellSize = cellSize
         self.headerHeight = headerHeight
+        self.weekColumnWidth = weekColumnWidth
     }
 
     public var size: CGSize {
-        CGSize(width: cellSize.width * CGFloat(MonthGrid.columns),
+        CGSize(width: weekColumnWidth + cellSize.width * CGFloat(MonthGrid.columns),
                height: headerHeight + cellSize.height * CGFloat(MonthGrid.rows))
     }
 
+    /// Under the weekday headers, not the week number column.
     public var separatorRect: CGRect {
-        CGRect(x: 0, y: headerHeight - 1, width: size.width, height: 1)
+        CGRect(x: weekColumnWidth, y: headerHeight - 1, width: size.width - weekColumnWidth, height: 1)
     }
 
     public func headerRect(column: Int) -> CGRect {
-        CGRect(x: CGFloat(column) * cellSize.width, y: 3, width: cellSize.width, height: headerHeight)
+        CGRect(x: weekColumnWidth + CGFloat(column) * cellSize.width, y: 3, width: cellSize.width, height: headerHeight)
     }
 
     public func cellRect(index: Int) -> CGRect {
-        CGRect(x: CGFloat(index % MonthGrid.columns) * cellSize.width,
+        CGRect(x: weekColumnWidth + CGFloat(index % MonthGrid.columns) * cellSize.width,
                y: headerHeight + CGFloat(index / MonthGrid.columns) * cellSize.height,
                width: cellSize.width, height: cellSize.height)
+    }
+
+    /// The week number beside a row of days.
+    public func weekRect(row: Int) -> CGRect {
+        CGRect(x: 0, y: headerHeight + CGFloat(row) * cellSize.height, width: weekColumnWidth, height: cellSize.height)
     }
 
     /// A month or year cell in the picker, which uses the whole area, headers included.
@@ -47,12 +57,13 @@ public struct GridGeometry: Equatable {
         return row * PickerGrid.columns + column
     }
 
-    /// The day cell under a point, or nil over the headers or outside the grid.
+    /// The day cell under a point, or nil over the headers, the week numbers or outside the grid.
     public func index(at point: CGPoint) -> Int? {
-        let cells = CGRect(x: 0, y: headerHeight, width: size.width, height: size.height - headerHeight)
+        let cells = CGRect(x: weekColumnWidth, y: headerHeight, width: size.width - weekColumnWidth,
+                           height: size.height - headerHeight)
         guard cells.contains(point) else { return nil }
         let row = Int((point.y - headerHeight) / cellSize.height)
-        let column = Int(point.x / cellSize.width)
+        let column = Int((point.x - weekColumnWidth) / cellSize.width)
         return row * MonthGrid.columns + column
     }
 }

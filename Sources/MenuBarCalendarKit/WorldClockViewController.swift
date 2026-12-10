@@ -26,6 +26,8 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
     static let topInset: CGFloat = 10
     static let bottomInset: CGFloat = 8
     static let rowSpacing: CGFloat = 4
+    /// Strong enough to size the world clock to its contents, weak enough to give way to the popover.
+    static let snugBottomPriority = NSLayoutConstraint.Priority.defaultLow
     static let cogSymbol = "gearshape"
     static let editingCogSymbol = "gearshape.fill"
     static let cogPointSize: CGFloat = 11
@@ -88,11 +90,19 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
         let container = NSView()
         container.addSubview(stack)
         let inset = CalendarViewController.horizontalInset
+        // Spare height, if the popover hands over any, always goes under the slider. Left for the
+        // stacks to share out, it moved between the cities and the slider as the slider moved.
+        for view in [stack, rowsStack, suggestionsStack] {
+            view.setHuggingPriority(.required, for: .vertical)
+        }
+        let snugBottom = stack.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -Self.bottomInset)
+        snugBottom.priority = Self.snugBottomPriority
         NSLayoutConstraint.activate([
             stack.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: inset),
             stack.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -inset),
             stack.topAnchor.constraint(equalTo: container.topAnchor, constant: Self.topInset),
-            stack.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -Self.bottomInset),
+            stack.bottomAnchor.constraint(lessThanOrEqualTo: container.bottomAnchor, constant: -Self.bottomInset),
+            snugBottom,
         ] + [header, rowsStack, timeShift, field, suggestionsStack].map { $0.widthAnchor.constraint(equalTo: stack.widthAnchor) })
         view = container
         dependencies.ticker.start { [weak self] in self?.render() }
@@ -187,6 +197,9 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
         }
         timeShift.show(shift: state.shift, now: dependencies.strings.now)
         suggestionsStack.setViews(suggestionViews, in: .top)
+        // An empty stack has no height of its own, so left in the layout it would leave the
+        // spare room to be handed out differently each time, and the clock would shift.
+        suggestionsStack.isHidden = suggestionViews.isEmpty
         suggestionViews.forEach { $0.widthAnchor.constraint(equalTo: suggestionsStack.widthAnchor).isActive = true }
         onContentChange?()
     }

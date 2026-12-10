@@ -71,6 +71,11 @@ final class CalendarGridView: NSView {
         Palette.separator.setFill()
         geometry.separatorRect.fill()
 
+        let weekAttributes = textAttributes(font: Palette.weekNumberFont, color: Palette.weekNumber)
+        for (row, week) in grid.weekNumbers.enumerated() {
+            drawCentred("\(week)", in: geometry.weekRect(row: row), attributes: weekAttributes)
+        }
+
         let hovered = hoveredIndex.map { grid.days[$0] }
         for (index, day) in grid.days.enumerated() {
             let style = CellStyle(day: day, month: grid.month, today: today, selected: selected, range: range,
@@ -100,8 +105,11 @@ final class CalendarGridView: NSView {
             path.stroke()
         }
 
-        let attributes = textAttributes(font: Palette.font(style.text, size: fontSize),
-                                        color: Palette.textColor(style.text))
+        drawCentred(label, in: rect, attributes: textAttributes(font: Palette.font(style.text, size: fontSize),
+                                                                color: Palette.textColor(style.text)))
+    }
+
+    private func drawCentred(_ label: String, in rect: NSRect, attributes: [NSAttributedString.Key: Any]) {
         let text = label as NSString
         let height = text.size(withAttributes: attributes).height
         text.draw(in: NSRect(x: rect.minX, y: rect.midY - height / 2, width: rect.width, height: height),

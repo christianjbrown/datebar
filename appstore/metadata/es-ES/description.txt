@@ -1,7 +1,7 @@
 Un pequeño calendario para la barra de menús, con un reloj mundial encima y un contador de días debajo. Haz clic en el icono, mira el mes y la hora en todo el mundo, y haz clic fuera.
 
 Contar días
-• Pulsa una fecha y luego otra. La línea bajo el calendario te dice cuántos días son y cuántos de ellos laborables, contando los dos extremos. Útil para preavisos, vacaciones y plazos.
+• Pulsa una fecha y luego otra. La línea bajo el calendario te dice cuántos días y noches son, y cuántos de los días son laborables, contando los dos extremos. Útil para preavisos, vacaciones y plazos.
 • Funciona entre meses y años, y el fin de semana sigue tu región.
 
 Reloj mundial
@@ -14,6 +14,7 @@ Reloj mundial
 
 El calendario
 • El día de hoy aparece resaltado, y la semana empieza el día que indique tu configuración regional.
+• Los números de semana aparecen al lado, contados según las reglas de tu región.
 • Haz clic en el nombre del mes para ver todo el año, o en el año para elegir otro.
 • Las flechas, Re Pág y Av Pág, la rueda del ratón o los botones de flecha pasan los meses.
 • Se adapta al modo claro y al oscuro.

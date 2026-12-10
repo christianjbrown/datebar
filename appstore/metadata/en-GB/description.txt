@@ -1,7 +1,7 @@
 A small calendar for your menu bar, with a world clock on top and a day counter underneath. Click the icon, see the month and the time around the world, click away.
 
 Count the days
-• Click a date, then another. The line under the calendar tells you how many days that is and how many of them are weekdays, both ends included. Handy for notice periods, holidays and deadlines.
+• Click a date, then another. The line under the calendar tells you how many days that is, how many nights, and how many of the days are weekdays, both ends included. Handy for notice periods, holidays and deadlines.
 • Works across months and years, and takes the weekend from your region.
 
 World clock
@@ -14,6 +14,7 @@ World clock
 
 The calendar
 • Today is highlighted, and the week starts on the day your region settings say.
+• Week numbers run down the side, counted the way your region counts them.
 • Click the month name to see the whole year, or the year to pick another one.
 • Arrow keys, Page Up and Page Down, the scroll wheel or the arrow buttons get you around.
 • Follows light and dark mode.
