@@ -1,1 +1,1 @@
-Ein kleiner Kalender in der Menüleiste. Klicken, den Monat sehen, weiterarbeiten.
+Der Monat, eine Weltuhr und ein Tagezähler, mit einem Klick in der Menüleiste.

@@ -11,16 +11,25 @@ enum Palette {
             : NSColor(srgbRed: 0.25, green: 0.60, blue: 1.00, alpha: 1)
     }
 
+    /// How strongly the today colour shades the days of a picked range.
+    static let rangeAlpha: CGFloat = 0.22
+    static let range = today.withAlphaComponent(rangeAlpha)
+
     static let outline = NSColor.secondaryLabelColor
     static let separator = NSColor.separatorColor
     static let header = NSColor.secondaryLabelColor
     static let headerFont = NSFont.systemFont(ofSize: 11, weight: .medium)
     static let titleFont = NSFont.systemFont(ofSize: 13, weight: .semibold)
+    static let summaryFont = NSFont.systemFont(ofSize: 11)
+    static let summaryCountFont = NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .medium)
+    static let summary = NSColor.secondaryLabelColor
+    static let summaryHint = NSColor.tertiaryLabelColor
 
     static func background(_ background: CellStyle.Background) -> NSColor? {
         switch background {
         case .none: return nil
         case .today: return today
+        case .range: return range
         case .hover: return .quaternaryLabelColor
         }
     }

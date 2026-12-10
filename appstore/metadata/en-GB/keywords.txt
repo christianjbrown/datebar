@@ -1,1 +1,1 @@
-calendar,month,date,menubar,menu bar,mini,taskbar,windows,week,today,glance,simple,days,year
+calendar,world clock,time zone,day counter,days between,weekdays,menu bar,month,date,taskbar

@@ -1,5 +1,11 @@
 MenuBarCalendar is a menu bar app. It has no Dock icon and no window of its own.
 
-On first launch it asks whether to open at login. After that, click the calendar icon near the right of the menu bar to open the month view. Click the month name to see the year, or the year to pick another year. Right-click the icon for Launch at Login and Quit.
+On first launch it asks whether to open at login. After that, click the calendar icon near the right of the menu bar to open it. Three things to try:
+
+1. Day counter: click any date, then a second date. The line under the calendar shows the number of days between them and how many are weekdays, both ends included.
+2. World clock: the top section shows the time in seven cities, ordered west to east. Click the cog at its top right, type a city such as "Tokyo" in the field that appears and press Return to add it. The red minus buttons remove cities.
+3. Calendar: click the month name to see the year, or the year to pick another year.
+
+Right-click the icon for Launch at Login and Quit.
 
 No account, sign-in or network connection is needed, and the app asks for no permissions.

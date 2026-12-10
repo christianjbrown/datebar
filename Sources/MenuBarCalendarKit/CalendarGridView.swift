@@ -54,8 +54,8 @@ final class CalendarGridView: NSView {
 
     override func draw(_ dirtyRect: NSRect) {
         switch page {
-        case .days(let grid, let today, let selected)?:
-            drawDays(grid, today: today, selected: selected)
+        case .days(let grid, let today, let selected, let range)?:
+            drawDays(grid, today: today, selected: selected, range: range)
         case .picker(let picker)?:
             drawPicker(picker)
         case nil:
@@ -63,7 +63,7 @@ final class CalendarGridView: NSView {
         }
     }
 
-    private func drawDays(_ grid: MonthGrid, today: Day, selected: Day) {
+    private func drawDays(_ grid: MonthGrid, today: Day, selected: Day, range: DayRange?) {
         let attributes = textAttributes(font: Palette.headerFont, color: Palette.header)
         for (column, symbol) in grid.weekdaySymbols.enumerated() {
             (symbol as NSString).draw(in: geometry.headerRect(column: column), withAttributes: attributes)
@@ -73,7 +73,8 @@ final class CalendarGridView: NSView {
 
         let hovered = hoveredIndex.map { grid.days[$0] }
         for (index, day) in grid.days.enumerated() {
-            let style = CellStyle(day: day, month: grid.month, today: today, selected: selected, hovered: hovered)
+            let style = CellStyle(day: day, month: grid.month, today: today, selected: selected, range: range,
+                                  hovered: hovered)
             drawCell("\(day.day)", in: geometry.cellRect(index: index).insetBy(dx: 2, dy: 1.5),
                      style: style, fontSize: 12)
         }

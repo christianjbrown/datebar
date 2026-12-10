@@ -1,1 +1,1 @@
-calendario,mes,fecha,barra de menús,mini,barra de tareas,windows,semana,hoy,año,sencillo,días
+calendario,reloj mundial,zona horaria,contador,días,días laborables,barra de menús,mes,fecha

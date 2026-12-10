@@ -1,1 +1,1 @@
-Kalender,Monat,Datum,Menüleiste,Mini,Taskleiste,Windows,Woche,heute,Jahr,einfach,Tage,Überblick
+Kalender,Weltuhr,Zeitzone,Tagezähler,Tage zählen,Arbeitstage,Menüleiste,Monat,Datum,Uhrzeit

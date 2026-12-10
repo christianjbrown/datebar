@@ -1,1 +1,1 @@
-calendrier,mois,date,barre des menus,mini,barre des tâches,windows,semaine,aujourd'hui,année,simple
+calendrier,horloge mondiale,fuseau horaire,compteur,jours,jours ouvrés,barre des menus,mois,date

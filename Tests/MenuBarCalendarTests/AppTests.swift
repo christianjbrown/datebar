@@ -28,7 +28,7 @@ func appTests() {
         try expectEqual(controller.previousButton.toolTip, "Zurück")
         try expectEqual(controller.nextButton.toolTip, "Weiter")
         try expect(controller.grid.delegate === controller)
-        guard case .days(let grid, let today, _)? = controller.grid.page else { throw TestFailure(description: "not days") }
+        guard case .days(let grid, let today, _, _)? = controller.grid.page else { throw TestFailure(description: "not days") }
         try expectEqual(grid.month, Month(year: 2026, month: 11))
         try expectEqual(today, Day(year: 2026, month: 11, day: 18))
     }
@@ -99,12 +99,32 @@ func appTests() {
         try expect(window.firstResponder === controller.grid)
     }
 
+    t.run("CalendarViewController", "counts the days between two clicked dates under the grid") {
+        let (controller, _) = makeController()
+        _ = controller.view
+        try expectEqual(controller.summaryLabel.stringValue, "Click two dates to count days")
+        try expectEqual(controller.summaryLabel.textColor, Palette.summaryHint)
+        controller.gridView(controller.grid, didRequest: .select(Day(year: 2026, month: 11, day: 18)))
+        try expectEqual(controller.summaryLabel.stringValue, "Now click the end date")
+        controller.gridView(controller.grid, didRequest: .select(Day(year: 2026, month: 12, day: 4)))
+        try expectEqual(controller.summaryLabel.stringValue, "17 days · 13 weekdays")
+        try expectEqual(controller.summaryLabel.textColor, Palette.summary)
+        try expectEqual(controller.summaryLabel.font, Palette.summaryCountFont)
+        guard case .days(_, _, _, let range)? = controller.grid.page else { throw TestFailure(description: "not days") }
+        try expectEqual(range, DayRange(Day(year: 2026, month: 11, day: 18), Day(year: 2026, month: 12, day: 4)))
+        _ = controller.gridView(controller.grid, handle: .left)
+        try expectEqual(controller.summaryLabel.stringValue, "Click two dates to count days", "arrow keys let go")
+    }
+
     // MARK: CalendarPopover
 
     t.run("CalendarPopover", "shows today's month under a view and closes") {
         let (controller, clock) = makeController()
-        let popover = CalendarPopover(content: controller)
-        try expect(controller.dismisser === popover)
+        let (worldClock, _, _) = makeWorldClock()
+        let content = PopoverContentViewController(worldClock: worldClock, calendar: controller)
+        let popover = CalendarPopover(content: content)
+        try expect(content.dismisser === popover)
+        try expect(controller.dismisser === popover, "the calendar closes the popover on Escape")
         try expectEqual(popover.popover.behavior, .transient)
         try expect(!popover.popover.animates)
 
@@ -114,12 +134,38 @@ func appTests() {
         defer { window.orderOut(nil) }
         controller.titleButtons.first?.performClick(nil)
         clock.current = date(2027, 1, 5)
+        worldClock.cogClicked()
         popover.show(from: anchor)
         try expect(popover.isShown)
         try expectEqual(controller.state, CalendarState(today: Day(year: 2027, month: 1, day: 5)))
+        try expect(!worldClock.state.isEditing, "editing is put away each time it opens")
+        try expect(content.view.window?.firstResponder === controller.grid)
         popover.close()
         spinRunLoop()
         try expect(!popover.isShown)
+    }
+
+    t.run("CalendarPopover", "grows to fit the add field and suggestions, and shrinks back") {
+        let (controller, _) = makeController()
+        let (worldClock, _, _) = makeWorldClock()
+        let popover = CalendarPopover(content: PopoverContentViewController(worldClock: worldClock, calendar: controller))
+        let anchor = NSView(frame: NSRect(x: 0, y: 0, width: 40, height: 20))
+        let window = hostWindow(for: anchor, size: anchor.frame.size)
+        window.orderFrontRegardless()
+        defer { window.orderOut(nil); popover.close() }
+        popover.show(from: anchor)
+        spinRunLoop()
+        let closed = popover.popover.contentSize.height
+        worldClock.cogClicked()
+        worldClock.field.stringValue = "San"
+        worldClock.controlTextDidChange(Notification(name: NSControl.textDidChangeNotification))
+        spinRunLoop()
+        let open = popover.popover.contentSize.height
+        try expect(open > closed + 100, "grew from \(closed) to \(open)")
+        try expect(worldClock.view.window?.frame.height ?? 0 >= open, "the window follows")
+        worldClock.cogClicked()
+        spinRunLoop()
+        try expectEqual(popover.popover.contentSize.height, closed)
     }
 
     // MARK: Menu, errors, day changes, login default

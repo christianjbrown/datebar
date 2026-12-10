@@ -1,12 +1,20 @@
-En lille kalender, der bor i menulinjen. Klik på symbolet, se måneden, klik væk. Det er hele appen.
+En lille kalender til menulinjen, med et verdensur ovenover og en dagetæller nedenunder. Klik på symbolet, se måneden og klokken rundt om i verden, klik væk.
 
-Kender du Windows, er det kalenderen, der kommer frem, når du klikker på uret i proceslinjen: et hurtigt kig på måneden og intet andet.
+Tæl dage
+• Klik på en dato og så på en til. Linjen under kalenderen fortæller, hvor mange dage det er, og hvor mange af dem der er hverdage, begge ender talt med. Praktisk til opsigelsesvarsler, ferier og deadlines.
+• Virker på tværs af måneder og år, og weekenden følger din region.
 
+Verdensur
+• Til at starte med Sydney, Singapore, Berlin, London, New York, São Paulo og San Francisco, det tidligste klokkeslæt først, så rækkefølgen følger solen.
+• En by, hvor det er en anden dag end hos dig, viser ugedagen ved siden af klokkeslættet.
+• Klik på tandhjulet for at tilføje en hvilken som helst by: begynd at skrive, og vælg den på listen. Minusset fjerner en.
+• Klokkeslættene følger din 12- eller 24-timers indstilling.
+
+Kalenderen
 • Dagen i dag er fremhævet, og ugen starter på den dag, dine områdeindstillinger siger.
 • Klik på månedens navn for at se hele året, eller på året for at vælge et andet.
-• Piletasterne flytter den valgte dag. Page Up og Page Down, rullehjulet eller pileknapperne bladrer gennem månederne.
+• Piletasterne, Page Up og Page Down, rullehjulet eller pileknapperne bladrer gennem månederne.
 • Følger lys og mørk tilstand.
-• Spørger én gang, om den skal åbne ved login. Højreklik på symbolet for at ændre det senere.
 • Taler dansk, engelsk, tysk, fransk, spansk og hollandsk.
 
-Det, den bevidst ikke gør: ingen begivenheder, ingen konti, intet indstillingsvindue, ingen tilladelser. Den indsamler intet og går aldrig online.
+Det, den bevidst ikke gør: ingen konti, intet indstillingsvindue, ingen tilladelser. Den indsamler intet og går aldrig online.

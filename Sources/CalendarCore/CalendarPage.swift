@@ -43,13 +43,14 @@ public struct PickerGrid: Equatable {
 
 /// What the grid area shows for the current zoom level.
 public enum CalendarPage: Equatable {
-    case days(MonthGrid, today: Day, selected: Day)
+    case days(MonthGrid, today: Day, selected: Day, range: DayRange?)
     case picker(PickerGrid)
 
     public init(state: CalendarState, calendar: Calendar) {
         switch state.mode {
         case .days:
-            self = .days(MonthGrid(month: state.month, calendar: calendar), today: state.today, selected: state.selected)
+            self = .days(MonthGrid(month: state.month, calendar: calendar), today: state.today,
+                         selected: state.selected, range: state.range)
         case .months:
             self = .picker(.months(of: state.month.year, displayed: state.month, today: state.today, calendar: calendar))
         case .years:
@@ -60,7 +61,7 @@ public enum CalendarPage: Equatable {
     /// What clicking the cell at an index does.
     public func command(at index: Int) -> CalendarCommand {
         switch self {
-        case .days(let grid, _, _): return .select(grid.days[index])
+        case .days(let grid, _, _, _): return .select(grid.days[index])
         case .picker(let picker): return picker.items[index].command
         }
     }

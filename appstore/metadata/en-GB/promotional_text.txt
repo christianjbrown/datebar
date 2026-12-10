@@ -1,1 +1,1 @@
-A tiny calendar in your menu bar. Click it, see the month, click away.
+The month, a world clock and a day counter, one click away in your menu bar.

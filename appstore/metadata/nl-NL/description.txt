@@ -1,12 +1,20 @@
-Een kleine kalender die in de menubalk woont. Klik op het symbool, bekijk de maand, klik weg. Dat is de hele app.
+Een kleine kalender voor je menubalk, met een wereldklok erboven en een dagenteller eronder. Klik op het symbool, bekijk de maand en de tijd overal ter wereld, klik weg.
 
-Ken je Windows? Het is de kalender die verschijnt als je op de klok in de taakbalk klikt: even snel naar de maand kijken en verder niets.
+Dagen tellen
+• Klik op een datum en dan op nog een. De regel onder de kalender vertelt hoeveel dagen dat zijn en hoeveel daarvan werkdagen, beide kanten meegeteld. Handig voor opzegtermijnen, vakanties en deadlines.
+• Werkt over maanden en jaren heen, en het weekend volgt je regio.
 
+Wereldklok
+• Om te beginnen Sydney, Singapore, Berlijn, Londen, New York, São Paulo en San Francisco, de vroegste tijd eerst, zodat de volgorde de zon volgt.
+• Een stad waar het een andere dag is, toont de weekdag naast de tijd.
+• Klik op het tandwiel om elke stad toe te voegen: begin te typen en kies hem uit de lijst. Met het minteken haal je er een weg.
+• De tijden volgen je 12- of 24-uursinstelling.
+
+De kalender
 • Vandaag is gemarkeerd, en de week begint op de dag die je regio-instellingen aangeven.
 • Klik op de naam van de maand om het hele jaar te zien, of op het jaar om een ander te kiezen.
-• De pijltoetsen verplaatsen de geselecteerde dag. Page Up en Page Down, het scrollwiel of de pijlknoppen bladeren door de maanden.
+• Pijltoetsen, Page Up en Page Down, het scrollwiel of de pijlknoppen bladeren door de maanden.
 • Volgt de lichte en donkere modus.
-• Vraagt één keer of hij moet openen bij inloggen. Klik met de rechtermuisknop op het symbool om dat later te wijzigen.
 • Spreekt Nederlands, Engels, Duits, Frans, Spaans en Deens.
 
-Wat er bewust niet in zit: geen afspraken, geen accounts, geen instellingenvenster, geen toestemmingen. Hij verzamelt niets en gaat nooit online.
+Wat er bewust niet in zit: geen accounts, geen instellingenvenster, geen toestemmingen. Hij verzamelt niets en gaat nooit online.

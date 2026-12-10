@@ -1,12 +1,20 @@
-Un pequeño calendario que vive en la barra de menús. Haz clic en el icono, mira el mes y haz clic fuera. Eso es toda la app.
+Un pequeño calendario para la barra de menús, con un reloj mundial encima y un contador de días debajo. Haz clic en el icono, mira el mes y la hora en todo el mundo, y haz clic fuera.
 
-Si vienes de Windows, es el calendario que aparece al hacer clic en el reloj de la barra de tareas: un vistazo rápido al mes y nada más.
+Contar días
+• Pulsa una fecha y luego otra. La línea bajo el calendario te dice cuántos días son y cuántos de ellos laborables, contando los dos extremos. Útil para preavisos, vacaciones y plazos.
+• Funciona entre meses y años, y el fin de semana sigue tu región.
 
+Reloj mundial
+• Para empezar, Sídney, Singapur, Berlín, Londres, Nueva York, São Paulo y San Francisco, la hora más temprana primero, siguiendo al sol.
+• Una ciudad que no está en tu mismo día muestra el día de la semana junto a la hora.
+• Haz clic en el engranaje para añadir cualquier ciudad: empieza a escribir y elígela de la lista. El signo menos quita una.
+• Las horas siguen tu ajuste de 12 o 24 horas.
+
+El calendario
 • El día de hoy aparece resaltado, y la semana empieza el día que indique tu configuración regional.
 • Haz clic en el nombre del mes para ver todo el año, o en el año para elegir otro.
-• Las flechas del teclado mueven el día seleccionado. Re Pág y Av Pág, la rueda del ratón o los botones de flecha pasan los meses.
+• Las flechas, Re Pág y Av Pág, la rueda del ratón o los botones de flecha pasan los meses.
 • Se adapta al modo claro y al oscuro.
-• Pregunta una vez si quieres que se abra al iniciar sesión. Haz clic derecho en el icono para cambiarlo.
 • Habla español, inglés, alemán, francés, neerlandés y danés.
 
-Lo que no hace, a propósito: sin eventos, sin cuentas, sin ventana de ajustes, sin permisos que conceder. No recoge ningún dato y nunca se conecta a internet.
+Lo que no hace, a propósito: sin cuentas, sin ventana de ajustes, sin permisos que conceder. No recoge ningún dato y nunca se conecta a internet.

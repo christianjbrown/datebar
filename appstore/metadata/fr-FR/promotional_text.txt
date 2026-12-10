@@ -1,1 +1,1 @@
-Un petit calendrier dans la barre des menus. Un clic, le mois s’affiche, et c’est tout.
+Le mois, une horloge mondiale et un compteur de jours, à un clic dans la barre des menus.
