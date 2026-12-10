@@ -410,8 +410,8 @@ func localisationTests() {
                        strings.rangeHint, strings.rangePending, strings.days.one, strings.days.other,
                        strings.weekdays.one, strings.weekdays.other]
             try expect(all.allSatisfy { !$0.isEmpty }, "\(code) has an empty string")
-            try expect(strings.quit.contains("MenuBarCalendar"), "\(code) quit names the app")
-            try expect(strings.launchAtLoginQuestion.contains("MenuBarCalendar"), "\(code) question names the app")
+            try expect(strings.quit.contains("DateBar"), "\(code) quit names the app")
+            try expect(strings.launchAtLoginQuestion.contains("DateBar"), "\(code) question names the app")
             if code != "en" {
                 try expect(strings != .english, "\(code) is translated")
             }

@@ -1,6 +1,6 @@
 import AppKit
 import CalendarCore
-@testable import MenuBarCalendarKit
+@testable import DateBarKit
 
 @MainActor
 func kitTests() {

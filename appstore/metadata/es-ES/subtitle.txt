@@ -1,1 +1,1 @@
-Reloj mundial y cuenta de días
+Minicalendario y reloj mundial

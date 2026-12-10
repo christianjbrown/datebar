@@ -1,4 +1,4 @@
-# macOS Menu Bar Calendar 📅
+# DateBar 📅
 
 A small calendar that lives in your Mac menu bar, with a world clock on top and a day counter underneath. Click the icon, see the month, click away.
 
@@ -78,7 +78,7 @@ xcode-select --install  # Command Line Tools; says "already installed" if you ha
 ./build.sh --install    # builds the app, copies it to /Applications and launches it
 ```
 
-Run `./build.sh` on its own to build `build/MenuBarCalendar.app` without installing.
+Run `./build.sh` on its own to build `build/DateBar.app` without installing.
 
 The app is ad-hoc signed, which is fine for running on your own Mac.
 

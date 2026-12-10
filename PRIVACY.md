@@ -1,6 +1,6 @@
 # Privacy Policy
 
-MenuBarCalendar collects no data.
+DateBar collects no data.
 
 - It never connects to the internet.
 - It has no accounts, analytics, advertising or crash reporting.
@@ -9,4 +9,4 @@ MenuBarCalendar collects no data.
 
 If that ever changes, this page will change first.
 
-Questions go in an issue at https://github.com/christianjbrown/macos-menu-bar-calendar/issues.
+Questions go in an issue at https://github.com/christianjbrown/datebar/issues.

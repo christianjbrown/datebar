@@ -16,15 +16,17 @@
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleExecutable</key>
-	<string>MenuBarCalendar</string>
+	<string>DateBar</string>
+	<!-- The identifier for local builds keeps the app's first name, so a copy built before the
+	     rename keeps its saved cities and login item. The App Store build sets its own. -->
 	<key>CFBundleIdentifier</key>
 	<string>local.MenuBarCalendar</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>MenuBarCalendar</string>
+	<string>DateBar</string>
 	<key>CFBundleDisplayName</key>
-	<string>MenuBarCalendar</string>
+	<string>DateBar</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

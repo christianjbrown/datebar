@@ -65,9 +65,9 @@ public struct AppStrings: Equatable {
 
     public static let english = AppStrings(
         calendar: "Calendar", previous: "Previous", next: "Next",
-        launchAtLogin: "Launch at Login", quit: "Quit MenuBarCalendar",
+        launchAtLogin: "Launch at Login", quit: "Quit DateBar",
         launchAtLoginFailed: "Could not change Launch at Login",
-        launchAtLoginQuestion: "Open MenuBarCalendar when you log in?",
+        launchAtLoginQuestion: "Open DateBar when you log in?",
         launchAtLoginQuestionDetail: "You can change this later by right-clicking the calendar in the menu bar.",
         yes: "Yes", no: "No",
         worldClock: "World Clock", editCities: "Edit Cities", addCity: "Add a city", remove: "Remove",
@@ -79,9 +79,9 @@ public struct AppStrings: Equatable {
 
     public static let german = AppStrings(
         calendar: "Kalender", previous: "Zurück", next: "Weiter",
-        launchAtLogin: "Beim Anmelden öffnen", quit: "MenuBarCalendar beenden",
+        launchAtLogin: "Beim Anmelden öffnen", quit: "DateBar beenden",
         launchAtLoginFailed: "„Beim Anmelden öffnen“ konnte nicht geändert werden",
-        launchAtLoginQuestion: "MenuBarCalendar beim Anmelden öffnen?",
+        launchAtLoginQuestion: "DateBar beim Anmelden öffnen?",
         launchAtLoginQuestionDetail: "Das lässt sich später per Rechtsklick auf den Kalender in der Menüleiste ändern.",
         yes: "Ja", no: "Nein",
         worldClock: "Weltuhr", editCities: "Städte bearbeiten", addCity: "Stadt hinzufügen", remove: "Entfernen",
@@ -93,9 +93,9 @@ public struct AppStrings: Equatable {
 
     public static let french = AppStrings(
         calendar: "Calendrier", previous: "Précédent", next: "Suivant",
-        launchAtLogin: "Ouvrir à la connexion", quit: "Quitter MenuBarCalendar",
+        launchAtLogin: "Ouvrir à la connexion", quit: "Quitter DateBar",
         launchAtLoginFailed: "Impossible de modifier « Ouvrir à la connexion »",
-        launchAtLoginQuestion: "Ouvrir MenuBarCalendar à la connexion ?",
+        launchAtLoginQuestion: "Ouvrir DateBar à la connexion ?",
         launchAtLoginQuestionDetail: "Vous pourrez modifier ce choix plus tard en cliquant avec le bouton droit sur le calendrier dans la barre des menus.",
         yes: "Oui", no: "Non",
         worldClock: "Horloge mondiale", editCities: "Modifier les villes", addCity: "Ajouter une ville",
@@ -108,9 +108,9 @@ public struct AppStrings: Equatable {
 
     public static let spanish = AppStrings(
         calendar: "Calendario", previous: "Anterior", next: "Siguiente",
-        launchAtLogin: "Abrir al iniciar sesión", quit: "Salir de MenuBarCalendar",
+        launchAtLogin: "Abrir al iniciar sesión", quit: "Salir de DateBar",
         launchAtLoginFailed: "No se ha podido cambiar «Abrir al iniciar sesión»",
-        launchAtLoginQuestion: "¿Abrir MenuBarCalendar al iniciar sesión?",
+        launchAtLoginQuestion: "¿Abrir DateBar al iniciar sesión?",
         launchAtLoginQuestionDetail: "Puedes cambiarlo más tarde haciendo clic con el botón derecho en el calendario de la barra de menús.",
         yes: "Sí", no: "No",
         worldClock: "Reloj mundial", editCities: "Editar ciudades", addCity: "Añadir una ciudad", remove: "Eliminar",
@@ -123,9 +123,9 @@ public struct AppStrings: Equatable {
 
     public static let dutch = AppStrings(
         calendar: "Kalender", previous: "Vorige", next: "Volgende",
-        launchAtLogin: "Open bij inloggen", quit: "Stop MenuBarCalendar",
+        launchAtLogin: "Open bij inloggen", quit: "Stop DateBar",
         launchAtLoginFailed: "Kan ‘Open bij inloggen’ niet wijzigen",
-        launchAtLoginQuestion: "MenuBarCalendar openen bij inloggen?",
+        launchAtLoginQuestion: "DateBar openen bij inloggen?",
         launchAtLoginQuestionDetail: "Je kunt dit later wijzigen door met de rechtermuisknop op de kalender in de menubalk te klikken.",
         yes: "Ja", no: "Nee",
         worldClock: "Wereldklok", editCities: "Steden wijzigen", addCity: "Stad toevoegen", remove: "Verwijder",
@@ -137,9 +137,9 @@ public struct AppStrings: Equatable {
 
     public static let danish = AppStrings(
         calendar: "Kalender", previous: "Forrige", next: "Næste",
-        launchAtLogin: "Åbn ved login", quit: "Slut MenuBarCalendar",
+        launchAtLogin: "Åbn ved login", quit: "Slut DateBar",
         launchAtLoginFailed: "Kunne ikke ændre “Åbn ved login”",
-        launchAtLoginQuestion: "Åbn MenuBarCalendar ved login?",
+        launchAtLoginQuestion: "Åbn DateBar ved login?",
         launchAtLoginQuestionDetail: "Du kan ændre det senere ved at højreklikke på kalenderen i menulinjen.",
         yes: "Ja", no: "Nej",
         worldClock: "Verdensur", editCities: "Rediger byer", addCity: "Tilføj en by", remove: "Fjern",

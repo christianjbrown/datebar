@@ -1,6 +1,6 @@
 import AppKit
 @testable import CalendarCore
-@testable import MenuBarCalendarKit
+@testable import DateBarKit
 
 @MainActor
 func worldClockCoreTests() {

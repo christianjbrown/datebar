@@ -1,6 +1,6 @@
 import AppKit
 import CalendarCore
-@testable import MenuBarCalendarKit
+@testable import DateBarKit
 
 @MainActor
 func appTests() {
@@ -174,7 +174,7 @@ func appTests() {
         let target = NSObject()
         let on = StatusMenuFactory.make(strings: .danish, launchAtLoginEnabled: true, target: target,
                                         toggleLaunchAtLogin: #selector(NSObject.description))
-        try expectEqual(on.items.map(\.title), ["Åbn ved login", "", "Slut MenuBarCalendar"])
+        try expectEqual(on.items.map(\.title), ["Åbn ved login", "", "Slut DateBar"])
         try expectEqual(on.items[0].state, .on)
         try expect(on.items[0].target === target)
         try expectEqual(on.items[2].action, #selector(NSApplication.terminate(_:)))

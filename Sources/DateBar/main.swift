@@ -1,5 +1,5 @@
 import AppKit
-import MenuBarCalendarKit
+import DateBarKit
 
 MainActor.assumeIsolated {
     let delegate = AppDelegate(makeController: AppComposition.makeController)

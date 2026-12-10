@@ -6,7 +6,7 @@
 // It needs a debug build (the default for `swift run`) for the @testable import.
 import AppKit
 import CalendarCore
-@testable import MenuBarCalendarKit
+@testable import DateBarKit
 
 /// The largest size the Mac App Store takes, in pixels.
 let canvasPixels = NSSize(width: 2880, height: 1800)

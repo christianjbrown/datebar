@@ -1,7 +1,7 @@
 import AppKit
 import CalendarCore
 import ServiceManagement
-@testable import MenuBarCalendarKit
+@testable import DateBarKit
 
 struct FakeError: Error {}
 
