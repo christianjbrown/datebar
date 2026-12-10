@@ -1,1 +1,1 @@
-calendar,world clock,time zone,day counter,days between,weekdays,menu bar,month,date,taskbar
+time zone,day counter,days between,weekdays,week number,nights,menu bar,month,date,taskbar,converter

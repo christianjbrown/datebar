@@ -1,1 +1,1 @@
-kalender,wereldklok,tijdzone,dagenteller,dagen tellen,werkdagen,menubalk,maand,datum,tijd
+tijdzone,dagenteller,dagen tellen,werkdagen,weeknummer,nachten,menubalk,maand,datum,tijd

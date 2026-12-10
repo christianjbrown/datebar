@@ -1,1 +1,1 @@
-Le mois, une horloge mondiale et un compteur de jours, à un clic dans la barre des menus.
+Le mois avec les numéros de semaine, une horloge mondiale qu’on avance ou recule, et un compteur de jours qui compte aussi les nuits. À un clic dans la barre des menus.

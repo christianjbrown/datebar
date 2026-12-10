@@ -1,1 +1,1 @@
-kalender,verdensur,tidszone,dagetæller,tæl dage,hverdage,menulinje,måned,dato,klokken
+tidszone,dagetæller,tæl dage,hverdage,ugenummer,nætter,menulinje,måned,dato,klokken

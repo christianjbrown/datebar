@@ -1,1 +1,1 @@
-calendario,reloj mundial,zona horaria,contador,días,días laborables,barra de menús,mes,fecha
+calendario,zona horaria,contador,días,días laborables,número de semana,noches,barra de menús,fecha
