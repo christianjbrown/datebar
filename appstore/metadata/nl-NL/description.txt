@@ -14,6 +14,7 @@ Wereldklok
 
 De kalender
 • Vandaag is gemarkeerd, en de week begint op de dag die je regio-instellingen aangeven.
+• Weeknummers staan aan de zijkant, geteld zoals jouw regio dat doet.
 • Klik op de naam van de maand om het hele jaar te zien, of op het jaar om een ander te kiezen.
 • Pijltoetsen, Page Up en Page Down, het scrollwiel of de pijlknoppen bladeren door de maanden.
 • Volgt de lichte en donkere modus.

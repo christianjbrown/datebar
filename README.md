@@ -41,6 +41,7 @@ It's free. Or build it yourself (see below).
 - Every time you open it, it starts on this month with today selected, wherever you left it.
 - Follows the system light or dark theme, always. No setting for it.
 - Starts the week on whatever day your macOS region settings say.
+- Week numbers run down the left, counted your region's way: ISO weeks in the UK and most of Europe, the week with 1 January in it as week 1 in the US.
 - The app icon is the same calendar on a blue tile, drawn from the same vector shape at every size when you build.
 - The first time it starts, it asks whether to open at login (yes, please 🙋). Right-click the icon to change your mind later, or to quit.
 - Available in English, German, French, Spanish, Dutch and Danish. Month and day names follow your Mac's language and region.
