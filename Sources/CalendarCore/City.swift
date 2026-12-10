@@ -81,7 +81,32 @@ public struct CityCatalogue: Equatable {
         return Array(sorted.prefix(limit).map(\.city))
     }
 
+    /// The two letter region code of the country a time zone is in, if the system knows it.
+    static func countryCode(for zoneIdentifier: String) -> String? {
+        zoneCountries[zoneIdentifier]
+    }
+
     static func fold(_ text: String) -> String {
         text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+    }
+}
+
+/// How the add field names a city: with its country, so "Perth, Australia" is told apart from
+/// any other Perth. A city that is its own country ("Singapore") is named once.
+public struct CityLabeler {
+    public static let separator = ", "
+
+    private let locale: Locale
+
+    /// With no locale, country names come out in the user's own language.
+    public init(locale: Locale?) {
+        self.locale = locale ?? .current
+    }
+
+    public func label(for city: City) -> String {
+        guard let code = CityCatalogue.countryCode(for: city.timeZoneIdentifier),
+              let country = locale.localizedString(forRegionCode: code),
+              CityCatalogue.fold(country) != CityCatalogue.fold(city.name) else { return city.name }
+        return city.name + Self.separator + country
     }
 }

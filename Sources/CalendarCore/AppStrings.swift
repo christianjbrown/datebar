@@ -41,6 +41,10 @@ public struct AppStrings: Equatable {
     public let rangePending: String
     public let days: PluralNoun
     public let weekdays: PluralNoun
+    /// Read out for the sun beside a city's time.
+    public let daytime: String
+    /// Read out for the moon beside a city's time.
+    public let nighttime: String
 
     /// Sits between the day count and the weekday count.
     public static let summarySeparator = " · "
@@ -59,7 +63,8 @@ public struct AppStrings: Equatable {
         yes: "Yes", no: "No",
         worldClock: "World Clock", editCities: "Edit Cities", addCity: "Add a city", remove: "Remove",
         rangeHint: "Click two dates to count days", rangePending: "Now click the end date",
-        days: PluralNoun(one: "day", other: "days"), weekdays: PluralNoun(one: "weekday", other: "weekdays"))
+        days: PluralNoun(one: "day", other: "days"), weekdays: PluralNoun(one: "weekday", other: "weekdays"),
+        daytime: "Daytime", nighttime: "Night-time")
 
     public static let german = AppStrings(
         calendar: "Kalender", previous: "Zurück", next: "Weiter",
@@ -70,7 +75,8 @@ public struct AppStrings: Equatable {
         yes: "Ja", no: "Nein",
         worldClock: "Weltuhr", editCities: "Städte bearbeiten", addCity: "Stadt hinzufügen", remove: "Entfernen",
         rangeHint: "Zum Zählen zwei Daten anklicken", rangePending: "Jetzt das Enddatum anklicken",
-        days: PluralNoun(one: "Tag", other: "Tage"), weekdays: PluralNoun(one: "Arbeitstag", other: "Arbeitstage"))
+        days: PluralNoun(one: "Tag", other: "Tage"), weekdays: PluralNoun(one: "Arbeitstag", other: "Arbeitstage"),
+        daytime: "Tag", nighttime: "Nacht")
 
     public static let french = AppStrings(
         calendar: "Calendrier", previous: "Précédent", next: "Suivant",
@@ -82,7 +88,8 @@ public struct AppStrings: Equatable {
         worldClock: "Horloge mondiale", editCities: "Modifier les villes", addCity: "Ajouter une ville",
         remove: "Supprimer",
         rangeHint: "Cliquez deux dates pour compter", rangePending: "Cliquez sur la date de fin",
-        days: PluralNoun(one: "jour", other: "jours"), weekdays: PluralNoun(one: "jour ouvré", other: "jours ouvrés"))
+        days: PluralNoun(one: "jour", other: "jours"), weekdays: PluralNoun(one: "jour ouvré", other: "jours ouvrés"),
+        daytime: "Jour", nighttime: "Nuit")
 
     public static let spanish = AppStrings(
         calendar: "Calendario", previous: "Anterior", next: "Siguiente",
@@ -94,7 +101,8 @@ public struct AppStrings: Equatable {
         worldClock: "Reloj mundial", editCities: "Editar ciudades", addCity: "Añadir una ciudad", remove: "Eliminar",
         rangeHint: "Pulsa dos fechas para contarlas", rangePending: "Ahora pulsa la fecha final",
         days: PluralNoun(one: "día", other: "días"),
-        weekdays: PluralNoun(one: "día laborable", other: "días laborables"))
+        weekdays: PluralNoun(one: "día laborable", other: "días laborables"),
+        daytime: "Día", nighttime: "Noche")
 
     public static let dutch = AppStrings(
         calendar: "Kalender", previous: "Vorige", next: "Volgende",
@@ -105,7 +113,8 @@ public struct AppStrings: Equatable {
         yes: "Ja", no: "Nee",
         worldClock: "Wereldklok", editCities: "Steden wijzigen", addCity: "Stad toevoegen", remove: "Verwijder",
         rangeHint: "Klik twee datums om te tellen", rangePending: "Klik nu op de einddatum",
-        days: PluralNoun(one: "dag", other: "dagen"), weekdays: PluralNoun(one: "werkdag", other: "werkdagen"))
+        days: PluralNoun(one: "dag", other: "dagen"), weekdays: PluralNoun(one: "werkdag", other: "werkdagen"),
+        daytime: "Dag", nighttime: "Nacht")
 
     public static let danish = AppStrings(
         calendar: "Kalender", previous: "Forrige", next: "Næste",
@@ -116,7 +125,8 @@ public struct AppStrings: Equatable {
         yes: "Ja", no: "Nej",
         worldClock: "Verdensur", editCities: "Rediger byer", addCity: "Tilføj en by", remove: "Fjern",
         rangeHint: "Klik på to datoer for at tælle", rangePending: "Klik nu på slutdatoen",
-        days: PluralNoun(one: "dag", other: "dage"), weekdays: PluralNoun(one: "hverdag", other: "hverdage"))
+        days: PluralNoun(one: "dag", other: "dage"), weekdays: PluralNoun(one: "hverdag", other: "hverdage"),
+        daytime: "Dag", nighttime: "Nat")
 
     /// Supported languages by ISO 639-1 code. Adding a language is one entry here.
     public static let byLanguage: [String: AppStrings] = [

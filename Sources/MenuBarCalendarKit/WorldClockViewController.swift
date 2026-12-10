@@ -42,12 +42,14 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
 
     private let dependencies: Dependencies
     private let worldClock: WorldClock
+    private let labeler: CityLabeler
     private(set) var state: WorldClockState
     private(set) var rows: [WorldClockRow] = []
 
     public init(dependencies: Dependencies) {
         self.dependencies = dependencies
         worldClock = WorldClock(calendar: dependencies.calendar)
+        labeler = CityLabeler(locale: dependencies.calendar.locale)
         state = WorldClockState(cities: dependencies.store.load() ?? City.defaults)
         titleLabel = NSTextField(labelWithString: dependencies.strings.worldClock)
         cogButton = NSButton(image: Self.cogImage(editing: false, label: dependencies.strings.editCities),
@@ -154,7 +156,7 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
         rows = worldClock.rows(for: state.cities, at: now)
         let removeLabel = state.isEditing ? dependencies.strings.remove : nil
         let rowViews = rows.enumerated().map { index, row in
-            WorldClockRowView(row: row, removeLabel: removeLabel, target: self,
+            WorldClockRowView(row: row, periodLabel: periodLabel(isDaytime: row.isDaytime), removeLabel: removeLabel, target: self,
                               removeAction: #selector(removeClicked(_:)), tag: index)
         }
         rowsStack.setViews(rowViews, in: .top)
@@ -166,12 +168,19 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
             field.stringValue = state.query
         }
         let suggestionViews = state.suggestions.enumerated().map { index, city in
-            SuggestionView(city: city, time: worldClock.time(at: now, in: city.timeZone!),
-                           isHighlighted: index == state.highlighted) { [weak self] in self?.apply(.add(city)) }
+            let zone = city.timeZone!
+            let isDaytime = worldClock.isDaytime(at: now, in: zone)
+            return SuggestionView(label: labeler.label(for: city), time: worldClock.time(at: now, in: zone),
+                                  isDaytime: isDaytime, periodLabel: periodLabel(isDaytime: isDaytime),
+                                  isHighlighted: index == state.highlighted) { [weak self] in self?.apply(.add(city)) }
         }
         suggestionsStack.setViews(suggestionViews, in: .top)
         suggestionViews.forEach { $0.widthAnchor.constraint(equalTo: suggestionsStack.widthAnchor).isActive = true }
         onContentChange?()
+    }
+
+    private func periodLabel(isDaytime: Bool) -> String {
+        isDaytime ? dependencies.strings.daytime : dependencies.strings.nighttime
     }
 
     private static func cogImage(editing: Bool, label: String) -> NSImage {

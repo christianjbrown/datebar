@@ -64,15 +64,18 @@ public struct WorldClockState: Equatable {
     }
 }
 
-/// One line of the world clock: the city, its time, and its weekday when that is not today here.
+/// One line of the world clock: the city, its time, whether it is day or night there, and its
+/// weekday when that is not today here.
 public struct WorldClockRow: Equatable {
     public let city: City
     public let time: String
+    public let isDaytime: Bool
     public let weekday: String?
 
-    public init(city: City, time: String, weekday: String?) {
+    public init(city: City, time: String, isDaytime: Bool, weekday: String?) {
         self.city = city
         self.time = time
+        self.isDaytime = isDaytime
         self.weekday = weekday
     }
 }
@@ -82,6 +85,10 @@ public struct WorldClockRow: Equatable {
 public struct WorldClock {
     /// Hour and minutes, in 12 or 24 hour time as the user's region prefers.
     public static let timeTemplate = "jmm"
+    /// The hours that count as daytime, from six in the morning until six in the evening. The
+    /// clock knows each city's time zone but not where in it the city sits, so there is no
+    /// sunrise to go by, and the same hours stand in everywhere.
+    public static let daytimeHours = 6..<18
 
     private let calendar: Calendar
     private let formatter = DateFormatter()
@@ -102,6 +109,7 @@ public struct WorldClock {
         }
         return sorted.map { entry in
             WorldClockRow(city: entry.city, time: time(at: now, in: entry.zone),
+                          isDaytime: isDaytime(at: now, in: entry.zone),
                           weekday: weekday(at: now, in: entry.zone, unless: here))
         }
     }
@@ -109,6 +117,12 @@ public struct WorldClock {
     public func time(at now: Date, in zone: TimeZone) -> String {
         formatter.timeZone = zone
         return formatter.string(from: now)
+    }
+
+    public func isDaytime(at now: Date, in zone: TimeZone) -> Bool {
+        var local = calendar
+        local.timeZone = zone
+        return Self.daytimeHours.contains(local.component(.hour, from: now))
     }
 
     private func weekday(at now: Date, in zone: TimeZone, unless here: Day) -> String? {

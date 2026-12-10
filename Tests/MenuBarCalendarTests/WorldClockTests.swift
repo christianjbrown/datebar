@@ -101,6 +101,26 @@ func worldClockCoreTests() {
         try expect(state.suggestions.contains(city("London")))
     }
 
+    // MARK: CityLabeler
+
+    t.run("CityLabeler", "names the country after the city, in the user's language") {
+        let english = CityLabeler(locale: Locale(identifier: "en_GB"))
+        try expectEqual(english.label(for: city("Perth")), "Perth, Australia")
+        try expectEqual(english.label(for: city("São Paulo")), "São Paulo, Brazil")
+        try expectEqual(english.label(for: city("Kyiv")), "Kyiv, Ukraine", "an older zone name still has a country")
+        try expectEqual(CityLabeler(locale: Locale(identifier: "de_DE")).label(for: city("Perth")), "Perth, Australien")
+        try expect(CityLabeler(locale: nil).label(for: city("Perth")).hasPrefix("Perth, "), "no locale means the user's own")
+    }
+    t.run("CityLabeler", "names a city-state once, and a city with no known country by itself") {
+        let english = CityLabeler(locale: Locale(identifier: "en_GB"))
+        try expectEqual(english.label(for: city("Singapore")), "Singapore")
+        try expectEqual(english.label(for: City(name: "Atlantis", timeZoneIdentifier: "Sea/Atlantis")), "Atlantis")
+    }
+    t.run("CityLabeler", "knows the country of every city the add field can find") {
+        let unknown = catalogue.cities.filter { CityCatalogue.countryCode(for: $0.timeZoneIdentifier) == nil }
+        try expectEqual(unknown.map(\.name), [])
+    }
+
     // MARK: WorldClock rows
 
     let noonInLondon = date(2026, 11, 18, hour: 12)
@@ -124,6 +144,17 @@ func worldClockCoreTests() {
         let cities = [city("Manchester"), city("London"), City(name: "Atlantis", timeZoneIdentifier: "Sea/Atlantis")]
         let rows = WorldClock(calendar: gregorian()).rows(for: cities, at: noonInLondon)
         try expectEqual(rows.map(\.city.name), ["London", "Manchester"])
+    }
+    t.run("WorldClock", "calls six in the morning until six in the evening daytime") {
+        let rows = WorldClock(calendar: gregorian()).rows(for: City.defaults, at: noonInLondon)
+        try expectEqual(rows.map(\.isDaytime), [false, true, true, true, true, false, false])
+        let clock = WorldClock(calendar: gregorian())
+        let london = TimeZone(identifier: "Europe/London")!
+        let minute: TimeInterval = 60
+        try expect(!clock.isDaytime(at: date(2026, 11, 18, hour: 6).addingTimeInterval(-minute), in: london))
+        try expect(clock.isDaytime(at: date(2026, 11, 18, hour: 6), in: london))
+        try expect(clock.isDaytime(at: date(2026, 11, 18, hour: 18).addingTimeInterval(-minute), in: london))
+        try expect(!clock.isDaytime(at: date(2026, 11, 18, hour: 18), in: london))
     }
     t.run("WorldClock", "uses 12 hour time where the region does") {
         var american = gregorian()
@@ -212,6 +243,13 @@ func worldClockKitTests() {
         try expectEqual(controller.field.placeholderString, "Stadt hinzufügen")
         try expectEqual(names(controller), ["San Francisco", "New York", "São Paulo", "London", "Berlin", "Singapore", "Sydney"])
         try expectEqual(rowViews(controller).first!.timeLabel.stringValue, "04:00")
+        try expectEqual(rowViews(controller).map { $0.periodIcon.toolTip! },
+                        ["Nacht", "Tag", "Tag", "Tag", "Tag", "Nacht", "Nacht"])
+        try expectEqual(rowViews(controller)[0].periodIcon.contentTintColor, WorldClockStyle.moonColor)
+        try expectEqual(rowViews(controller)[1].periodIcon.contentTintColor, WorldClockStyle.sunColor)
+        try expectEqual(rowViews(controller)[0].arrangedSubviews.suffix(2), [rowViews(controller)[0].periodIcon,
+                                                                          rowViews(controller)[0].timeLabel],
+                        "the sun or moon sits just before the time")
         try expect(rowViews(controller).allSatisfy { $0.removeButton == nil && $0.weekdayLabel == nil })
         try expect(controller.field.isHidden)
         clock.current = date(2026, 11, 18, hour: 21)
@@ -267,7 +305,7 @@ func worldClockKitTests() {
         try expect(command(controller, #selector(NSResponder.moveDown(_:))))
         try expect(command(controller, #selector(NSResponder.moveUp(_:))))
         try expect(suggestions(controller)[1].isHighlighted)
-        let picked = suggestions(controller)[1].nameLabel.stringValue
+        let picked = controller.state.suggestions[1].name
         try expect(command(controller, #selector(NSResponder.insertNewline(_:))))
         try expect(names(controller).contains(picked))
         try expectEqual(controller.field.stringValue, "")
@@ -282,6 +320,9 @@ func worldClockKitTests() {
         type("Tokyo", into: controller)
         let suggestion = suggestions(controller)[0]
         try expectEqual(suggestion.timeLabel.stringValue, "21:00")
+        try expectEqual(suggestion.nameLabel.stringValue, "Tokyo, Japan", "suggestions name the country")
+        try expectEqual(suggestion.periodIcon.toolTip, "Night-time")
+        try expectEqual(suggestion.periodIcon.contentTintColor, Palette.textColor(.today), "white on the highlight")
         suggestion.mouseDown(with: mouseEvent(.leftMouseDown))
         try expect(names(controller).contains("Tokyo"))
     }
@@ -307,7 +348,8 @@ func worldClockKitTests() {
         try expect(SuggestionView(coder: NSCoder()) == nil)
         let london = City.defaults[3]
         for highlighted in [true, false] {
-            let view = SuggestionView(city: london, time: "12:00", isHighlighted: highlighted) {}
+            let view = SuggestionView(label: london.name, time: "12:00", isDaytime: true, periodLabel: "Daytime",
+                                      isHighlighted: highlighted) {}
             view.frame = NSRect(x: 0, y: 0, width: 180, height: WorldClockStyle.suggestionHeight)
             view.appearance = NSAppearance(named: .aqua)
             let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds)!
