@@ -136,7 +136,7 @@ func kitTests() {
         var state = CalendarState(today: today)
         state.apply(.select(Day(year: 2026, month: 11, day: 3)), calendar: calendar)
         grid.page = CalendarPage(state: state, calendar: calendar)
-        grid.mouseMoved(with: mouseEvent(.mouseMoved, at: windowPoint(grid, NSPoint(x: 10, y: 30)), in: window))
+        grid.mouseMoved(with: mouseEvent(.mouseMoved, at: windowPoint(grid, NSPoint(x: 30, y: 30)), in: window))
         for appearance in [NSAppearance.Name.aqua, .darkAqua] {
             let rep = render(grid, appearance: appearance)
             // 18 Nov is index 23: row 3, column 2. Sample the left edge of its pill.
@@ -146,6 +146,17 @@ func kitTests() {
                 .usingColorSpace(.sRGB)!
             try expect(pixel.blueComponent > 0.8 && pixel.blueComponent - pixel.redComponent > 0.4, "today is blue in \(appearance): \(pixel)")
         }
+    }
+    t.run("CalendarGridView", "draws a week number beside each row of days") {
+        let (grid, _, _) = makeGrid()
+        grid.page = daysPage
+        let rep = render(grid)
+        let scale = CGFloat(rep.pixelsWide) / grid.bounds.width
+        let week = GridGeometry.standard.weekRect(row: 0)
+        let inked = (Int(week.minX * scale)..<Int(week.maxX * scale)).contains { x in
+            (Int(week.minY * scale)..<Int(week.maxY * scale)).contains { y in rep.colorAt(x: x, y: y)!.alphaComponent > 0.1 }
+        }
+        try expect(inked, "the first week number is drawn")
     }
     t.run("CalendarGridView", "draws the month picker with hover") {
         let (grid, window, _) = makeGrid()
@@ -157,7 +168,7 @@ func kitTests() {
     }
     t.run("CalendarGridView", "tracks hover and clears it on exit and page change") {
         let (grid, window, _) = makeGrid()
-        let point = windowPoint(grid, NSPoint(x: 30, y: 50))
+        let point = windowPoint(grid, NSPoint(x: 50, y: 50))
         grid.mouseMoved(with: mouseEvent(.mouseMoved, at: point, in: window))
         try expectEqual(grid.hoveredIndex, nil, "no page, no hover")
         grid.page = daysPage
@@ -174,12 +185,14 @@ func kitTests() {
     }
     t.run("CalendarGridView", "turns clicks into commands for days and pickers") {
         let (grid, window, delegate) = makeGrid()
-        grid.mouseDown(with: mouseEvent(.leftMouseDown, at: windowPoint(grid, NSPoint(x: 30, y: 50)), in: window))
+        grid.mouseDown(with: mouseEvent(.leftMouseDown, at: windowPoint(grid, NSPoint(x: 50, y: 50)), in: window))
         try expect(delegate.commands.isEmpty, "no page, no command")
         grid.page = daysPage
-        grid.mouseDown(with: mouseEvent(.leftMouseDown, at: windowPoint(grid, NSPoint(x: 10, y: 5)), in: window))
+        grid.mouseDown(with: mouseEvent(.leftMouseDown, at: windowPoint(grid, NSPoint(x: 30, y: 5)), in: window))
         try expect(delegate.commands.isEmpty, "header click does nothing")
-        grid.mouseDown(with: mouseEvent(.leftMouseDown, at: windowPoint(grid, NSPoint(x: 30, y: 50)), in: window))
+        grid.mouseDown(with: mouseEvent(.leftMouseDown, at: windowPoint(grid, NSPoint(x: 10, y: 50)), in: window))
+        try expect(delegate.commands.isEmpty, "a week number click does nothing")
+        grid.mouseDown(with: mouseEvent(.leftMouseDown, at: windowPoint(grid, NSPoint(x: 50, y: 50)), in: window))
         try expectEqual(delegate.commands, [.select(Day(year: 2026, month: 11, day: 3))])
         grid.page = monthsPage
         grid.mouseDown(with: mouseEvent(.leftMouseDown, at: windowPoint(grid, NSPoint(x: 190, y: 160)), in: window))

@@ -269,36 +269,50 @@ func coreTests() {
         try expectEqual(stepper.consume(deltaY: 25, isPrecise: true, gestureEnded: false), 0)
     }
 
+    // MARK: Week numbers
+
+    t.run("MonthGrid", "numbers each row's week by the region's rules") {
+        var iso = gregorian()
+        iso.minimumDaysInFirstWeek = 4
+        try expectEqual(MonthGrid(month: Month(year: 2026, month: 11), calendar: iso).weekNumbers, [44, 45, 46, 47, 48, 49])
+        try expectEqual(MonthGrid(month: Month(year: 2027, month: 1), calendar: iso).weekNumbers, [53, 1, 2, 3, 4, 5],
+                        "the days around New Year belong to the old year's last week")
+        var american = gregorian(firstWeekday: 1)
+        american.minimumDaysInFirstWeek = 1
+        try expectEqual(MonthGrid(month: Month(year: 2027, month: 1), calendar: american).weekNumbers, [1, 2, 3, 4, 5, 6],
+                        "in the US the week holding 1 January is week 1")
+    }
+
     // MARK: GridGeometry
 
     let geometry = GridGeometry.standard
-    t.run("GridGeometry", "sizes the grid from its cells") {
-        try expectEqual(geometry.size, CGSize(width: 196, height: 164))
-        try expectEqual(geometry.separatorRect, CGRect(x: 0, y: 19, width: 196, height: 1))
-        try expectEqual(geometry.headerRect(column: 2), CGRect(x: 56, y: 3, width: 28, height: 20))
+    t.run("GridGeometry", "sizes the grid from its cells and the week column") {
+        try expectEqual(geometry.size, CGSize(width: 216, height: 164))
+        try expectEqual(geometry.separatorRect, CGRect(x: 20, y: 19, width: 196, height: 1))
+        try expectEqual(geometry.headerRect(column: 2), CGRect(x: 76, y: 3, width: 28, height: 20))
     }
-    t.run("GridGeometry", "places cells row by row") {
-        try expectEqual(geometry.cellRect(index: 0), CGRect(x: 0, y: 20, width: 28, height: 24))
-        try expectEqual(geometry.cellRect(index: 8), CGRect(x: 28, y: 44, width: 28, height: 24))
+    t.run("GridGeometry", "places cells row by row, right of the week numbers") {
+        try expectEqual(geometry.cellRect(index: 0), CGRect(x: 20, y: 20, width: 28, height: 24))
+        try expectEqual(geometry.cellRect(index: 8), CGRect(x: 48, y: 44, width: 28, height: 24))
+        try expectEqual(geometry.weekRect(row: 1), CGRect(x: 0, y: 44, width: 20, height: 24))
     }
     t.run("GridGeometry", "finds the cell under a point") {
-        try expectEqual(geometry.index(at: CGPoint(x: 1, y: 21)), 0)
-        try expectEqual(geometry.index(at: CGPoint(x: 195, y: 163)), 41)
-        try expectEqual(geometry.index(at: CGPoint(x: 30, y: 50)), 8)
+        try expectEqual(geometry.index(at: CGPoint(x: 21, y: 21)), 0)
+        try expectEqual(geometry.index(at: CGPoint(x: 215, y: 163)), 41)
+        try expectEqual(geometry.index(at: CGPoint(x: 50, y: 50)), 8)
     }
-    t.run("GridGeometry", "finds nothing over the headers or outside") {
-        try expectEqual(geometry.index(at: CGPoint(x: 10, y: 5)), nil)
-        try expectEqual(geometry.index(at: CGPoint(x: -1, y: 30)), nil)
-        try expectEqual(geometry.index(at: CGPoint(x: 196, y: 30)), nil)
-        try expectEqual(geometry.index(at: CGPoint(x: 10, y: 164)), nil)
+    t.run("GridGeometry", "finds nothing over the headers, the week numbers or outside") {
+        try expectEqual(geometry.index(at: CGPoint(x: 30, y: 5)), nil)
+        try expectEqual(geometry.index(at: CGPoint(x: 10, y: 30)), nil, "a week number is not a day")
+        try expectEqual(geometry.index(at: CGPoint(x: 216, y: 30)), nil)
+        try expectEqual(geometry.index(at: CGPoint(x: 30, y: 164)), nil)
     }
-
     t.run("GridGeometry", "lays the pickers out four across and three down") {
-        try expectEqual(geometry.pickerCellRect(index: 0), CGRect(x: 0, y: 0, width: 49, height: 164.0 / 3))
-        try expectEqual(geometry.pickerCellRect(index: 5).origin, CGPoint(x: 49, y: 164.0 / 3))
+        try expectEqual(geometry.pickerCellRect(index: 0), CGRect(x: 0, y: 0, width: 54, height: 164.0 / 3))
+        try expectEqual(geometry.pickerCellRect(index: 5).origin, CGPoint(x: 54, y: 164.0 / 3))
         try expectEqual(geometry.pickerIndex(at: CGPoint(x: 1, y: 1)), 0)
-        try expectEqual(geometry.pickerIndex(at: CGPoint(x: 195, y: 163)), 11)
-        try expectEqual(geometry.pickerIndex(at: CGPoint(x: 50, y: 60)), 5)
+        try expectEqual(geometry.pickerIndex(at: CGPoint(x: 215, y: 163)), 11)
+        try expectEqual(geometry.pickerIndex(at: CGPoint(x: 55, y: 60)), 5)
         try expectEqual(geometry.pickerIndex(at: CGPoint(x: -1, y: 10)), nil)
         try expectEqual(geometry.pickerIndex(at: CGPoint(x: 10, y: 164)), nil)
     }
