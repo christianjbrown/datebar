@@ -15,6 +15,9 @@ let canvasScale: CGFloat = 2
 /// How much bigger than life the menu bar and calendar are drawn, so they read at store size.
 let zoom: CGFloat = 1.55
 let menuBarHeight: CGFloat = 24
+/// The size macOS draws menu bar text at, and the gap it leaves between an icon and its title.
+let menuBarFontSize: CGFloat = 13
+let menuBarTitleGap: CGFloat = 4
 let popoverCornerRadius: CGFloat = 10
 let arrowSize = NSSize(width: 18, height: 9)
 /// The icon sits this far in from the right of the menu bar, as if a few others sat beside it.
@@ -46,9 +49,12 @@ final class DefaultCities: CityStore {
     func save(_ cities: [City]) {}
 }
 
-/// The screenshots show no countdown, and never keep one.
-final class NoCountdown: CountdownStore {
-    func load() -> Day? { nil }
+/// The day the screenshots count down to. Fictional, a few weeks after the shown day.
+let countdownDay = Day(year: 2027, month: 6, day: 4)
+
+/// The screenshots always count down to the same day, and never keep a change.
+final class ShownCountdown: CountdownStore {
+    func load() -> Day? { countdownDay }
     func save(_ day: Day?) {}
 }
 
@@ -136,7 +142,7 @@ func popoverImage(scene: Scene, strings: AppStrings, calendar: Calendar, appeara
                   pixelScale: CGFloat = zoom * canvasScale) -> NSBitmapImageRep {
     let clock = FixedClock(date: calendar.date(from: shownDay)!)
     let calendarController = CalendarViewController(clock: clock, calendar: calendar, strings: strings,
-                                                    countdown: CountdownKeeper(store: NoCountdown()))
+                                                    countdown: CountdownKeeper(store: ShownCountdown()))
     let worldClock = WorldClockViewController(dependencies: .init(
         clock: clock, calendar: calendar, strings: strings,
         catalogue: .standard(knownIdentifiers: TimeZone.knownTimeZoneIdentifiers),
@@ -208,6 +214,17 @@ func render(shot: Shot, strings: AppStrings, calendar: Calendar, caption: String
             return true
         }
         tinted.draw(in: iconRect)
+        // The countdown beside the icon, as the menu bar shows it.
+        let today = Day(calendar.date(from: shownDay)!, calendar: calendar)
+        let countdown = CountdownLabel(countdown: Countdown(target: countdownDay), today: today, strings: strings,
+                                       calendar: calendar)!
+        let titleAttributes: [NSAttributedString.Key: Any] = [
+            .font: NSFont.menuBarFont(ofSize: menuBarFontSize * zoom), .foregroundColor: palette.ink,
+        ]
+        let title = countdown.title as NSString
+        let titleSize = title.size(withAttributes: titleAttributes)
+        title.draw(at: NSPoint(x: iconRect.maxX + menuBarTitleGap * zoom, y: bar.midY - titleSize.height / 2),
+                   withAttributes: titleAttributes)
 
         // The popover hanging from the icon.
         let content = NSSize(width: calendarRep.size.width * zoom, height: calendarRep.size.height * zoom)
