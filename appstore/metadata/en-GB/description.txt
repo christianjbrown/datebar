@@ -10,7 +10,7 @@ World clock
 • Click the cog to add a city, up to seven: start typing and pick it from the list. Click the minus to remove one.
 • Times follow your 12 or 24 hour setting.
 • Your own time sits among the cities in bold, every city has its flag, and a sun or moon shows whether it's day or night there.
-• Each city shows its time zone's letters, like Perth (AWST) or London (BST), and a red dot on its public holidays. Hover over the dot to see which holiday it is.
+• Each city shows its time zone, like Perth (AWST), London (BST) or Hanoi (GMT+7), and a red dot on its public holidays. Hover over the dot to see which holiday it is.
 • Click a day in the calendar and the clocks show that day, at the time it is now, with its clock changes and holidays. The date sits at the top of the clocks.
 • Drag the slider under the clocks to move them all up to 12 hours forwards or back. Handy for finding a time that suits everyone.
 • The copy button next to the slider puts every time on your clipboard, in 24 hour time with each zone's code, ready to paste into a message: "London 15:00 GMT · New York 10:00 EST · Tokyo 00:00 JST (Fri)".
