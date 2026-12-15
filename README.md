@@ -36,6 +36,7 @@ It's free. Or build it yourself (see below).
 - Drag the slider under the clocks to move them all up to 12 hours forwards or back, in quarter hours. Great for "when's a good time to call Sydney?". The button next to it says how far you've gone and snaps back to now.
 - Hit the copy button beside the slider and every clock lands on your clipboard in 24 hour time with its zone code, like `London 15:00 GMT · New York 10:00 EST · Tokyo 00:00 JST (Fri)`. Paste it straight into a chat 📋
 - Click the ⚙️ to edit: type in the field to find a city (suggestions say the country, so you know which Perth you're getting), use the arrow keys or the mouse to pick one and press Return to add it. The red minus buttons remove cities. Your list is remembered, and holds up to seven, so eight clocks counting yours.
+- Pick the radio button next to a city and its time sits in the menu bar beside the icon, like `Sydney (AEST) 03:00`. **Current location** is picked to start with, and leaves just the icon, since macOS already shows your own time up there. A countdown takes the city's place while it runs, and the city comes back when it's done 🕰️
 - It knows a few hundred cities: big ones by name, plus the city behind every time zone on your Mac.
 - Times follow your 12 or 24 hour setting and tick over on the minute.
 

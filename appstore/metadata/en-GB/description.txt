@@ -9,6 +9,7 @@ World clock
 • A city whose date isn't yours shows its weekday next to the time.
 • Click the cog to add a city, up to seven: start typing and pick it from the list. Click the minus to remove one.
 • Times follow your 12 or 24 hour setting.
+• Pick the button next to a city to keep its time in the menu bar beside the icon, like "Sydney (AEST) 03:00". Leave it on your current location for just the icon, since your Mac already shows your own time.
 • Your own time sits among the cities in bold, every city has its flag, and a sun or moon shows whether it's day or night there.
 • Each city shows its time zone, like Perth (AWST), London (BST) or Hanoi (GMT+7), and a red dot on its public holidays. Hover over the dot to see which holiday it is.
 • Click a day in the calendar and the clocks show that day, at the time it is now, with its clock changes and holidays. The date sits at the top of the clocks.
@@ -19,7 +20,7 @@ The calendar
 • Today is highlighted, and the week starts on the day your region settings say.
 • Week numbers run down the side, counted the way your region counts them.
 • Public holidays where you are get a red dot under the day. Hover over it for the holiday's name. The holidays for nearly every country are built in, so nothing is looked up online.
-• Right-click a day to count down to it. The menu bar and the line under the calendar show the nights left, like "15 nights", until the day arrives.
+• Right-click a day to count down to it. The menu bar and the line under the calendar show the nights left, like "15 nights", until the day arrives. While it runs, it takes the place of a city's time in the menu bar.
 • Click the month name to see the whole year, or the year to pick another one. Click Today, or press T, to come back to this month.
 • Arrow keys, Page Up and Page Down, the scroll wheel or the arrow buttons get you around.
 • Follows light and dark mode.
