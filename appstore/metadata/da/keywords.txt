@@ -1,1 +1,0 @@
-tidszone,dagetæller,tæl dage,hverdage,ugenummer,nætter,menulinje,måned,dato,klokken

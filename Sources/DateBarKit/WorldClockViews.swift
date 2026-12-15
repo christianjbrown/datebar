@@ -32,6 +32,17 @@ enum WorldClockStyle {
     static let moonColor = NSColor.systemIndigo
     /// Wide enough for either symbol, so times line up whether it is day or night.
     static let periodWidth: CGFloat = 14
+    /// The time zone's code follows the name, quieter: "Perth (AWST)", "Hanoi (GMT+7)".
+    static let zoneCodeFormat = "(%@)"
+    static let zoneCodeFont = NSFont.systemFont(ofSize: 11)
+    static let zoneCodeColor = NSColor.secondaryLabelColor
+    /// The letters sit closer to the name than the other parts of a row do.
+    static let zoneCodeSpacing: CGFloat = 3
+    /// A public holiday's name sits under the city's, small and in a quieter red.
+    static let holidayFont = NSFont.systemFont(ofSize: 10)
+    /// A long holiday name is cut short, with the whole name in its tooltip, rather than
+    /// widening the popover: just below the priority the popover's fitted size is worked out at.
+    static let holidayCompression = NSLayoutConstraint.Priority(NSLayoutConstraint.Priority.fittingSizeCompression.rawValue - 1)
 
     static func label(_ text: String, font: NSFont, color: NSColor) -> NSTextField {
         let label = NSTextField(labelWithString: text)
@@ -54,10 +65,17 @@ enum WorldClockStyle {
     }
 }
 
-/// One city on the world clock: an optional remove button, the name, and on the right a sun or
+/// One city on the world clock: a radio button that puts it in the menu bar, an optional remove
+/// button, the name with its time zone and under it any public holiday, and on the right a sun or
 /// moon and the time.
 final class WorldClockRowView: NSStackView {
+    /// On for the one city the menu bar shows, or for the current location when it shows none.
+    let chooseButton: NSButton
     let nameLabel: NSTextField
+    /// The time zone's code, "(AWST)" or "(GMT+7)". Cities only: the current location is not a city.
+    let zoneCodeLabel: NSTextField?
+    /// Only on a public holiday there: its name, also in the tooltip in case it is cut short.
+    let holidayLabel: NSTextField?
     let timeLabel: NSTextField
     let periodIcon: NSImageView
     /// The weekday, shown only when it is not today here.
@@ -69,10 +87,26 @@ final class WorldClockRowView: NSStackView {
 
     /// The current location is bold and has no remove button.
     init(row: WorldClockRow, name: String, periodLabel: String, removeLabel: String?, target: AnyObject?,
-         removeAction: Selector?, tag: Int) {
+         removeAction: Selector?, tag: Int, isChosen: Bool = false, chooseLabel: String = "", chooseAction: Selector? = nil) {
         let isCurrent = row.isCurrentLocation
-        nameLabel = WorldClockStyle.label(name, font: isCurrent ? WorldClockStyle.currentLocationFont : WorldClockStyle.cityFont,
-                                          color: .labelColor)
+        chooseButton = NSButton(radioButtonWithTitle: "", target: target, action: chooseAction)
+        chooseButton.controlSize = .small
+        chooseButton.state = isChosen ? .on : .off
+        chooseButton.tag = tag
+        chooseButton.toolTip = chooseLabel
+        chooseButton.setAccessibilityLabel("\(chooseLabel): \(row.city.name)")
+        let nameFont = isCurrent ? WorldClockStyle.currentLocationFont : WorldClockStyle.cityFont
+        nameLabel = WorldClockStyle.label(name, font: nameFont, color: .labelColor)
+        zoneCodeLabel = (isCurrent ? nil : row.zoneCode).map {
+            WorldClockStyle.label(String(format: WorldClockStyle.zoneCodeFormat, $0), font: WorldClockStyle.zoneCodeFont,
+                                  color: WorldClockStyle.zoneCodeColor)
+        }
+        holidayLabel = row.holiday.map { holiday in
+            let label = WorldClockStyle.label(holiday, font: WorldClockStyle.holidayFont, color: Palette.holidayName)
+            label.toolTip = holiday
+            label.setContentCompressionResistancePriority(WorldClockStyle.holidayCompression, for: .horizontal)
+            return label
+        }
         timeLabel = WorldClockStyle.label(row.time, font: isCurrent ? WorldClockStyle.currentLocationTimeFont
                                                                     : WorldClockStyle.timeFont, color: .labelColor)
         periodIcon = WorldClockStyle.periodIcon(isDaytime: row.isDaytime, description: periodLabel)
@@ -99,8 +133,16 @@ final class WorldClockRowView: NSStackView {
         super.init(frame: .zero)
         removeGap?.widthAnchor.constraint(equalToConstant: WorldClockStyle.buttonSide).isActive = true
         nameLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        nameLabel.setContentHuggingPriority(WorldClockStyle.nameHugging, for: .horizontal)
-        let views: [NSView?] = [removeButton ?? removeGap, nameLabel, weekdayLabel, periodIcon, timeLabel]
+        // The name and its letters stretch together, so the letters sit right after the name,
+        // with any holiday underneath.
+        let nameLine = NSStackView(views: [nameLabel] + [zoneCodeLabel].compactMap { $0 })
+        nameLine.spacing = WorldClockStyle.zoneCodeSpacing
+        let nameGroup = NSStackView(views: [nameLine] + [holidayLabel].compactMap { $0 })
+        nameGroup.orientation = .vertical
+        nameGroup.alignment = .leading
+        nameGroup.spacing = 0
+        nameGroup.setHuggingPriority(WorldClockStyle.nameHugging, for: .horizontal)
+        let views: [NSView?] = [chooseButton, removeButton ?? removeGap, nameGroup, weekdayLabel, periodIcon, timeLabel]
         for view in views.compactMap({ $0 }) {
             addArrangedSubview(view)
         }

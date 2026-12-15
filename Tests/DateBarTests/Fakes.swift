@@ -135,6 +135,19 @@ final class KeyCatcher: NSResponder {
 }
 
 
+@MainActor
+final class FakeMainMenu: MainMenuHolding {
+    var mainMenu: NSMenu?
+}
+
+final class FakeMenuBarCityStore: MenuBarCityStore {
+    var saved: City?
+    private(set) var saveCount = 0
+    init(_ saved: City? = nil) { self.saved = saved }
+    func load() -> City? { saved }
+    func save(_ city: City?) { saved = city; saveCount += 1 }
+}
+
 final class FakeCityStore: CityStore {
     var saved: [City]?
     private(set) var saveCount = 0
@@ -170,17 +183,36 @@ final class FakeTicker: Ticking {
     func start(_ tick: @escaping @MainActor () -> Void) { self.tick = tick }
 }
 
+/// The first-launch cities less one, leaving room on the clock to add one more.
+let citiesWithRoom = Array(City.defaults.dropLast())
+
+/// Holidays by region, none unless given.
+final class FakeHolidays: HolidayLookup {
+    var byRegion: [HolidayRegion: [Day: String]]
+
+    init(_ byRegion: [HolidayRegion: [Day: String]] = [:]) {
+        self.byRegion = byRegion
+    }
+
+    func holidays(in region: HolidayRegion) -> [Day: String] {
+        byRegion[region] ?? [:]
+    }
+}
+
 /// A world clock with fakes around it, at the given moment.
 @MainActor
 func makeWorldClock(_ now: Date = date(2026, 11, 18), store: FakeCityStore = FakeCityStore(),
                     strings: AppStrings = .english, calendar: Calendar = gregorian(),
-                    pasteboard: FakePasteboard? = nil)
+                    pasteboard: FakePasteboard? = nil, holidays: FakeHolidays = FakeHolidays(),
+                    menuBarCity: MenuBarCityChoosing? = nil)
     -> (WorldClockViewController, FakeClock, FakeTicker) {
     let clock = FakeClock(now)
     let ticker = FakeTicker()
     let controller = WorldClockViewController(dependencies: .init(
         clock: clock, calendar: calendar, strings: strings,
-        catalogue: .standard(knownIdentifiers: TimeZone.knownTimeZoneIdentifiers), store: store, ticker: ticker,
-        pasteboard: pasteboard ?? FakePasteboard()))
+        catalogue: .standard(knownIdentifiers: TimeZone.knownTimeZoneIdentifiers,
+                                     countryLocale: calendar.locale!), store: store, ticker: ticker,
+        pasteboard: pasteboard ?? FakePasteboard(), holidays: holidays,
+        menuBarCity: menuBarCity ?? MenuBarCityKeeper(store: FakeMenuBarCityStore())))
     return (controller, clock, ticker)
 }

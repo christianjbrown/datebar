@@ -3,6 +3,7 @@ import CoreGraphics
 /// Where the week numbers, weekday headers and date cells sit, in flipped (top-left origin)
 /// coordinates. The week numbers take a narrow column on the left.
 public struct GridGeometry: Equatable {
+    /// The narrowest the grid gets. It widens when the world clock above it needs the room.
     public static let standard = GridGeometry(cellSize: CGSize(width: 28, height: 24), headerHeight: 20,
                                               weekColumnWidth: 20)
 
@@ -14,6 +15,13 @@ public struct GridGeometry: Equatable {
         self.cellSize = cellSize
         self.headerHeight = headerHeight
         self.weekColumnWidth = weekColumnWidth
+    }
+
+    /// The same grid with its columns widened to fill a width, never narrower than they are.
+    public func widened(to width: CGFloat) -> GridGeometry {
+        let columnWidth = (width - weekColumnWidth) / CGFloat(MonthGrid.columns)
+        return GridGeometry(cellSize: CGSize(width: max(cellSize.width, columnWidth), height: cellSize.height),
+                            headerHeight: headerHeight, weekColumnWidth: weekColumnWidth)
     }
 
     public var size: CGSize {

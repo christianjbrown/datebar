@@ -14,6 +14,28 @@ func coreTests() {
         try expectEqual(Day(date(2026, 11, 18, hour: 0), calendar: monday), Day(year: 2026, month: 11, day: 18))
         try expectEqual(Day(date(2026, 11, 18, hour: 23), calendar: monday), Day(year: 2026, month: 11, day: 18))
     }
+    t.run("Day", "takes a moment's clock time to another day, across a clock change") {
+        let calendar = gregorian()
+        let winterAfternoon = date(2026, 12, 15, hour: 14).addingTimeInterval(30 * 60 + 15)
+        let summer = Day(year: 2027, month: 7, day: 1).at(timeOf: winterAfternoon, calendar: calendar)
+        try expectEqual(calendar.dateComponents([.month, .day, .hour, .minute, .second], from: summer),
+                        DateComponents(month: 7, day: 1, hour: 14, minute: 30, second: 15))
+    }
+    t.run("ClockMoment", "is now on today, and this time of day on a day picked") {
+        let calendar = gregorian()
+        let now = date(2026, 12, 15, hour: 14)
+        let today = ClockMoment(now: now, day: nil, shiftMinutes: 0, calendar: calendar)
+        try expectEqual(today, ClockMoment(now: now, day: Day(year: 2026, month: 12, day: 15), shiftMinutes: 0,
+                                           calendar: calendar))
+        try expectEqual(today.shown, now)
+        try expect(today.isToday)
+        let picked = ClockMoment(now: now, day: Day(year: 2027, month: 7, day: 1), shiftMinutes: -90, calendar: calendar)
+        try expectEqual(picked.base, date(2027, 7, 1, hour: 14), "14:00 BST on the day, after the clocks went forward")
+        try expectEqual(picked.shown, date(2027, 7, 1, hour: 14).addingTimeInterval(-90 * 60))
+        try expect(!picked.isToday)
+        let lateTonight = ClockMoment(now: now, day: nil, shiftMinutes: 600, calendar: calendar)
+        try expect(!lateTonight.isToday, "the slider past midnight is tomorrow")
+    }
     t.run("Day", "round-trips through a date at midday") {
         let day = Day(year: 2026, month: 3, day: 29)
         try expectEqual(Day(day.date(in: monday), calendar: monday), day)
@@ -90,6 +112,21 @@ func coreTests() {
         try expectEqual(state.month, Month(year: 2026, month: 11))
         try expectEqual(state.mode, .days)
         try expectEqual(state.years, 2021..<2033)
+    }
+    t.run("CalendarState", "goes back to today's month from anywhere") {
+        var state = CalendarState(today: today)
+        try expect(state.isShowingToday)
+        state.apply(.step(3), calendar: monday)
+        try expect(!state.isShowingToday)
+        state.apply(.showToday, calendar: monday)
+        try expect(state.isShowingToday)
+        try expectEqual(state.month, Month(today))
+        state.apply(.select(Day(year: 2026, month: 11, day: 2)), calendar: monday)
+        state.apply(.showMonths, calendar: monday)
+        try expect(!state.isShowingToday, "a picker is not today's month")
+        state.apply(.showToday, calendar: monday)
+        try expectEqual(state.mode, .days)
+        try expectEqual(state.selected, today, "today is selected again")
     }
     t.run("CalendarState", "changes month without moving the selection") {
         var state = CalendarState(today: today)
@@ -242,8 +279,8 @@ func coreTests() {
         try expectEqual(KeyMap.action(for: .pageUp), .command(.step(-1)))
         try expectEqual(KeyMap.action(for: .pageDown), .command(.step(1)))
     }
-    t.run("KeyMap", "maps Escape and ignores everything else") {
-        try expectEqual(KeyMap.action(for: .other("t")), nil)
+    t.run("KeyMap", "maps Escape, T for today, and ignores everything else") {
+        try expectEqual(KeyMap.action(for: .other("T")), .command(.showToday))
         try expectEqual(KeyMap.action(for: .other("\u{1b}")), .dismiss)
         try expectEqual(KeyMap.action(for: .other("x")), nil)
         try expectEqual(KeyMap.action(for: .other(nil)), nil)
@@ -285,7 +322,7 @@ func coreTests() {
 
     // MARK: GridGeometry
 
-    let geometry = GridGeometry.standard
+    let geometry = GridGeometry(cellSize: CGSize(width: 28, height: 24), headerHeight: 20, weekColumnWidth: 20)
     t.run("GridGeometry", "sizes the grid from its cells and the week column") {
         try expectEqual(geometry.size, CGSize(width: 216, height: 164))
         try expectEqual(geometry.separatorRect, CGRect(x: 20, y: 19, width: 196, height: 1))
@@ -396,6 +433,10 @@ func localisationTests() {
         try expectEqual(AppStrings.preferred(["da"]), .danish)
         try expectEqual(AppStrings.preferred(["en-US", "de"]), .english)
     }
+    t.run("AppStrings", "names the language it picks") {
+        try expectEqual(AppStrings.preferredLanguage(["ja-JP", "de-AT"]), "de")
+        try expectEqual(AppStrings.preferredLanguage(["ja-JP"]), "en")
+    }
     t.run("AppStrings", "falls back to English") {
         try expectEqual(AppStrings.preferred(["ja-JP", "zh-Hans"]), .english)
         try expectEqual(AppStrings.preferred([]), .english)
@@ -410,9 +451,10 @@ func localisationTests() {
                        strings.rangeHint, strings.rangePending, strings.days.one, strings.days.other,
                        strings.weekdays.one, strings.weekdays.other, strings.copyTimes, strings.copied,
                        strings.countDownTo, strings.stopCountdown, strings.until, strings.today,
-                       strings.countdownHint, strings.countdownChangeHint]
+                       strings.countdownHint, strings.countdownChangeHint, strings.cityLimit, strings.showInMenuBar]
             try expect(all.allSatisfy { !$0.isEmpty }, "\(code) has an empty string")
             try expect(strings.quit.contains("DateBar"), "\(code) quit names the app")
+            try expect(strings.cityLimit.contains("%d"), "\(code) city limit has its number")
             try expect(strings.launchAtLoginQuestion.contains("DateBar"), "\(code) question names the app")
             if code != "en" {
                 try expect(strings != .english, "\(code) is translated")

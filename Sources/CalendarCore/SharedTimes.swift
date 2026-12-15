@@ -20,6 +20,12 @@ public struct ZoneCode {
         return Self.codes[zone.identifier]?[offset] ?? Self.offsetCode(offset)
     }
 
+    /// Every lettered code a zone goes by through the year, "BST" and "GMT" for London. Offsets
+    /// such as "GMT+4" are left out, so a zone known only by its offset has none.
+    public static func letterCodes(forZone identifier: String) -> [String] {
+        Set((codes[identifier] ?? [:]).values.filter { $0.allSatisfy(\.isLetter) }).sorted()
+    }
+
     /// "GMT", "GMT+4", "GMT-3" or "GMT+5:45".
     static func offsetCode(_ offset: Int) -> String {
         guard offset != 0 else { return gmt }
@@ -54,8 +60,16 @@ public struct SharedTimes {
         formatter.dateFormat = Self.timeFormat
     }
 
-    /// The world clock's rows, in their order, at the moment they show.
-    public func text(for rows: [WorldClockRow], at moment: Date) -> String {
+    /// Comes between the date, when there is one, and the times.
+    public static let dateSeparator = ": "
+
+    /// The world clock's rows, in their order, at the moment they show. A date, on a day that is
+    /// not today, goes first: "Wed 1 July: London 15:00 BST · ...".
+    public func text(for rows: [WorldClockRow], at moment: Date, date: String? = nil) -> String {
+        (date.map { $0 + Self.dateSeparator } ?? "") + times(for: rows, at: moment)
+    }
+
+    private func times(for rows: [WorldClockRow], at moment: Date) -> String {
         let here = Day(moment, calendar: calendar)
         var seen = Set<String>()
         return rows.compactMap { row in

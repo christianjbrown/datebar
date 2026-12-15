@@ -21,6 +21,8 @@ public enum WorldClockCommand: Equatable {
 /// The world clock's cities, and the add field while editing.
 public struct WorldClockState: Equatable {
     public static let suggestionLimit = 5
+    /// The most cities the clock holds, besides the current location.
+    public static let cityLimit = 7
     public static let minutesPerHour = 60
     /// The slider reaches this far either side of now: far enough to see any city's whole day.
     public static let shiftHours = 12
@@ -38,6 +40,11 @@ public struct WorldClockState: Equatable {
 
     public init(cities: [City]) {
         self.cities = cities
+    }
+
+    /// No room for another city until one is removed.
+    public var isFull: Bool {
+        cities.count >= Self.cityLimit
     }
 
     /// Returns true when the list of cities changed, so it can be saved.
@@ -62,7 +69,7 @@ public struct WorldClockState: Equatable {
             guard suggestions.indices.contains(highlighted) else { return false }
             return apply(.add(suggestions[highlighted]), catalogue: catalogue)
         case .add(let city):
-            guard !cities.contains(city) else { return false }
+            guard !isFull, !cities.contains(city) else { return false }
             cities.append(city)
             search("", catalogue: catalogue)
             return true
@@ -78,26 +85,33 @@ public struct WorldClockState: Equatable {
 
     private mutating func search(_ text: String, catalogue: CityCatalogue) {
         query = text
-        suggestions = catalogue.suggestions(for: text, excluding: cities, limit: Self.suggestionLimit)
+        suggestions = isFull ? [] : catalogue.suggestions(for: text, excluding: cities, limit: Self.suggestionLimit)
         highlighted = 0
     }
 }
 
-/// One line of the world clock: the city, its time, whether it is day or night there, and its
-/// weekday when that is not today here. One line is the user's own time zone.
+/// One line of the world clock: the city, its time, whether it is day or night there, its
+/// weekday when that is not today here, its time zone's code ("AWST", or "GMT+7" for a zone
+/// with no letters of its own), and
+/// the public holiday there, if it is one. One line is the user's own time zone.
 public struct WorldClockRow: Equatable {
     public let city: City
     public let time: String
     public let isDaytime: Bool
     public let weekday: String?
     public let isCurrentLocation: Bool
+    public let zoneCode: String?
+    public let holiday: String?
 
-    public init(city: City, time: String, isDaytime: Bool, weekday: String?, isCurrentLocation: Bool = false) {
+    public init(city: City, time: String, isDaytime: Bool, weekday: String?, isCurrentLocation: Bool = false,
+                zoneCode: String? = nil, holiday: String? = nil) {
         self.city = city
         self.time = time
         self.isDaytime = isDaytime
         self.weekday = weekday
         self.isCurrentLocation = isCurrentLocation
+        self.zoneCode = zoneCode
+        self.holiday = holiday
     }
 }
 
@@ -135,12 +149,15 @@ public struct WorldClock {
 
     private let calendar: Calendar
     private let currentLocationName: String
+    private let holidays: HolidayLookup
+    private let zoneCode = ZoneCode()
     private let formatter = DateFormatter()
 
     /// The calendar's time zone is the user's own, shown as a row called currentLocationName.
-    public init(calendar: Calendar, currentLocationName: String) {
+    public init(calendar: Calendar, currentLocationName: String, holidays: HolidayLookup) {
         self.calendar = calendar
         self.currentLocationName = currentLocationName
+        self.holidays = holidays
         formatter.locale = calendar.locale
         formatter.setLocalizedDateFormatFromTemplate(Self.timeTemplate)
     }
@@ -162,8 +179,18 @@ public struct WorldClock {
             WorldClockRow(city: entry.city, time: time(at: moment, in: entry.zone),
                           isDaytime: isDaytime(at: moment, in: entry.zone),
                           weekday: weekday(at: moment, in: entry.zone, unless: here),
-                          isCurrentLocation: entry.isCurrent)
+                          isCurrentLocation: entry.isCurrent,
+                          zoneCode: zoneCode.code(for: entry.zone, at: moment),
+                          holiday: holiday(for: entry.city, at: moment, in: entry.zone))
         }
+    }
+
+    /// The holiday on the day it is in the city at the moment.
+    private func holiday(for city: City, at moment: Date, in zone: TimeZone) -> String? {
+        guard let region = HolidayRegion(city: city) else { return nil }
+        var local = calendar
+        local.timeZone = zone
+        return holidays.holidays(in: region)[Day(moment, calendar: local)]
     }
 
     public func time(at now: Date, in zone: TimeZone) -> String {

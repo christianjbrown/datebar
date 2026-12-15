@@ -22,6 +22,14 @@ public struct Day: Hashable, Comparable, Codable, CustomStringConvertible {
         calendar.date(from: DateComponents(year: year, month: month, day: day, hour: 12))!
     }
 
+    /// This day at the clock time the moment shows, so the time of day stays put while the date
+    /// moves: 14:30 today, taken to 1 July, is 14:30 on 1 July, whatever the clocks did between.
+    public func at(timeOf moment: Date, calendar: Calendar) -> Date {
+        let time = calendar.dateComponents([.hour, .minute, .second], from: moment)
+        return calendar.date(from: DateComponents(year: year, month: month, day: day, hour: time.hour,
+                                                  minute: time.minute, second: time.second))!
+    }
+
     public func adding(days count: Int, calendar: Calendar) -> Day {
         Day(calendar.date(byAdding: .day, value: count, to: date(in: calendar))!, calendar: calendar)
     }

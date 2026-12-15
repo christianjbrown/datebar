@@ -22,6 +22,8 @@ public enum CalendarCommand: Equatable {
     case showYears
     case pickMonth(Month)
     case pickYear(Int)
+    /// Back to the days of this month, with today selected.
+    case showToday
 }
 
 /// What the calendar shows: the zoom level, the month on screen, today, the selected day,
@@ -53,6 +55,11 @@ public struct CalendarState: Equatable {
         firstYear..<(firstYear + Self.yearsPerPage)
     }
 
+    /// The days of the month holding today are on screen.
+    public var isShowingToday: Bool {
+        mode == .days && month.contains(today)
+    }
+
     public mutating func apply(_ command: CalendarCommand, calendar: Calendar) {
         switch command {
         case .step(let count):
@@ -76,6 +83,9 @@ public struct CalendarState: Equatable {
         case .pickYear(let year):
             month = Month(year: year, month: month.month)
             mode = .months
+        case .showToday:
+            mode = .days
+            select(today)
         }
     }
 
