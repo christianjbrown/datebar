@@ -5,6 +5,8 @@ public final class PopoverContentViewController: NSViewController, TodayRefreshi
     let worldClock: WorldClockViewController
     let calendar: CalendarViewController
     let separator = NSBox()
+    /// Room left after the longest row once the popover has widened for it.
+    static let widthPadding: CGFloat = 12
 
     weak var dismisser: CalendarDismissing? {
         didSet { calendar.dismisser = dismisser }
@@ -45,7 +47,12 @@ public final class PopoverContentViewController: NSViewController, TodayRefreshi
 
     /// The popover pins this view to its current size, so the view's own fitting size only
     /// ever reports that. The parts are not pinned, so their heights are added up instead.
+    /// The popover is as narrow as the calendar allows, and widens, with some room to spare,
+    /// when a city's row needs more.
     func fitContent() {
+        let needed = worldClock.neededWidth
+        let minimum = CalendarViewController.minimumWidth
+        calendar.fit(width: needed > minimum ? needed + Self.widthPadding : minimum)
         let parts = [worldClock.view, separator, calendar.view]
         preferredContentSize = NSSize(width: calendar.view.fittingSize.width,
                                       height: parts.map(\.fittingSize.height).reduce(0, +))

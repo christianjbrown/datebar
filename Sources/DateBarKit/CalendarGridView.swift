@@ -20,14 +20,21 @@ final class CalendarGridView: NSView {
     /// A day's number and the room around it inside its cell.
     static let dayFontSize: CGFloat = 12
     /// Days keep this width however wide their columns, so wider columns only add space.
-    static let dayPillWidth: CGFloat = 30
+    static let dayPillWidth: CGFloat = 24
     static let dayInsetHeight: CGFloat = 1.5
     static let holidayDotSide: CGFloat = 3
     static let holidayDotInset: CGFloat = 1.5
     /// A holiday's number moves up this much to leave room for its dot.
     static let holidayTextLift: CGFloat = 2
 
-    let geometry = GridGeometry.standard
+    /// Wider than standard when the popover widens for the world clock.
+    var geometry = GridGeometry.standard {
+        didSet {
+            invalidateIntrinsicContentSize()
+            needsDisplay = true
+            updateToolTips()
+        }
+    }
     weak var delegate: CalendarGridViewDelegate?
 
     var page: CalendarPage? {

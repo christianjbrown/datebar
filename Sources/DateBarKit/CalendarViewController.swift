@@ -22,6 +22,8 @@ public final class CalendarViewController: NSViewController, CalendarGridViewDel
     static let verticalInset: CGFloat = 12
     /// Space between the header, the grid and the summary line.
     static let rowSpacing: CGFloat = 6
+    /// The popover never gets narrower than the calendar at its standard size.
+    static let minimumWidth = GridGeometry.standard.size.width + 2 * horizontalInset
 
     let grid = CalendarGridView()
     /// "Click two dates to count days", then the count.
@@ -126,6 +128,14 @@ public final class CalendarViewController: NSViewController, CalendarGridViewDel
     public func refreshToday() {
         state.updateToday(Day(clock.now(), calendar: calendar))
         render()
+    }
+
+    /// Widens the calendar's columns to fill a popover this wide.
+    func fit(width: CGFloat) {
+        let geometry = GridGeometry.standard.widened(to: width - 2 * Self.horizontalInset)
+        if grid.geometry != geometry {
+            grid.geometry = geometry
+        }
     }
 
     func focusGrid() {

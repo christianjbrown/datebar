@@ -663,7 +663,7 @@ func worldClockKitTests() {
     t.run("WorldClockRowView", "is never built from a nib") {
         try expect(WorldClockRowView(coder: NSCoder()) == nil)
     }
-    t.run("WorldClockRowView", "fits every city's name and zone with everything else on its row, in every language") {
+    t.run("WorldClockRowView", "asks for enough width to show every city's name and zone in full, in every language") {
         func widest(_ texts: [String], font: NSFont) -> String {
             texts.max { ($0 as NSString).size(withAttributes: [.font: font]).width
                 < ($1 as NSString).size(withAttributes: [.font: font]).width }!
@@ -681,11 +681,10 @@ func worldClockKitTests() {
         }
         let time = widest(times, font: WorldClockStyle.timeFont)
         let labeler = CityLabeler(locale: Locale(identifier: "en_GB"))
-        let width = GridGeometry.standard.size.width
         func fits(_ row: WorldClockRow, name: String) -> Bool {
             let view = WorldClockRowView(row: row, name: name, periodLabel: "", removeLabel: "Remove", target: nil,
                                          removeAction: nil, tag: 0)
-            view.frame = NSRect(x: 0, y: 0, width: width, height: WorldClockStyle.suggestionHeight)
+            view.frame = NSRect(x: 0, y: 0, width: view.fittingSize.width, height: WorldClockStyle.suggestionHeight)
             view.layoutSubtreeIfNeeded()
             return [view.nameLabel, view.zoneCodeLabel].compactMap { $0 }
                 .allSatisfy { $0.frame.width >= $0.intrinsicContentSize.width }
@@ -743,6 +742,48 @@ func worldClockKitTests() {
 
     // MARK: PopoverContentViewController
 
+    t.run("PopoverContentViewController", "keeps its narrow width until a city needs more, then widens with room to spare") {
+        let clock = FakeClock(date(2026, 11, 18))
+        let calendarController = CalendarViewController(clock: clock, calendar: gregorian(), strings: .english,
+                                                        countdown: CountdownKeeper(store: FakeCountdownStore()),
+                                                        holidays: FakeHolidays())
+        let (worldClock, _, _) = makeWorldClock(date(2026, 11, 18, hour: 12), store: FakeCityStore(citiesWithRoom))
+        let content = PopoverContentViewController(worldClock: worldClock, calendar: calendarController)
+        let window = hostWindow(for: content.view, size: NSSize(width: 400, height: 600))
+        defer { window.close() }
+        let minimum = CalendarViewController.minimumWidth
+        try expectEqual(content.preferredContentSize.width, minimum)
+        try expectEqual(calendarController.grid.geometry, .standard)
+
+        worldClock.cogClicked()
+        type("Washington", into: worldClock)
+        _ = command(worldClock, #selector(NSResponder.insertNewline(_:)))
+        worldClock.cogClicked()
+        let wide = content.preferredContentSize.width
+        try expect(wide > minimum, "widened to \(wide)")
+        try expectEqual(wide, worldClock.neededWidth + PopoverContentViewController.widthPadding)
+        try expectEqual(calendarController.grid.geometry.size.width, wide - 2 * CalendarViewController.horizontalInset)
+
+        worldClock.timeShift.slider.integerValue = 720
+        worldClock.sliderMoved()
+        let wider = content.preferredContentSize.width
+        try expect(wider > wide, "a weekday needs more: \(wider)")
+        worldClock.timeShift.slider.integerValue = 0
+        worldClock.sliderMoved()
+        try expectEqual(content.preferredContentSize.width, wider, "no shrinking under the slider")
+        window.setContentSize(content.preferredContentSize)
+        content.view.layoutSubtreeIfNeeded()
+        let washington = rowViews(worldClock).first { $0.nameLabel.stringValue.hasSuffix("Washington, D.C.") }!
+        try expect(washington.nameLabel.frame.width >= washington.nameLabel.intrinsicContentSize.width, "Washington fits")
+
+        worldClock.reset()
+        try expectEqual(content.preferredContentSize.width, wide, "opening again fits the rows afresh")
+        worldClock.cogClicked()
+        rowViews(worldClock).first { $0.nameLabel.stringValue.hasSuffix("Washington, D.C.") }!.removeButton!.performClick(nil)
+        worldClock.cogClicked()
+        try expectEqual(content.preferredContentSize.width, minimum, "back to narrow without it")
+        try expectEqual(calendarController.grid.geometry, .standard)
+    }
     t.run("PopoverContentViewController", "stacks the world clock over the calendar") {
         try expect(PopoverContentViewController(coder: NSCoder()) == nil)
         let clock = FakeClock(date(2026, 11, 18))

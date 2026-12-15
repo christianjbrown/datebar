@@ -62,6 +62,11 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
     private(set) var rows: [WorldClockRow] = []
     /// The day picked in the calendar, whose times the clocks show. Nil until the calendar says.
     private(set) var shownDay: Day?
+    /// How wide the world clock must be for its longest row to show in full. It grows as rows
+    /// do, and only shrinks when the popover opens again or the cities change, so it never
+    /// jumps back and forth under the slider.
+    private(set) var neededWidth: CGFloat = 0
+    private var neededWidthMayShrink = true
 
     public init(dependencies: Dependencies) {
         self.dependencies = dependencies
@@ -134,6 +139,7 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
             state.apply(.toggleEditing, catalogue: dependencies.catalogue)
         }
         state.apply(.resetTime, catalogue: dependencies.catalogue)
+        neededWidthMayShrink = true
         render()
     }
 
@@ -201,8 +207,13 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
     // MARK: Private
 
     private func apply(_ command: WorldClockCommand) {
+        let wasEditing = state.isEditing
         if state.apply(command, catalogue: dependencies.catalogue) {
             dependencies.store.save(state.cities)
+            neededWidthMayShrink = true
+        }
+        if state.isEditing != wasEditing {
+            neededWidthMayShrink = true
         }
         render()
     }
@@ -219,6 +230,11 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
             WorldClockRowView(row: row, name: labeler.name(for: row.city), periodLabel: periodLabel(isDaytime: row.isDaytime), removeLabel: removeLabel, target: self,
                               removeAction: #selector(removeClicked(_:)), tag: index)
         }
+        // Measured before they are pinned to the stack's width, so each reports its own.
+        let widest = rowViews.map(\.fittingSize.width).reduce(0, max)
+        let needed = widest + 2 * CalendarViewController.horizontalInset
+        neededWidth = neededWidthMayShrink ? needed : max(neededWidth, needed)
+        neededWidthMayShrink = false
         rowsStack.setViews(rowViews, in: .top)
         rowViews.forEach { $0.widthAnchor.constraint(equalTo: rowsStack.widthAnchor).isActive = true }
 
