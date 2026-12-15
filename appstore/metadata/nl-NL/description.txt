@@ -11,6 +11,7 @@ Wereldklok
 • De tijden volgen je 12- of 24-uursinstelling.
 • Je eigen tijd staat vetgedrukt tussen de steden, elke stad heeft zijn vlag, en een zon of maan laat zien of het daar dag of nacht is.
 • Elke stad toont de letters van zijn tijdzone, zoals Perth (AWST) of Londen (BST), en een rode stip op zijn feestdagen. Houd de muis op de stip om te zien welke feestdag het is.
+• Klik op een dag in de kalender en de klokken tonen die dag, op de tijd van nu, met de klokwisselingen en feestdagen van die dag. De datum staat boven de klokken.
 • Sleep de schuifregelaar onder de klokken om ze allemaal tot 12 uur vooruit of terug te zetten. Handig om een tijd te vinden die iedereen past.
 • De kopieerknop naast de schuifregelaar zet alle tijden op het klembord, in 24-uursnotatie met de code van elke tijdzone, klaar om in een bericht te plakken.
 

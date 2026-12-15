@@ -11,6 +11,7 @@ Reloj mundial
 • Las horas siguen tu ajuste de 12 o 24 horas.
 • Tu propia hora aparece en negrita entre las ciudades, cada ciudad lleva su bandera, y un sol o una luna indica si allí es de día o de noche.
 • Cada ciudad muestra el código de su zona horaria, como Perth (AWST) o Londres (BST), y un punto rojo en sus festivos. Pasa el puntero sobre el punto para ver qué festivo es.
+• Pulsa un día del calendario y los relojes muestran ese día, a la hora actual, con sus cambios de hora y sus festivos. La fecha aparece encima de los relojes.
 • Arrastra el control bajo los relojes para adelantarlos o atrasarlos todos hasta 12 horas. Muy útil para encontrar una hora que convenga a todos.
 • El botón de copiar junto al control pone todas las horas en el portapapeles, en formato de 24 horas con el código de cada zona, listas para pegar en un mensaje.
 

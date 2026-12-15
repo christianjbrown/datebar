@@ -32,6 +32,7 @@ It's free. Or build it yourself (see below).
 - Every city wears its flag 🇦🇺, and a ☀️ or 🌙 says whether it's day or night there (6am to 6pm counts as day, since the clock knows time zones, not sunrises).
 - After the name come the zone's letters, like Perth (AWST) or London (BST). Zones that only go by a number, like GMT+4, skip the brackets.
 - A little red dot after a city means it's a public holiday there today (their today, not yours). Hover over it to see which one 🎉
+- Click a day in the calendar and the clocks jump to it, at the time it is now: daylight saving, zone letters and holidays as they'll be on that day. The date sits at the top, in blue when it isn't today, and the copy button puts it in front of the times 🗓️
 - Drag the slider under the clocks to move them all up to 12 hours forwards or back, in quarter hours. Great for "when's a good time to call Sydney?". The button next to it says how far you've gone and snaps back to now.
 - Hit the copy button beside the slider and every clock lands on your clipboard in 24 hour time with its zone code, like `London 15:00 GMT · New York 10:00 EST · Tokyo 00:00 JST (Fri)`. Paste it straight into a chat 📋
 - Click the ⚙️ to edit: type in the field to find a city (suggestions say the country, so you know which Perth you're getting), use the arrow keys or the mouse to pick one and press Return to add it. The red minus buttons remove cities. Your list is remembered, and holds up to seven, so eight clocks counting yours.
