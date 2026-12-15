@@ -120,6 +120,8 @@ func kitTests() {
     pickedState.apply(.showMonths, calendar: calendar)
     let monthsPage = CalendarPage(state: pickedState, calendar: calendar)
 
+    /// The middle of the ninth day, 3 November.
+    let ninthDay = NSPoint(x: GridGeometry.standard.cellRect(index: 8).midX, y: GridGeometry.standard.cellRect(index: 8).midY)
     t.run("CalendarGridView", "reports its fixed size and responder traits") {
         let (grid, _, _) = makeGrid()
         try expect(grid.isFlipped)
@@ -142,7 +144,7 @@ func kitTests() {
             // 18 Nov is index 23: row 3, column 2. Sample the left edge of its pill.
             let todayCell = GridGeometry.standard.cellRect(index: 23)
             let scale = CGFloat(rep.pixelsWide) / grid.bounds.width
-            let pixel = rep.colorAt(x: Int((todayCell.minX + 4) * scale), y: Int(todayCell.midY * scale))!
+            let pixel = rep.colorAt(x: Int((CalendarGridView.pill(in: todayCell).minX + 4) * scale), y: Int(todayCell.midY * scale))!
                 .usingColorSpace(.sRGB)!
             try expect(pixel.blueComponent > 0.8 && pixel.blueComponent - pixel.redComponent > 0.4, "today is blue in \(appearance): \(pixel)")
         }
@@ -156,8 +158,7 @@ func kitTests() {
         try expectEqual(grid.holidayTips[1].rect, GridGeometry.standard.cellRect(index: 10))
         let rep = render(grid)
         let scale = CGFloat(rep.pixelsWide) / grid.bounds.width
-        let inset = CalendarGridView.dayInset
-        let cell = GridGeometry.standard.cellRect(index: 10).insetBy(dx: inset.width, dy: inset.height)
+        let cell = CalendarGridView.pill(in: GridGeometry.standard.cellRect(index: 10))
         let dot = rep.colorAt(x: Int(cell.midX * scale), y: Int((cell.maxY - CalendarGridView.holidayDotInset - 1.5) * scale))!
             .usingColorSpace(.sRGB)!
         try expect(dot.redComponent > 0.8 && dot.greenComponent < 0.5, "a red dot: \(dot)")
@@ -190,7 +191,7 @@ func kitTests() {
     }
     t.run("CalendarGridView", "tracks hover and clears it on exit and page change") {
         let (grid, window, _) = makeGrid()
-        let point = windowPoint(grid, NSPoint(x: 50, y: 50))
+        let point = windowPoint(grid, ninthDay)
         grid.mouseMoved(with: mouseEvent(.mouseMoved, at: point, in: window))
         try expectEqual(grid.hoveredIndex, nil, "no page, no hover")
         grid.page = daysPage
@@ -207,22 +208,22 @@ func kitTests() {
     }
     t.run("CalendarGridView", "turns clicks into commands for days and pickers") {
         let (grid, window, delegate) = makeGrid()
-        grid.mouseDown(with: mouseEvent(.leftMouseDown, at: windowPoint(grid, NSPoint(x: 50, y: 50)), in: window))
+        grid.mouseDown(with: mouseEvent(.leftMouseDown, at: windowPoint(grid, ninthDay), in: window))
         try expect(delegate.commands.isEmpty, "no page, no command")
         grid.page = daysPage
         grid.mouseDown(with: mouseEvent(.leftMouseDown, at: windowPoint(grid, NSPoint(x: 30, y: 5)), in: window))
         try expect(delegate.commands.isEmpty, "header click does nothing")
         grid.mouseDown(with: mouseEvent(.leftMouseDown, at: windowPoint(grid, NSPoint(x: 10, y: 50)), in: window))
         try expect(delegate.commands.isEmpty, "a week number click does nothing")
-        grid.mouseDown(with: mouseEvent(.leftMouseDown, at: windowPoint(grid, NSPoint(x: 50, y: 50)), in: window))
+        grid.mouseDown(with: mouseEvent(.leftMouseDown, at: windowPoint(grid, ninthDay), in: window))
         try expectEqual(delegate.commands, [.select(Day(year: 2026, month: 11, day: 3))])
         grid.page = monthsPage
-        grid.mouseDown(with: mouseEvent(.leftMouseDown, at: windowPoint(grid, NSPoint(x: 190, y: 160)), in: window))
+        grid.mouseDown(with: mouseEvent(.leftMouseDown, at: windowPoint(grid, NSPoint(x: GridGeometry.standard.pickerCellRect(index: 11).midX, y: GridGeometry.standard.pickerCellRect(index: 11).midY)), in: window))
         try expectEqual(delegate.commands.last!, .pickMonth(Month(year: 2026, month: 12)))
     }
     t.run("CalendarGridView", "asks the delegate for a menu only on a day") {
         let (grid, window, delegate) = makeGrid()
-        let point = windowPoint(grid, NSPoint(x: 50, y: 50))
+        let point = windowPoint(grid, ninthDay)
         try expect(grid.menu(for: mouseEvent(.rightMouseDown, at: point, in: window)) == nil, "no page, no menu")
         grid.page = daysPage
         try expect(grid.menu(for: mouseEvent(.rightMouseDown, at: windowPoint(grid, NSPoint(x: 30, y: 5)), in: window)) == nil)

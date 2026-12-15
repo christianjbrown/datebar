@@ -322,7 +322,7 @@ func coreTests() {
 
     // MARK: GridGeometry
 
-    let geometry = GridGeometry.standard
+    let geometry = GridGeometry(cellSize: CGSize(width: 28, height: 24), headerHeight: 20, weekColumnWidth: 20)
     t.run("GridGeometry", "sizes the grid from its cells and the week column") {
         try expectEqual(geometry.size, CGSize(width: 216, height: 164))
         try expectEqual(geometry.separatorRect, CGRect(x: 20, y: 19, width: 196, height: 1))

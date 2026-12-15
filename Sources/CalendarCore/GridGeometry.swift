@@ -3,7 +3,9 @@ import CoreGraphics
 /// Where the week numbers, weekday headers and date cells sit, in flipped (top-left origin)
 /// coordinates. The week numbers take a narrow column on the left.
 public struct GridGeometry: Equatable {
-    public static let standard = GridGeometry(cellSize: CGSize(width: 28, height: 24), headerHeight: 20,
+    /// Wide enough that the world clock above it fits its longest row: a long city with its
+    /// zone, a holiday dot, a weekday and a 12 hour time, with a remove button while editing.
+    public static let standard = GridGeometry(cellSize: CGSize(width: 44, height: 24), headerHeight: 20,
                                               weekColumnWidth: 20)
 
     public let cellSize: CGSize

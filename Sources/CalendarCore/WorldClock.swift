@@ -91,7 +91,8 @@ public struct WorldClockState: Equatable {
 }
 
 /// One line of the world clock: the city, its time, whether it is day or night there, its
-/// weekday when that is not today here, its time zone's letters ("AWST") when it has some, and
+/// weekday when that is not today here, its time zone's code ("AWST", or "GMT+7" for a zone
+/// with no letters of its own), and
 /// the public holiday there, if it is one. One line is the user's own time zone.
 public struct WorldClockRow: Equatable {
     public let city: City
@@ -179,7 +180,7 @@ public struct WorldClock {
                           isDaytime: isDaytime(at: moment, in: entry.zone),
                           weekday: weekday(at: moment, in: entry.zone, unless: here),
                           isCurrentLocation: entry.isCurrent,
-                          zoneCode: zoneCode.letterCode(for: entry.zone, at: moment),
+                          zoneCode: zoneCode.code(for: entry.zone, at: moment),
                           holiday: holiday(for: entry.city, at: moment, in: entry.zone))
         }
     }

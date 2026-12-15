@@ -20,14 +20,6 @@ public struct ZoneCode {
         return Self.codes[zone.identifier]?[offset] ?? Self.offsetCode(offset)
     }
 
-    /// The zone's own letters, as "AWST" for Perth or "GMT" for London in winter, or nil for a
-    /// zone that has none and goes by its offset, as "GMT+4".
-    public func letterCode(for zone: TimeZone, at moment: Date) -> String? {
-        guard let code = Self.codes[zone.identifier]?[zone.secondsFromGMT(for: moment)],
-              !code.contains(where: \.isNumber) else { return nil }
-        return code
-    }
-
     /// "GMT", "GMT+4", "GMT-3" or "GMT+5:45".
     static func offsetCode(_ offset: Int) -> String {
         guard offset != 0 else { return gmt }

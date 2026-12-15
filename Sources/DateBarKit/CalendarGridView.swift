@@ -19,7 +19,9 @@ final class CalendarGridView: NSView {
     /// The holiday dot's size, and its gap from the bottom of the day.
     /// A day's number and the room around it inside its cell.
     static let dayFontSize: CGFloat = 12
-    static let dayInset = NSSize(width: 2, height: 1.5)
+    /// Days keep this width however wide their columns, so wider columns only add space.
+    static let dayPillWidth: CGFloat = 30
+    static let dayInsetHeight: CGFloat = 1.5
     static let holidayDotSide: CGFloat = 3
     static let holidayDotInset: CGFloat = 1.5
     /// A holiday's number moves up this much to leave room for its dot.
@@ -103,13 +105,18 @@ final class CalendarGridView: NSView {
         for (index, day) in grid.days.enumerated() {
             let style = CellStyle(day: day, month: grid.month, today: today, selected: selected, range: range,
                                   hovered: hovered)
-            let rect = geometry.cellRect(index: index).insetBy(dx: Self.dayInset.width, dy: Self.dayInset.height)
+            let rect = Self.pill(in: geometry.cellRect(index: index))
             let isHoliday = holidays[day] != nil
             drawCell("\(day.day)", in: rect, style: style, fontSize: Self.dayFontSize, textLift: isHoliday ? Self.holidayTextLift : 0)
             if isHoliday {
                 drawHolidayDot(in: rect, color: Palette.holidayColor(style.text))
             }
         }
+    }
+
+    /// A day's pill, centred in its cell.
+    static func pill(in cell: NSRect) -> NSRect {
+        cell.insetBy(dx: (cell.width - dayPillWidth) / 2, dy: dayInsetHeight)
     }
 
     private func drawHolidayDot(in rect: NSRect, color: NSColor) {

@@ -32,7 +32,7 @@ enum WorldClockStyle {
     static let moonColor = NSColor.systemIndigo
     /// Wide enough for either symbol, so times line up whether it is day or night.
     static let periodWidth: CGFloat = 14
-    /// The time zone's letters follow the name, quieter: "Perth (AWST)".
+    /// The time zone's code follows the name, quieter: "Perth (AWST)", "Hanoi (GMT+7)".
     static let zoneCodeFormat = "(%@)"
     static let zoneCodeFont = NSFont.systemFont(ofSize: 11)
     static let zoneCodeColor = NSColor.secondaryLabelColor
@@ -68,8 +68,7 @@ enum WorldClockStyle {
 /// and a dot on a public holiday, and on the right a sun or moon and the time.
 final class WorldClockRowView: NSStackView {
     let nameLabel: NSTextField
-    /// The time zone's letters, "(AWST)", when it has some. A long name gives way before these do.
-    /// Cities only: the current location's bold name leaves no room for them.
+    /// The time zone's code, "(AWST)" or "(GMT+7)". Cities only: the current location is not a city.
     let zoneCodeLabel: NSTextField?
     /// Only on a public holiday there, with the holiday's name as its tooltip.
     let holidayIcon: NSImageView?

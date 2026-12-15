@@ -231,15 +231,6 @@ func worldClockCoreTests() {
 
     // MARK: ZoneCode and SharedTimes
 
-    t.run("ZoneCode", "gives a zone's letters only when it has some") {
-        let code = ZoneCode()
-        func zone(_ id: String) -> TimeZone { TimeZone(identifier: id)! }
-        try expectEqual(code.letterCode(for: zone("Australia/Perth"), at: date(2026, 7, 15)), "AWST")
-        try expectEqual(code.letterCode(for: zone("Europe/London"), at: date(2026, 1, 15)), "GMT")
-        try expectEqual(code.letterCode(for: zone("Europe/London"), at: date(2026, 7, 15)), "BST")
-        try expectEqual(code.letterCode(for: zone("Asia/Dubai"), at: date(2026, 7, 15)), nil, "GMT+4 is not letters")
-        try expectEqual(code.letterCode(for: zone("UTC"), at: date(2026, 7, 15)), nil, "not in the table")
-    }
 
     // MARK: Holidays
 
@@ -292,7 +283,7 @@ func worldClockCoreTests() {
         try expectEqual(byName["Sydney"]?.holiday, "Boxing Day", "it is already the 26th in Sydney")
         try expectEqual(byName["Sydney"]?.zoneCode, "AEDT")
         try expectEqual(byName["Dubai"]?.holiday, nil)
-        try expectEqual(byName["Dubai"]?.zoneCode, nil)
+        try expectEqual(byName["Dubai"]?.zoneCode, "GMT+4")
         try expectEqual(byName["Nowhere"]?.holiday, nil, "no country, no holidays")
     }
     t.run("ZoneCode", "follows the time of year and falls back to the offset from GMT") {
@@ -435,7 +426,7 @@ func worldClockKitTests() {
         try expectEqual(rowViews(controller)[3].nameLabel.stringValue, "🇬🇧 Aktueller Ort")
         try expect(rowViews(controller)[3].zoneCodeLabel == nil, "the current location has no room for letters")
         try expectEqual(rowViews(controller)[4].zoneCodeLabel?.stringValue, "(GMT)")
-        try expect(rowViews(controller)[2].zoneCodeLabel == nil, "São Paulo has no letters, so no brackets")
+        try expectEqual(rowViews(controller)[2].zoneCodeLabel?.stringValue, "(GMT-3)", "São Paulo has no letters")
         try expectEqual(rowViews(controller)[3].nameLabel.font, WorldClockStyle.currentLocationFont, "the current location is bold")
         try expectEqual(rowViews(controller)[3].timeLabel.font, WorldClockStyle.currentLocationTimeFont)
         try expectEqual(rowViews(controller)[4].nameLabel.font, WorldClockStyle.cityFont)
@@ -671,6 +662,54 @@ func worldClockKitTests() {
 
     t.run("WorldClockRowView", "is never built from a nib") {
         try expect(WorldClockRowView(coder: NSCoder()) == nil)
+    }
+    t.run("WorldClockRowView", "fits every city's name and zone with everything else on its row, in every language") {
+        func widest(_ texts: [String], font: NSFont) -> String {
+            texts.max { ($0 as NSString).size(withAttributes: [.font: font]).width
+                < ($1 as NSString).size(withAttributes: [.font: font]).width }!
+        }
+        let languages = AppStrings.byLanguage.keys.sorted()
+        let weekday = widest(languages.flatMap { Locale(identifier: $0).calendar.shortStandaloneWeekdaySymbols },
+                             font: WorldClockStyle.weekdayFont)
+        let times = languages.flatMap { language -> [String] in
+            ["hmm", "Hmm"].map { template in
+                let formatter = DateFormatter()
+                formatter.locale = Locale(identifier: language)
+                formatter.setLocalizedDateFormatFromTemplate(template)
+                return formatter.string(from: date(2026, 11, 18, hour: 22))
+            }
+        }
+        let time = widest(times, font: WorldClockStyle.timeFont)
+        let labeler = CityLabeler(locale: Locale(identifier: "en_GB"))
+        let width = GridGeometry.standard.size.width
+        func fits(_ row: WorldClockRow, name: String) -> Bool {
+            let view = WorldClockRowView(row: row, name: name, periodLabel: "", removeLabel: "Remove", target: nil,
+                                         removeAction: nil, tag: 0)
+            view.frame = NSRect(x: 0, y: 0, width: width, height: WorldClockStyle.suggestionHeight)
+            view.layoutSubtreeIfNeeded()
+            return [view.nameLabel, view.zoneCodeLabel].compactMap { $0 }
+                .allSatisfy { $0.frame.width >= $0.intrinsicContentSize.width }
+        }
+        let zoneCode = ZoneCode()
+        var cut: [String] = []
+        for city in CityCatalogue.standard(knownIdentifiers: TimeZone.knownTimeZoneIdentifiers).cities {
+            for moment in [date(2026, 1, 15), date(2026, 7, 15)] {
+                let row = WorldClockRow(city: city, time: time, isDaytime: true, weekday: weekday,
+                                        zoneCode: zoneCode.code(for: city.timeZone!, at: moment), holiday: "Holiday")
+                if !fits(row, name: labeler.name(for: city)) {
+                    cut.append("\(city.name) (\(row.zoneCode!))")
+                }
+            }
+        }
+        for language in languages {
+            let strings = AppStrings.byLanguage[language]!
+            let current = WorldClockRow(city: City.defaults[3], time: time, isDaytime: true, weekday: weekday,
+                                        isCurrentLocation: true, holiday: "Holiday")
+            if !fits(current, name: labeler.name(for: City(name: strings.currentLocation, timeZoneIdentifier: "Europe/London"))) {
+                cut.append(strings.currentLocation)
+            }
+        }
+        try expectEqual(cut, [], "cut short with \(weekday) and \(time)")
     }
     t.run("WorldClockRowView", "puts a dot after the name on a holiday, named in its tooltip") {
         let row = WorldClockRow(city: City.defaults[3], time: "12:00", isDaytime: true, weekday: nil,
