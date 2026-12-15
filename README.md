@@ -20,6 +20,7 @@ It's free. Or build it yourself (see below).
 ### 🧮 Counting days
 
 - Click a date, then another. The range lights up and the line under the calendar says how many days it covers, how many nights that is, and how many of the days are weekdays, both ends included. "17 days · 16 nights · 13 weekdays". Planning a trip? The nights are right there 🛏️
+- If a public holiday lands on one of those weekdays, a fourth count shows the work days left once the holidays are off, "· 11 work days". It goes by the holidays of the city picked for the menu bar, or where you are if that's your current location. No holidays in the way, no extra count.
 - It works across months and years, so page forward as far as you like before the second click.
 - The weekend comes from your region, so it's Saturday and Sunday in the UK and Friday and Saturday where that's the norm.
 - A third click starts a new range. The arrow keys let go of it.
