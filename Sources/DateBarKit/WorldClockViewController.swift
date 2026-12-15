@@ -13,9 +13,11 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
         let ticker: Ticking
         let pasteboard: TextPasteboard
         let holidays: HolidayLookup
+        let menuBarCity: MenuBarCityChoosing
 
         public init(clock: Clock, calendar: Calendar, strings: AppStrings, catalogue: CityCatalogue,
-                    store: CityStore, ticker: Ticking, pasteboard: TextPasteboard, holidays: HolidayLookup) {
+                    store: CityStore, ticker: Ticking, pasteboard: TextPasteboard, holidays: HolidayLookup,
+                    menuBarCity: MenuBarCityChoosing) {
             self.clock = clock
             self.calendar = calendar
             self.strings = strings
@@ -24,6 +26,7 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
             self.ticker = ticker
             self.pasteboard = pasteboard
             self.holidays = holidays
+            self.menuBarCity = menuBarCity
         }
     }
 
@@ -130,6 +133,10 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
         ] + [header, rowsStack, timeShift, field, suggestionsStack].map { $0.widthAnchor.constraint(equalTo: stack.widthAnchor) })
         view = container
         dependencies.ticker.start { [weak self] in self?.render() }
+        dependencies.menuBarCity.addObserver { [weak self] in self?.render() }
+        if let chosen = dependencies.menuBarCity.city, !state.cities.contains(chosen) {
+            dependencies.menuBarCity.choose(nil)
+        }
         render()
     }
 
@@ -184,7 +191,17 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
     }
 
     @objc func removeClicked(_ sender: NSButton) {
-        apply(.remove(rows[sender.tag].city))
+        let city = rows[sender.tag].city
+        if city == dependencies.menuBarCity.city {
+            dependencies.menuBarCity.choose(nil)
+        }
+        apply(.remove(city))
+    }
+
+    /// Puts a city's time in the menu bar, or for the current location, takes it away.
+    @objc func chooseClicked(_ sender: NSButton) {
+        let row = rows[sender.tag]
+        dependencies.menuBarCity.choose(row.isCurrentLocation ? nil : row.city)
     }
 
     // MARK: NSTextFieldDelegate
@@ -228,7 +245,9 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
         let removeLabel = state.isEditing ? dependencies.strings.remove : nil
         let rowViews = rows.enumerated().map { index, row in
             WorldClockRowView(row: row, name: labeler.name(for: row.city), periodLabel: periodLabel(isDaytime: row.isDaytime), removeLabel: removeLabel, target: self,
-                              removeAction: #selector(removeClicked(_:)), tag: index)
+                              removeAction: #selector(removeClicked(_:)), tag: index,
+                              isChosen: isChosen(row), chooseLabel: dependencies.strings.showInMenuBar,
+                              chooseAction: #selector(chooseClicked(_:)))
         }
         // Measured before they are pinned to the stack's width, so each reports its own.
         let widest = rowViews.map(\.fittingSize.width).reduce(0, max)
@@ -266,6 +285,11 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
     private var moment: ClockMoment {
         ClockMoment(now: dependencies.clock.now(), day: shownDay, shiftMinutes: state.shift,
                     calendar: dependencies.calendar)
+    }
+
+    /// The current location stands for no city in the menu bar.
+    private func isChosen(_ row: WorldClockRow) -> Bool {
+        row.isCurrentLocation ? dependencies.menuBarCity.city == nil : row.city == dependencies.menuBarCity.city
     }
 
     private func periodLabel(isDaytime: Bool) -> String {

@@ -64,9 +64,12 @@ enum WorldClockStyle {
     }
 }
 
-/// One city on the world clock: an optional remove button, the name with its time zone's letters
-/// and a dot on a public holiday, and on the right a sun or moon and the time.
+/// One city on the world clock: a radio button that puts it in the menu bar, an optional remove
+/// button, the name with its time zone and a dot on a public holiday, and on the right a sun or
+/// moon and the time.
 final class WorldClockRowView: NSStackView {
+    /// On for the one city the menu bar shows, or for the current location when it shows none.
+    let chooseButton: NSButton
     let nameLabel: NSTextField
     /// The time zone's code, "(AWST)" or "(GMT+7)". Cities only: the current location is not a city.
     let zoneCodeLabel: NSTextField?
@@ -83,8 +86,14 @@ final class WorldClockRowView: NSStackView {
 
     /// The current location is bold and has no remove button.
     init(row: WorldClockRow, name: String, periodLabel: String, removeLabel: String?, target: AnyObject?,
-         removeAction: Selector?, tag: Int) {
+         removeAction: Selector?, tag: Int, isChosen: Bool = false, chooseLabel: String = "", chooseAction: Selector? = nil) {
         let isCurrent = row.isCurrentLocation
+        chooseButton = NSButton(radioButtonWithTitle: "", target: target, action: chooseAction)
+        chooseButton.controlSize = .small
+        chooseButton.state = isChosen ? .on : .off
+        chooseButton.tag = tag
+        chooseButton.toolTip = chooseLabel
+        chooseButton.setAccessibilityLabel("\(chooseLabel): \(row.city.name)")
         let nameFont = isCurrent ? WorldClockStyle.currentLocationFont : WorldClockStyle.cityFont
         nameLabel = WorldClockStyle.label(name, font: nameFont, color: .labelColor)
         zoneCodeLabel = (isCurrent ? nil : row.zoneCode).map {
@@ -134,7 +143,7 @@ final class WorldClockRowView: NSStackView {
             nameGroup.setCustomSpacing(WorldClockStyle.zoneCodeSpacing, after: nameLabel)
         }
         nameGroup.setHuggingPriority(WorldClockStyle.nameHugging, for: .horizontal)
-        let views: [NSView?] = [removeButton ?? removeGap, nameGroup, weekdayLabel, periodIcon, timeLabel]
+        let views: [NSView?] = [chooseButton, removeButton ?? removeGap, nameGroup, weekdayLabel, periodIcon, timeLabel]
         for view in views.compactMap({ $0 }) {
             addArrangedSubview(view)
         }

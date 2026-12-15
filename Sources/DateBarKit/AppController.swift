@@ -19,12 +19,17 @@ public final class AppController: NSObject {
         let clock: Clock
         let calendar: Calendar
         let countdown: Countdowning
+        let menuBarCity: MenuBarCityChoosing
+        let menuBarClock: MenuBarClock
+        /// Keeps the chosen city's time beside the icon current.
+        let ticker: Ticking
 
         public init(strings: AppStrings, statusBar: StatusBarProviding, presenter: CalendarPresenting, today: TodayRefreshing,
                     dayChanges: DayChangeSource, loginItem: LoginItemService,
                     launchAtLoginPrompt: LaunchAtLoginPrompt, menuPresenter: MenuPresenting,
                     errorPresenter: ErrorPresenting, events: EventSource, activator: AppActivating,
-                    clock: Clock, calendar: Calendar, countdown: Countdowning) {
+                    clock: Clock, calendar: Calendar, countdown: Countdowning, menuBarCity: MenuBarCityChoosing,
+                    menuBarClock: MenuBarClock, ticker: Ticking) {
             self.strings = strings
             self.statusBar = statusBar
             self.presenter = presenter
@@ -39,6 +44,9 @@ public final class AppController: NSObject {
             self.clock = clock
             self.calendar = calendar
             self.countdown = countdown
+            self.menuBarCity = menuBarCity
+            self.menuBarClock = menuBarClock
+            self.ticker = ticker
         }
     }
 
@@ -61,11 +69,13 @@ public final class AppController: NSObject {
         button.action = #selector(statusItemClicked(_:))
         button.sendAction(on: [.leftMouseUp, .rightMouseUp])
         statusItem = item
-        dependencies.countdown.addObserver { [weak self] in self?.showCountdown() }
-        showCountdown()
+        dependencies.countdown.addObserver { [weak self] in self?.showTitle() }
+        dependencies.menuBarCity.addObserver { [weak self] in self?.showTitle() }
+        dependencies.ticker.start { [weak self] in self?.showTitle() }
+        showTitle()
         dependencies.dayChanges.start { [weak self] in
             self?.dependencies.today.refreshToday()
-            self?.showCountdown()
+            self?.showTitle()
         }
         dependencies.launchAtLoginPrompt.apply()
     }
@@ -95,25 +105,25 @@ public final class AppController: NSObject {
         }
     }
 
-    /// The nights left beside the icon, or just the icon. A countdown whose day has passed stops.
-    func showCountdown() {
+    /// The nights left beside the icon, or else the chosen city's time, or just the icon. A
+    /// countdown whose day has passed stops, and the city comes back.
+    func showTitle() {
         let button = statusItem!.button!
-        let today = Day(dependencies.clock.now(), calendar: dependencies.calendar)
+        let now = dependencies.clock.now()
         let label = dependencies.countdown.countdown.flatMap {
-            CountdownLabel(countdown: $0, today: today, strings: dependencies.strings, calendar: dependencies.calendar)
+            CountdownLabel(countdown: $0, today: Day(now, calendar: dependencies.calendar), strings: dependencies.strings,
+                           calendar: dependencies.calendar)
         }
-        guard let label else {
-            button.title = ""
-            button.imagePosition = .imageOnly
-            button.toolTip = dependencies.strings.calendar
-            if dependencies.countdown.countdown != nil {
-                dependencies.countdown.stop()
-            }
+        if label == nil && dependencies.countdown.countdown != nil {
+            // Stopping calls back here, with the countdown gone.
+            dependencies.countdown.stop()
             return
         }
-        button.title = label.title
-        button.imagePosition = .imageLeading
-        button.toolTip = label.detail
+        let cityTime = dependencies.menuBarCity.city.flatMap { dependencies.menuBarClock.text(for: $0, at: now) }
+        let title = MenuBarTitle(countdown: label, cityTime: cityTime, toolTip: dependencies.strings.calendar)
+        button.title = title.title
+        button.imagePosition = title.hasTitle ? .imageLeading : .imageOnly
+        button.toolTip = title.toolTip
     }
 
     private func showMenu() {

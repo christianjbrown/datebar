@@ -451,7 +451,7 @@ func localisationTests() {
                        strings.rangeHint, strings.rangePending, strings.days.one, strings.days.other,
                        strings.weekdays.one, strings.weekdays.other, strings.copyTimes, strings.copied,
                        strings.countDownTo, strings.stopCountdown, strings.until, strings.today,
-                       strings.countdownHint, strings.countdownChangeHint, strings.cityLimit]
+                       strings.countdownHint, strings.countdownChangeHint, strings.cityLimit, strings.showInMenuBar]
             try expect(all.allSatisfy { !$0.isEmpty }, "\(code) has an empty string")
             try expect(strings.quit.contains("DateBar"), "\(code) quit names the app")
             try expect(strings.cityLimit.contains("%d"), "\(code) city limit has its number")

@@ -435,18 +435,25 @@ func appTests() {
         let clock = FakeClock(date(2026, 12, 10))
         let countdownStore: FakeCountdownStore
         let countdown: CountdownKeeper
+        let menuBarCity: MenuBarCityKeeper
+        let ticker = FakeTicker()
         let controller: AppController
 
-        init(countdownTo day: Day? = nil) {
+        init(countdownTo day: Day? = nil, menuBarCity city: City? = nil) {
             countdownStore = FakeCountdownStore(day)
             countdown = CountdownKeeper(store: countdownStore)
+            menuBarCity = MenuBarCityKeeper(store: FakeMenuBarCityStore(city))
             controller = AppController(dependencies: .init(
                 strings: .french, statusBar: NSStatusBar.system, presenter: presenter, today: today,
                 dayChanges: dayChanges, loginItem: loginItem,
                 launchAtLoginPrompt: LaunchAtLoginPrompt(loginItem: loginItem, settings: settings, question: question,
                                                          errorPresenter: errorPresenter),
                 menuPresenter: menuPresenter, errorPresenter: errorPresenter, events: events, activator: activator,
-                clock: clock, calendar: gregorian(), countdown: countdown))
+                clock: clock, calendar: gregorian(), countdown: countdown, menuBarCity: menuBarCity,
+                menuBarClock: MenuBarClock(
+                    worldClock: WorldClock(calendar: gregorian(), currentLocationName: "", holidays: FakeHolidays()),
+                    zoneCode: ZoneCode()),
+                ticker: ticker))
         }
 
         func tearDown() {
@@ -532,6 +539,39 @@ func appTests() {
         try expectEqual(button.title, "")
         try expectEqual(h.countdown.countdown, nil)
         try expectEqual(h.countdownStore.saved, nil)
+    }
+
+    t.run("AppController", "shows the chosen city's time beside the icon, and keeps it current") {
+        let sydney = City.defaults[0]
+        let h = Harness(menuBarCity: sydney)
+        defer { h.tearDown() }
+        h.controller.start()
+        let button = h.controller.statusItem!.button!
+        try expectEqual(button.title, "Sydney (AEDT) 23:00")
+        try expectEqual(button.imagePosition, .imageLeading)
+        try expectEqual(button.toolTip, "Calendrier")
+        h.clock.current = date(2026, 12, 10, hour: 1)
+        h.ticker.tick!()
+        try expectEqual(button.title, "Sydney (AEDT) 12:00")
+        h.menuBarCity.choose(nil)
+        try expectEqual(button.title, "", "the system clock already shows the time here")
+        try expectEqual(button.imagePosition, .imageOnly)
+        h.menuBarCity.choose(City(name: "Nowhere", timeZoneIdentifier: "Nowhere/Gone"))
+        try expectEqual(button.title, "", "a time zone the system no longer knows shows nothing")
+    }
+    t.run("AppController", "a countdown takes the city's place until it stops") {
+        let h = Harness(countdownTo: Day(year: 2026, month: 12, day: 11), menuBarCity: City.defaults[0])
+        defer { h.tearDown() }
+        h.controller.start()
+        let button = h.controller.statusItem!.button!
+        try expectEqual(button.title, "1 nuit")
+        h.countdown.stop()
+        try expectEqual(button.title, "Sydney (AEDT) 23:00")
+        h.countdown.start(to: Day(year: 2026, month: 12, day: 11))
+        h.clock.current = date(2026, 12, 12)
+        h.dayChanges.onChange!()
+        try expectEqual(button.title, "Sydney (AEDT) 23:00", "back to the city once the day has passed")
+        try expectEqual(h.countdown.countdown, nil)
     }
 
     // MARK: AppDelegate, AppLauncher, AppComposition

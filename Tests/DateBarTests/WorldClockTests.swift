@@ -485,6 +485,75 @@ func worldClockKitTests() {
         controller.copyClicked()
         try expect(pasteboard.string!.hasPrefix("San Francisco"), "no date on today")
     }
+    t.run("WorldClockViewController", "picks the menu bar's city with a radio button, the current location at first") {
+        let menuBarStore = FakeMenuBarCityStore()
+        let keeper = MenuBarCityKeeper(store: menuBarStore)
+        let (controller, _, _) = makeWorldClock(strings: .german, menuBarCity: keeper)
+        _ = controller.view
+        @MainActor func chosen() -> [String] {
+            rowViews(controller).filter { $0.chooseButton.state == .on }.map { controller.rows[$0.chooseButton.tag].city.name }
+        }
+        try expectEqual(chosen(), ["Aktueller Ort"])
+        let sydney = City.defaults[0]
+        let sydneyRow = rowViews(controller)[names(controller).firstIndex(of: "Sydney")!]
+        try expectEqual(sydneyRow.chooseButton.toolTip, "In der Menüleiste zeigen")
+        try expectEqual(sydneyRow.chooseButton.accessibilityLabel(), "In der Menüleiste zeigen: Sydney")
+        sydneyRow.chooseButton.performClick(nil)
+        try expectEqual(keeper.city, sydney)
+        try expectEqual(menuBarStore.saved, sydney)
+        try expectEqual(chosen(), ["Sydney"])
+        rowViews(controller)[3].chooseButton.performClick(nil)
+        try expectEqual(keeper.city, nil)
+        try expectEqual(chosen(), ["Aktueller Ort"])
+    }
+    t.run("WorldClockViewController", "gives the menu bar back to the current location when its city goes") {
+        let keeper = MenuBarCityKeeper(store: FakeMenuBarCityStore(City.defaults[3]))
+        let (controller, _, _) = makeWorldClock(menuBarCity: keeper)
+        _ = controller.view
+        controller.cogClicked()
+        rowViews(controller)[0].removeButton!.performClick(nil)
+        try expectEqual(keeper.city, City.defaults[3], "another city going leaves it")
+        let london = names(controller).firstIndex(of: "London")!
+        rowViews(controller)[london].removeButton!.performClick(nil)
+        try expectEqual(keeper.city, nil)
+    }
+    t.run("WorldClockViewController", "forgets a menu bar city that is no longer on the clock") {
+        let paris = City(name: "Paris", timeZoneIdentifier: "Europe/Paris")
+        let keeper = MenuBarCityKeeper(store: FakeMenuBarCityStore(paris))
+        let (controller, _, _) = makeWorldClock(menuBarCity: keeper)
+        _ = controller.view
+        try expectEqual(keeper.city, nil)
+        let kept = MenuBarCityKeeper(store: FakeMenuBarCityStore(City.defaults[3]))
+        let (other, _, _) = makeWorldClock(menuBarCity: kept)
+        _ = other.view
+        try expectEqual(kept.city, City.defaults[3])
+    }
+
+    // MARK: MenuBarCityKeeper, DefaultsMenuBarCityStore
+
+    t.run("MenuBarCityKeeper", "loads the saved city, and saves and tells of every choice") {
+        let store = FakeMenuBarCityStore(City.defaults[3])
+        let keeper = MenuBarCityKeeper(store: store)
+        try expectEqual(keeper.city, City.defaults[3])
+        var told = 0
+        keeper.addObserver { told += 1 }
+        keeper.choose(nil)
+        try expectEqual(keeper.city, nil)
+        try expectEqual(store.saveCount, 1)
+        try expectEqual(told, 1)
+    }
+    t.run("DefaultsMenuBarCityStore", "saves, forgets and loads the city, and shrugs off junk") {
+        let settings = FakeDataSettings()
+        let store = DefaultsMenuBarCityStore(settings: settings)
+        try expectEqual(store.load(), nil)
+        store.save(City.defaults[3])
+        try expectEqual(store.load(), City.defaults[3])
+        store.save(nil)
+        try expectEqual(store.load(), nil)
+        settings.values[DefaultsMenuBarCityStore.key] = Data("junk".utf8)
+        try expectEqual(store.load(), nil)
+    }
+
     t.run("WorldClockViewController", "loads the saved cities") {
         let (controller, _, _) = makeWorldClock(store: FakeCityStore([City.defaults[3]]))
         _ = controller.view
@@ -516,7 +585,7 @@ func worldClockKitTests() {
         _ = controller.view
         controller.cogClicked()
         try expect(rowViews(controller)[3].removeButton == nil, "the current location cannot be removed")
-        try expect(rowViews(controller)[3].arrangedSubviews.first === rowViews(controller)[3].removeGap,
+        try expect(rowViews(controller)[3].arrangedSubviews[1] === rowViews(controller)[3].removeGap,
                    "but keeps in line with the cities")
         try expectEqual(rowViews(controller)[4].removeGap, nil)
         rowViews(controller)[4].removeButton!.performClick(nil)
@@ -718,7 +787,7 @@ func worldClockKitTests() {
         try expectEqual(view.holidayIcon?.toolTip, "Christmas Day")
         try expectEqual(view.holidayIcon?.image?.accessibilityDescription, "Christmas Day")
         try expectEqual(view.holidayIcon?.contentTintColor, Palette.holiday)
-        let group = view.arrangedSubviews[0] as! NSStackView
+        let group = view.arrangedSubviews[1] as! NSStackView
         try expect(group.arrangedSubviews == [view.nameLabel, view.zoneCodeLabel!, view.holidayIcon!])
         let plain = WorldClockRowView(row: WorldClockRow(city: City.defaults[3], time: "12:00", isDaytime: true, weekday: nil),
                                       name: "London", periodLabel: "Daytime", removeLabel: nil, target: nil,

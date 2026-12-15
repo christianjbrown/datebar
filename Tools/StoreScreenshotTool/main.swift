@@ -59,6 +59,12 @@ final class ShownCountdown: CountdownStore {
 }
 
 /// The screenshots are still pictures, so the clock never needs to tick.
+/// The screenshots show the current location picked for the menu bar, and keep no change.
+final class NoMenuBarCity: MenuBarCityStore {
+    func load() -> City? { nil }
+    func save(_ city: City?) {}
+}
+
 final class StillTicker: Ticking {
     func start(_ tick: @escaping @MainActor () -> Void) {}
 }
@@ -135,7 +141,7 @@ func popoverImage(scene: Scene, strings: AppStrings, calendar: Calendar, appeara
         clock: clock, calendar: calendar, strings: strings,
         catalogue: .standard(knownIdentifiers: TimeZone.knownTimeZoneIdentifiers),
         store: DefaultCities(), ticker: StillTicker(), pasteboard: NSPasteboard(name: .init(screenshotPasteboard)),
-        holidays: holidays))
+        holidays: holidays, menuBarCity: MenuBarCityKeeper(store: NoMenuBarCity())))
     let controller = PopoverContentViewController(worldClock: worldClock, calendar: calendarController)
     let view = controller.view
     // The view takes its light or dark look from the window it sits in.
