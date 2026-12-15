@@ -1,1 +1,0 @@
-calendrier,fuseau horaire,compteur,jours,jours ouvrés,numéro de semaine,nuits,barre des menus,date

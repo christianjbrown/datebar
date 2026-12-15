@@ -84,26 +84,12 @@ struct Captions {
     let dark: String
 }
 
-/// App Store Connect locale, app language, region for the calendar, and the captions.
+/// App Store Connect locale, app language, region for the calendar, and the captions. The
+/// listing is in English only.
 let languages: [(store: String, app: String, locale: String, captions: Captions)] = [
     ("en-GB", "en", "en_GB", Captions(
         dayCount: "Count the days between any two dates", addCity: "Add any city to your world clock",
         months: "Click the month to see the whole year", dark: "Follows light and dark mode")),
-    ("de-DE", "de", "de_DE", Captions(
-        dayCount: "Zählt die Tage zwischen zwei Daten", addCity: "Beliebige Städte zur Weltuhr hinzufügen",
-        months: "Ein Klick auf den Monat zeigt das ganze Jahr", dark: "Passt sich dem hellen und dunklen Modus an")),
-    ("fr-FR", "fr", "fr_FR", Captions(
-        dayCount: "Comptez les jours entre deux dates", addCity: "Ajoutez n’importe quelle ville à l’horloge mondiale",
-        months: "Cliquez sur le mois pour voir toute l’année", dark: "Suit le mode clair et le mode sombre")),
-    ("es-ES", "es", "es_ES", Captions(
-        dayCount: "Cuenta los días entre dos fechas", addCity: "Añade cualquier ciudad al reloj mundial",
-        months: "Haz clic en el mes para ver todo el año", dark: "Se adapta al modo claro y al oscuro")),
-    ("nl-NL", "nl", "nl_NL", Captions(
-        dayCount: "Tel de dagen tussen twee datums", addCity: "Voeg elke stad toe aan de wereldklok",
-        months: "Klik op de maand om het hele jaar te zien", dark: "Volgt de lichte en donkere modus")),
-    ("da", "da", "da_DK", Captions(
-        dayCount: "Tæl dagene mellem to datoer", addCity: "Tilføj enhver by til verdensuret",
-        months: "Klik på måneden for at se hele året", dark: "Følger lys og mørk tilstand")),
 ]
 
 let shots = [
