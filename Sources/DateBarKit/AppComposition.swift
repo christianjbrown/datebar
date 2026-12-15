@@ -17,7 +17,8 @@ public enum AppComposition {
         let content = PopoverContentViewController(
             worldClock: WorldClockViewController(dependencies: .init(
                 clock: clock, calendar: calendar, strings: strings,
-                catalogue: .standard(knownIdentifiers: TimeZone.knownTimeZoneIdentifiers),
+                catalogue: .standard(knownIdentifiers: TimeZone.knownTimeZoneIdentifiers,
+                                     countryLocale: .autoupdatingCurrent),
                 store: DefaultsCityStore(settings: UserDefaults.standard),
                 ticker: MinuteTicker(clock: clock), pasteboard: NSPasteboard.general,
                 holidays: holidays, menuBarCity: menuBarCity)),

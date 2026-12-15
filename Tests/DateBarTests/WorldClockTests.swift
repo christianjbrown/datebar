@@ -5,7 +5,7 @@ import AppKit
 @MainActor
 func worldClockCoreTests() {
     let t = TestRun.shared
-    let catalogue = CityCatalogue.standard(knownIdentifiers: TimeZone.knownTimeZoneIdentifiers)
+    let catalogue = CityCatalogue.standard(knownIdentifiers: TimeZone.knownTimeZoneIdentifiers, countryLocale: Locale(identifier: "en_GB"))
     func city(_ name: String) -> City { catalogue.cities.first { $0.name == name }! }
 
     // MARK: City and CityCatalogue
@@ -28,7 +28,7 @@ func worldClockCoreTests() {
         try expectEqual(CityCatalogue.city(fromIdentifier: "Etc/GMT+5"), nil)
     }
     t.run("CityCatalogue", "adds the system's zones, but not ones already listed under a better name") {
-        let small = CityCatalogue.standard(knownIdentifiers: ["Asia/Kolkata", "America/Sao_Paulo", "UTC"])
+        let small = CityCatalogue.standard(knownIdentifiers: ["Asia/Kolkata", "America/Sao_Paulo", "UTC"], countryLocale: Locale(identifier: "en_GB"))
         try expect(small.cities.contains(City(name: "Kolkata", timeZoneIdentifier: "Asia/Kolkata")))
         try expect(!small.cities.contains { $0.name == "Sao Paulo" }, "São Paulo is already listed")
         try expectEqual(small.cities.count, CityCatalogue.listed.count + 1)
@@ -38,6 +38,26 @@ func worldClockCoreTests() {
         try expect(catalogue.suggestions(for: "YORK", excluding: [], limit: 5).contains { $0.name == "New York" })
         try expectEqual(catalogue.suggestions(for: "  ", excluding: [], limit: 5), [])
         try expectEqual(catalogue.suggestions(for: "zzzz", excluding: [], limit: 5), [])
+    }
+    t.run("CityCatalogue", "also finds a city by its country, in the app's language or English, or its zone's letters") {
+        let german = CityCatalogue.standard(knownIdentifiers: TimeZone.knownTimeZoneIdentifiers,
+                                            countryLocale: Locale(identifier: "de_DE"))
+        let perth = City(name: "Perth", timeZoneIdentifier: "Australia/Perth")
+        try expect(german.suggestions(for: "austral", excluding: [], limit: 50).contains(perth))
+        try expect(german.suggestions(for: "Österreich", excluding: [], limit: 50).contains { $0.name == "Vienna" })
+        try expect(german.suggestions(for: "kingdom", excluding: [], limit: 50).contains(City.defaults[3]),
+                   "any word of the country")
+        try expect(german.suggestions(for: "awst", excluding: [], limit: 50).contains(perth))
+        try expect(german.suggestions(for: "bst", excluding: [], limit: 50).contains(City.defaults[3]),
+                   "summer letters too")
+        try expectEqual(german.terms[perth], ["australia", "australien", "awst"])
+        try expectEqual(german.suggestions(for: "gmt+", excluding: [], limit: 50), [], "offsets are not letters")
+        try expectEqual(ZoneCode.letterCodes(forZone: "Asia/Dubai"), [])
+        try expectEqual(CityCatalogue.searchTerms(for: City(name: "Nowhere", timeZoneIdentifier: "Nowhere/Gone"),
+                                                  countryLocales: [Locale(identifier: "en_GB")]), [],
+                        "a zone with no country and no letters")
+        let au = german.suggestions(for: "au", excluding: [], limit: 500)
+        try expect(au.firstIndex { $0.name == "Auckland" }! < au.firstIndex(of: perth)!, "names before countries")
     }
     t.run("CityCatalogue", "puts whole-name matches first, then sorts by name, up to the limit") {
         let mini = CityCatalogue(cities: [
@@ -456,7 +476,7 @@ func worldClockKitTests() {
         @MainActor func london() -> WorldClockRowView { rowViews(controller).first { $0.nameLabel.stringValue.hasSuffix(" London") }! }
         try expect(london().holidayLabel == nil)
         controller.show(day: christmas)
-        try expectEqual(london().holidayIcon?.toolTip, "Christmas Day")
+        try expectEqual(london().holidayLabel?.stringValue, "Christmas Day")
     }
     t.run("WorldClockViewController", "shows the times on the day picked, with its date at the top") {
         let pasteboard = FakePasteboard()
@@ -788,11 +808,18 @@ func worldClockKitTests() {
         try expectEqual(view.holidayLabel?.toolTip, "Christmas Day")
         try expectEqual(view.holidayLabel?.textColor, Palette.holidayName)
         let group = view.arrangedSubviews[1] as! NSStackView
-        try expect(group.arrangedSubviews == [view.nameLabel, view.zoneCodeLabel!, view.holidayIcon!])
+        let line = group.arrangedSubviews[0] as! NSStackView
+        try expect(line.arrangedSubviews == [view.nameLabel, view.zoneCodeLabel!])
+        try expect(group.arrangedSubviews[1] === view.holidayLabel)
+        let long = WorldClockRow(city: City.defaults[3], time: "12:00", isDaytime: true, weekday: nil, zoneCode: "GMT",
+                                 holiday: String(repeating: "Holiday ", count: 20))
+        let longView = WorldClockRowView(row: long, name: "London", periodLabel: "Daytime", removeLabel: nil,
+                                         target: nil, removeAction: nil, tag: 0)
+        try expectEqual(longView.fittingSize.width, view.fittingSize.width, "a long holiday does not widen the row")
         let plain = WorldClockRowView(row: WorldClockRow(city: City.defaults[3], time: "12:00", isDaytime: true, weekday: nil),
                                       name: "London", periodLabel: "Daytime", removeLabel: nil, target: nil,
                                       removeAction: nil, tag: 0)
-        try expect(plain.holidayIcon == nil && plain.zoneCodeLabel == nil)
+        try expect(plain.holidayLabel == nil && plain.zoneCodeLabel == nil)
     }
     t.run("SuggestionView", "is never built from a nib, and fills only when highlighted") {
         try expect(SuggestionView(coder: NSCoder()) == nil)

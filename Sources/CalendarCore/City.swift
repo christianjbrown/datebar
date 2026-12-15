@@ -37,21 +37,41 @@ public struct CityCatalogue: Equatable {
     static let identifierSeparator: Character = "/"
     static let identifierSpace: Character = "_"
 
-    public let cities: [City]
+    /// Country names are also found in English, whatever language the app speaks.
+    static let englishLocale = Locale(identifier: "en")
 
-    public init(cities: [City]) {
+    public let cities: [City]
+    /// What else finds a city besides its name, folded: its country and its zone's letters.
+    public let terms: [City: [String]]
+
+    public init(cities: [City], terms: [City: [String]] = [:]) {
         self.cities = cities
+        self.terms = terms
     }
 
-    /// The listed cities, then one for each system time zone whose city is not already listed.
-    public static func standard(knownIdentifiers: [String]) -> CityCatalogue {
+    /// The listed cities, then one for each system time zone whose city is not already listed,
+    /// each also found by its country, named in countryLocale or English, and its zone's letters.
+    public static func standard(knownIdentifiers: [String], countryLocale: Locale) -> CityCatalogue {
         var seen = Set(listed.map { fold($0.name) })
         var cities = listed
         for identifier in knownIdentifiers {
             guard let city = city(fromIdentifier: identifier), seen.insert(fold(city.name)).inserted else { continue }
             cities.append(city)
         }
-        return CityCatalogue(cities: cities)
+        let locales = [countryLocale, englishLocale]
+        let terms = Dictionary(uniqueKeysWithValues: cities.map { city in
+            (city, searchTerms(for: city, countryLocales: locales))
+        })
+        return CityCatalogue(cities: cities, terms: terms)
+    }
+
+    /// "australia" and "awst" for Perth.
+    static func searchTerms(for city: City, countryLocales: [Locale]) -> [String] {
+        let countries = countryCode(for: city.timeZoneIdentifier).map { code in
+            countryLocales.compactMap { $0.localizedString(forRegionCode: code) }
+        } ?? []
+        let words = countries + ZoneCode.letterCodes(forZone: city.timeZoneIdentifier)
+        return Array(Set(words.map(fold))).sorted()
     }
 
     /// "America/Argentina/Buenos_Aires" is Buenos Aires. Returns nil for zones that are not a city.
@@ -62,23 +82,40 @@ public struct CityCatalogue: Equatable {
         return City(name: name, timeZoneIdentifier: identifier)
     }
 
-    /// Cities whose name, or a word in it, starts with the query. Accents and case do not
-    /// matter, so "sao" finds São Paulo. Whole-name matches come first, then alphabetical.
+    /// How well a city matches what was typed, best first.
+    enum Match: Int, Comparable {
+        case startsName, inName, inTerms
+
+        static func < (a: Match, b: Match) -> Bool { a.rawValue < b.rawValue }
+    }
+
+    /// Cities whose name, country or zone letters, or a word in them, start with the query.
+    /// Accents and case do not matter, so "sao" finds São Paulo. Matches on the name start
+    /// come first, then on a word in it, then on the country or zone, each alphabetical.
     public func suggestions(for query: String, excluding taken: [City], limit: Int) -> [City] {
         let needle = Self.fold(query).trimmingCharacters(in: .whitespaces)
         guard !needle.isEmpty else { return [] }
-        let matches: [(city: City, startsName: Bool)] = cities.compactMap { city in
+        let matches: [(city: City, match: Match)] = cities.compactMap { city in
             guard !taken.contains(city) else { return nil }
-            let name = Self.fold(city.name)
-            if name.hasPrefix(needle) { return (city, true) }
-            let words = name.split(whereSeparator: { !$0.isLetter && !$0.isNumber })
-            return words.contains { $0.hasPrefix(needle) } ? (city, false) : nil
+            return match(city, needle: needle).map { (city, $0) }
         }
         let sorted = matches.sorted { a, b in
-            if a.startsName != b.startsName { return a.startsName }
+            if a.match != b.match { return a.match < b.match }
             return a.city.name.localizedStandardCompare(b.city.name) == .orderedAscending
         }
         return Array(sorted.prefix(limit).map(\.city))
+    }
+
+    private func match(_ city: City, needle: String) -> Match? {
+        let name = Self.fold(city.name)
+        if name.hasPrefix(needle) { return .startsName }
+        if Self.hasWord(in: name, startingWith: needle) { return .inName }
+        let found = terms[city, default: []].contains { $0.hasPrefix(needle) || Self.hasWord(in: $0, startingWith: needle) }
+        return found ? .inTerms : nil
+    }
+
+    private static func hasWord(in text: String, startingWith needle: String) -> Bool {
+        text.split(whereSeparator: { !$0.isLetter && !$0.isNumber }).contains { $0.hasPrefix(needle) }
     }
 
     /// The two letter region code of the country a time zone is in, if the system knows it.

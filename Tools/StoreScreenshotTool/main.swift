@@ -139,7 +139,8 @@ func popoverImage(scene: Scene, strings: AppStrings, calendar: Calendar, appeara
                                                     holidays: holidays)
     let worldClock = WorldClockViewController(dependencies: .init(
         clock: clock, calendar: calendar, strings: strings,
-        catalogue: .standard(knownIdentifiers: TimeZone.knownTimeZoneIdentifiers),
+        catalogue: .standard(knownIdentifiers: TimeZone.knownTimeZoneIdentifiers,
+                                     countryLocale: calendar.locale!),
         store: DefaultCities(), ticker: StillTicker(), pasteboard: NSPasteboard(name: .init(screenshotPasteboard)),
         holidays: holidays, menuBarCity: MenuBarCityKeeper(store: NoMenuBarCity())))
     let controller = PopoverContentViewController(worldClock: worldClock, calendar: calendarController)

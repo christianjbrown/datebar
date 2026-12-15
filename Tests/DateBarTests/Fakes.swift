@@ -210,7 +210,8 @@ func makeWorldClock(_ now: Date = date(2026, 11, 18), store: FakeCityStore = Fak
     let ticker = FakeTicker()
     let controller = WorldClockViewController(dependencies: .init(
         clock: clock, calendar: calendar, strings: strings,
-        catalogue: .standard(knownIdentifiers: TimeZone.knownTimeZoneIdentifiers), store: store, ticker: ticker,
+        catalogue: .standard(knownIdentifiers: TimeZone.knownTimeZoneIdentifiers,
+                                     countryLocale: calendar.locale!), store: store, ticker: ticker,
         pasteboard: pasteboard ?? FakePasteboard(), holidays: holidays,
         menuBarCity: menuBarCity ?? MenuBarCityKeeper(store: FakeMenuBarCityStore())))
     return (controller, clock, ticker)
