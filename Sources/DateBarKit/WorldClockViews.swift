@@ -39,7 +39,7 @@ enum WorldClockStyle {
     /// The letters sit closer to the name than the other parts of a row do.
     static let zoneCodeSpacing: CGFloat = 3
     /// A public holiday's name sits under the city's, small and in a quieter red.
-    static let holidayFont = NSFont.systemFont(ofSize: 10)
+    static let holidayFont = NSFont.systemFont(ofSize: 11, weight: .medium)
     /// A long holiday name is cut short, with the whole name in its tooltip, rather than
     /// widening the popover: just below the priority the popover's fitted size is worked out at.
     static let holidayCompression = NSLayoutConstraint.Priority(NSLayoutConstraint.Priority.fittingSizeCompression.rawValue - 1)
