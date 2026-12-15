@@ -7,17 +7,19 @@ Dagen tellen
 Wereldklok
 • Om te beginnen Sydney, Singapore, Berlijn, Londen, New York, São Paulo en San Francisco, de vroegste tijd eerst, zodat de volgorde de zon volgt.
 • Een stad waar het een andere dag is, toont de weekdag naast de tijd.
-• Klik op het tandwiel om elke stad toe te voegen: begin te typen en kies hem uit de lijst. Met het minteken haal je er een weg.
+• Klik op het tandwiel om een stad toe te voegen, tot zeven: begin te typen en kies hem uit de lijst. Met het minteken haal je er een weg.
 • De tijden volgen je 12- of 24-uursinstelling.
 • Je eigen tijd staat vetgedrukt tussen de steden, elke stad heeft zijn vlag, en een zon of maan laat zien of het daar dag of nacht is.
+• Elke stad toont de letters van zijn tijdzone, zoals Perth (AWST) of Londen (BST), en een rode stip op zijn feestdagen. Houd de muis op de stip om te zien welke feestdag het is.
 • Sleep de schuifregelaar onder de klokken om ze allemaal tot 12 uur vooruit of terug te zetten. Handig om een tijd te vinden die iedereen past.
 • De kopieerknop naast de schuifregelaar zet alle tijden op het klembord, in 24-uursnotatie met de code van elke tijdzone, klaar om in een bericht te plakken.
 
 De kalender
 • Vandaag is gemarkeerd, en de week begint op de dag die je regio-instellingen aangeven.
 • Weeknummers staan aan de zijkant, geteld zoals jouw regio dat doet.
+• Feestdagen waar je bent krijgen een rode stip onder de dag. Houd de muis erop voor de naam. De feestdagen van bijna elk land zitten ingebouwd, dus er wordt niets online opgezocht.
 • Klik met de rechtermuisknop op een dag om ernaartoe af te tellen. De menubalk en de regel onder de kalender tonen hoeveel nachten het nog is, zoals “15 nachten”, tot de dag er is.
-• Klik op de naam van de maand om het hele jaar te zien, of op het jaar om een ander te kiezen.
+• Klik op de naam van de maand om het hele jaar te zien, of op het jaar om een ander te kiezen. Klik op Vandaag, of druk op T, om terug te gaan naar deze maand.
 • Pijltoetsen, Page Up en Page Down, het scrollwiel of de pijlknoppen bladeren door de maanden.
 • Volgt de lichte en donkere modus.
 • Spreekt Nederlands, Engels, Duits, Frans, Spaans en Deens.

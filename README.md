@@ -30,19 +30,22 @@ It's free. Or build it yourself (see below).
 - Your own time is in there too, in bold, as **Current location**, slotted in wherever it falls.
 - Earliest time first, so it reads west to east and follows the sun. A city that's already in tomorrow (or still in yesterday) shows its weekday next to the time.
 - Every city wears its flag 🇦🇺, and a ☀️ or 🌙 says whether it's day or night there (6am to 6pm counts as day, since the clock knows time zones, not sunrises).
+- After the name come the zone's letters, like Perth (AWST) or London (BST). Zones that only go by a number, like GMT+4, skip the brackets.
+- A little red dot after a city means it's a public holiday there today (their today, not yours). Hover over it to see which one 🎉
 - Drag the slider under the clocks to move them all up to 12 hours forwards or back, in quarter hours. Great for "when's a good time to call Sydney?". The button next to it says how far you've gone and snaps back to now.
 - Hit the copy button beside the slider and every clock lands on your clipboard in 24 hour time with its zone code, like `London 15:00 GMT · New York 10:00 EST · Tokyo 00:00 JST (Fri)`. Paste it straight into a chat 📋
-- Click the ⚙️ to edit: type in the field to find a city (suggestions say the country, so you know which Perth you're getting), use the arrow keys or the mouse to pick one and press Return to add it. The red minus buttons remove cities. Your list is remembered.
+- Click the ⚙️ to edit: type in the field to find a city (suggestions say the country, so you know which Perth you're getting), use the arrow keys or the mouse to pick one and press Return to add it. The red minus buttons remove cities. Your list is remembered, and holds up to seven, so eight clocks counting yours.
 - It knows a few hundred cities: big ones by name, plus the city behind every time zone on your Mac.
 - Times follow your 12 or 24 hour setting and tick over on the minute.
 
 ### 📅 The calendar
 
-- Click **November** to see the twelve months of the year. Click **2026** to see twelve years: five before, the current one and six after. Pick a year to see its months, and a month to get back to its days.
+- Click **November** to see the twelve months of the year. Click **2026** to see twelve years: five before, the current one and six after. Pick a year to see its months, and a month to get back to its days. Wandered off? **Today** pops up next to the arrows to bring you home, or press `T`.
 - Every time you open it, it starts on this month with today selected, wherever you left it.
 - Follows the system light or dark theme, always. No setting for it.
 - Starts the week on whatever day your macOS region settings say.
 - Week numbers run down the left, counted your region's way: ISO weeks in the UK and most of Europe, the week with 1 January in it as week 1 in the US.
+- Public holidays where you are get a red dot under the day, with the holiday's name when you hover. Australia goes by state and the UK by nation, since their holidays differ.
 - Right-click a day and pick "Count Down to 25 December". The menu bar shows how many nights are left, "15 nights", and the line under the calendar spells it out, "15 nights until 25 December", ticking down each day until it says "Today". With no countdown running, that line reminds you how to start one. Right-click any day again to stop it ⏳
 - The app icon is the same calendar on a blue tile, drawn from the same vector shape at every size when you build.
 - The first time it starts, it asks whether to open at login (yes, please 🙋). Right-click the icon to change your mind later, or to quit.
@@ -58,6 +61,7 @@ It's free. Or build it yourself (see below).
 | --- | --- |
 | Back / forward | `‹` `›` buttons, scroll wheel, Page Up / Page Down. A month at a time on days, a year on months, six years on years |
 | Move the selected day | Arrow keys |
+| Back to this month | **Today**, or `T` |
 | Count days | Click one date, then another |
 | Count down to a day | Right-click it |
 | Add a city | ⚙️, type, Return |
@@ -86,6 +90,13 @@ Run `./build.sh` on its own to build `build/DateBar.app` without installing.
 
 The app is ad-hoc signed, which is fine for running on your own Mac.
 
+The public holidays come from [python-holidays](https://github.com/vacanza/holidays) (MIT), baked into `Sources/CalendarCore/HolidayData.swift` so the app never goes online for them. To roll the years on or pick up fixes, regenerate it:
+
+```sh
+python3 -m venv .venv && .venv/bin/pip install -r scripts/requirements-holidays.txt
+.venv/bin/python scripts/generate-holidays.py
+```
+
 `swift build` prints a couple of `search path ... not found` linker warnings with the Command Line Tools. They're harmless, and `build.sh` hides them.
 
 Heading for the Mac App Store? `scripts/app-store.sh` makes a universal, sandboxed build and has Xcode sign it. That one needs full Xcode. The listing, screenshots and steps live in [appstore/](appstore/README.md). 🛍️
@@ -93,6 +104,8 @@ Heading for the Mac App Store? `scripts/app-store.sh` makes a universal, sandbox
 ## 🎨 Credits
 
 The calendar icon, in the menu bar and as the app icon, is adapted from `calendar3` in [Bootstrap Icons](https://icons.getbootstrap.com/), used under the MIT licence. A copy of that licence is in [Support/Licenses/bootstrap-icons.txt](Support/Licenses/bootstrap-icons.txt) and ships inside the app.
+
+The public holidays come from [python-holidays](https://github.com/vacanza/holidays), used under the MIT licence. Its licence is in [Support/Licenses/python-holidays.txt](Support/Licenses/python-holidays.txt) and ships inside the app too.
 
 ## 🤝 Contributing
 
