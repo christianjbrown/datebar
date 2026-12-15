@@ -42,6 +42,8 @@ public struct AppStrings: Equatable {
     public let days: PluralNoun
     public let nights: PluralNoun
     public let weekdays: PluralNoun
+    /// The weekdays that are not public holidays, shown only when there are holidays to take off.
+    public let workDays: PluralNoun
     /// Read out for the sun beside a city's time.
     public let daytime: String
     /// Read out for the moon beside a city's time.
@@ -76,11 +78,18 @@ public struct AppStrings: Equatable {
 
     /// Sits between the counts.
     public static let summarySeparator = " · "
+    /// Holds each count together, "11 work days", so a line that wraps breaks only between them.
+    public static let nonBreakingSpace = "\u{00A0}"
+    static let space = " "
 
-    /// "12 days · 11 nights · 8 weekdays".
+    /// "12 days · 11 nights · 8 weekdays", then "· 7 work days" when a holiday falls on one of
+    /// the weekdays.
     public func summary(_ count: DayCount, locale: Locale?) -> String {
-        [days.counted(count.days, locale: locale), nights.counted(count.nights, locale: locale),
-         weekdays.counted(count.weekdays, locale: locale)].joined(separator: Self.summarySeparator)
+        let parts = [days.counted(count.days, locale: locale), nights.counted(count.nights, locale: locale),
+                     weekdays.counted(count.weekdays, locale: locale)]
+        let work = count.hasHolidays ? [workDays.counted(count.workDays, locale: locale)] : []
+        return (parts + work).map { $0.replacingOccurrences(of: Self.space, with: Self.nonBreakingSpace) }
+            .joined(separator: Self.summarySeparator)
     }
 
     public static let english = AppStrings(
@@ -94,6 +103,7 @@ public struct AppStrings: Equatable {
         rangeHint: "Click two dates to count days", rangePending: "Now click the end date",
         days: PluralNoun(one: "day", other: "days"), nights: PluralNoun(one: "night", other: "nights"),
         weekdays: PluralNoun(one: "weekday", other: "weekdays"),
+        workDays: PluralNoun(one: "work day", other: "work days"),
         daytime: "Daytime", nighttime: "Night-time",
         currentLocation: "Current location", now: "Now", shiftTime: "Move the clocks forwards or back",
         copyTimes: "Copy the times to share", copied: "Copied",
@@ -113,7 +123,8 @@ public struct AppStrings: Equatable {
         worldClock: "Weltuhr", editCities: "Städte bearbeiten", addCity: "Stadt hinzufügen", remove: "Entfernen",
         rangeHint: "Zum Zählen zwei Daten anklicken", rangePending: "Jetzt das Enddatum anklicken",
         days: PluralNoun(one: "Tag", other: "Tage"), nights: PluralNoun(one: "Nacht", other: "Nächte"),
-        weekdays: PluralNoun(one: "Arbeitstag", other: "Arbeitstage"),
+        weekdays: PluralNoun(one: "Wochentag", other: "Wochentage"),
+        workDays: PluralNoun(one: "Arbeitstag", other: "Arbeitstage"),
         daytime: "Tag", nighttime: "Nacht",
         currentLocation: "Aktueller Ort", now: "Jetzt", shiftTime: "Uhren vor- oder zurückstellen",
         copyTimes: "Zeiten zum Teilen kopieren", copied: "Kopiert",
@@ -134,7 +145,8 @@ public struct AppStrings: Equatable {
         remove: "Supprimer",
         rangeHint: "Cliquez deux dates pour compter", rangePending: "Cliquez sur la date de fin",
         days: PluralNoun(one: "jour", other: "jours"), nights: PluralNoun(one: "nuit", other: "nuits"),
-        weekdays: PluralNoun(one: "jour ouvré", other: "jours ouvrés"),
+        weekdays: PluralNoun(one: "jour de semaine", other: "jours de semaine"),
+        workDays: PluralNoun(one: "jour ouvré", other: "jours ouvrés"),
         daytime: "Jour", nighttime: "Nuit",
         currentLocation: "Position actuelle", now: "Maintenant", shiftTime: "Avancer ou reculer les horloges",
         copyTimes: "Copier les heures à partager", copied: "Copié",
@@ -156,7 +168,8 @@ public struct AppStrings: Equatable {
         rangeHint: "Pulsa dos fechas para contarlas", rangePending: "Ahora pulsa la fecha final",
         days: PluralNoun(one: "día", other: "días"),
         nights: PluralNoun(one: "noche", other: "noches"),
-        weekdays: PluralNoun(one: "día laborable", other: "días laborables"),
+        weekdays: PluralNoun(one: "día entre semana", other: "días entre semana"),
+        workDays: PluralNoun(one: "día laborable", other: "días laborables"),
         daytime: "Día", nighttime: "Noche",
         currentLocation: "Ubicación actual", now: "Ahora", shiftTime: "Adelantar o atrasar los relojes",
         copyTimes: "Copiar las horas para compartir", copied: "Copiado",
@@ -177,7 +190,8 @@ public struct AppStrings: Equatable {
         worldClock: "Wereldklok", editCities: "Steden wijzigen", addCity: "Stad toevoegen", remove: "Verwijder",
         rangeHint: "Klik twee datums om te tellen", rangePending: "Klik nu op de einddatum",
         days: PluralNoun(one: "dag", other: "dagen"), nights: PluralNoun(one: "nacht", other: "nachten"),
-        weekdays: PluralNoun(one: "werkdag", other: "werkdagen"),
+        weekdays: PluralNoun(one: "weekdag", other: "weekdagen"),
+        workDays: PluralNoun(one: "werkdag", other: "werkdagen"),
         daytime: "Dag", nighttime: "Nacht",
         currentLocation: "Huidige locatie", now: "Nu", shiftTime: "Klokken vooruit of terug zetten",
         copyTimes: "Tijden kopiëren om te delen", copied: "Gekopieerd",
@@ -198,6 +212,7 @@ public struct AppStrings: Equatable {
         rangeHint: "Klik på to datoer for at tælle", rangePending: "Klik nu på slutdatoen",
         days: PluralNoun(one: "dag", other: "dage"), nights: PluralNoun(one: "nat", other: "nætter"),
         weekdays: PluralNoun(one: "hverdag", other: "hverdage"),
+        workDays: PluralNoun(one: "arbejdsdag", other: "arbejdsdage"),
         daytime: "Dag", nighttime: "Nat",
         currentLocation: "Nuværende placering", now: "Nu", shiftTime: "Stil urene frem eller tilbage",
         copyTimes: "Kopiér tiderne til deling", copied: "Kopieret",

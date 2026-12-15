@@ -687,7 +687,8 @@ func worldClockKitTests() {
         let clock = FakeClock(date(2026, 11, 18))
         let calendarController = CalendarViewController(clock: clock, calendar: gregorian(), strings: .english,
                                                             countdown: CountdownKeeper(store: FakeCountdownStore()),
-                                                        holidays: FakeHolidays())
+                                                        holidays: FakeHolidays(),
+                                                        menuBarCity: MenuBarCityKeeper(store: FakeMenuBarCityStore()))
         let (worldClock, _, _) = makeWorldClock(date(2026, 11, 18, hour: 12))
         let content = PopoverContentViewController(worldClock: worldClock, calendar: calendarController)
         let anchor = hostWindow(for: NSView(), size: NSSize(width: 50, height: 50))
@@ -842,7 +843,8 @@ func worldClockKitTests() {
         let clock = FakeClock(date(2026, 11, 18))
         let calendarController = CalendarViewController(clock: clock, calendar: gregorian(), strings: .english,
                                                         countdown: CountdownKeeper(store: FakeCountdownStore()),
-                                                        holidays: FakeHolidays())
+                                                        holidays: FakeHolidays(),
+                                                        menuBarCity: MenuBarCityKeeper(store: FakeMenuBarCityStore()))
         let (worldClock, _, _) = makeWorldClock(date(2026, 11, 18, hour: 12), store: FakeCityStore(citiesWithRoom))
         let content = PopoverContentViewController(worldClock: worldClock, calendar: calendarController)
         let window = hostWindow(for: content.view, size: NSSize(width: 400, height: 600))
@@ -885,7 +887,8 @@ func worldClockKitTests() {
         let clock = FakeClock(date(2026, 11, 18))
         let calendarController = CalendarViewController(clock: clock, calendar: gregorian(), strings: .english,
                                                             countdown: CountdownKeeper(store: FakeCountdownStore()),
-                                                        holidays: FakeHolidays())
+                                                        holidays: FakeHolidays(),
+                                                        menuBarCity: MenuBarCityKeeper(store: FakeMenuBarCityStore()))
         let (worldClock, worldTime, _) = makeWorldClock(store: FakeCityStore(citiesWithRoom))
         let content = PopoverContentViewController(worldClock: worldClock, calendar: calendarController)
         let window = hostWindow(for: content.view, size: NSSize(width: 230, height: 500))

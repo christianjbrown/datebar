@@ -24,6 +24,9 @@ public final class CalendarViewController: NSViewController, CalendarGridViewDel
     static let rowSpacing: CGFloat = 6
     /// The popover never gets narrower than the calendar at its standard size.
     static let minimumWidth = GridGeometry.standard.size.width + 2 * horizontalInset
+    /// A long count wraps, between its parts, rather than being cut short. Thousands of days
+    /// with work days, in the wordiest language, take three lines.
+    static let summaryLines = 3
 
     let grid = CalendarGridView()
     /// "Click two dates to count days", then the count.
@@ -39,6 +42,8 @@ public final class CalendarViewController: NSViewController, CalendarGridViewDel
     weak var dismisser: CalendarDismissing?
     /// The selected day changed, so the world clock can show that day's times.
     var onSelect: ((Day) -> Void)?
+    /// Called when the count under the grid changes, since it may take another line.
+    var onContentChange: (() -> Void)?
     private var reportedSelection: Day?
 
     static let todayFont = NSFont.systemFont(ofSize: 11, weight: .medium)
@@ -47,17 +52,20 @@ public final class CalendarViewController: NSViewController, CalendarGridViewDel
     private let calendar: Calendar
     private let strings: AppStrings
     private let countdown: Countdowning
+    /// Whose holidays the work days leave out: the menu bar's city, or where the Mac is.
+    private let menuBarCity: MenuBarCityChoosing
     private let holidays: HolidayLookup
     private(set) var state: CalendarState
     private var titleParts: [HeaderPart] = []
 
     public init(clock: Clock, calendar: Calendar, strings: AppStrings, countdown: Countdowning,
-                holidays: HolidayLookup) {
+                holidays: HolidayLookup, menuBarCity: MenuBarCityChoosing) {
         self.clock = clock
         self.calendar = calendar
         self.strings = strings
         self.countdown = countdown
         self.holidays = holidays
+        self.menuBarCity = menuBarCity
         previousButton = Self.makeButton(symbol: "chevron.left", label: strings.previous, pointSize: 11)
         nextButton = Self.makeButton(symbol: "chevron.right", label: strings.next, pointSize: 11)
         todayButton = NSButton(title: strings.today, target: nil, action: nil)
@@ -92,8 +100,9 @@ public final class CalendarViewController: NSViewController, CalendarGridViewDel
         buttons.spacing = 2
         let header = NSStackView(views: [title, NSView(), todayButton, buttons])
         summaryLabel.alignment = .center
-        summaryLabel.lineBreakMode = .byTruncatingTail
-        summaryLabel.allowsDefaultTighteningForTruncation = true
+        summaryLabel.lineBreakMode = .byWordWrapping
+        summaryLabel.maximumNumberOfLines = Self.summaryLines
+        summaryLabel.preferredMaxLayoutWidth = grid.geometry.size.width
         countdownLabel.alignment = .center
         countdownLabel.lineBreakMode = .byTruncatingTail
         countdownLabel.allowsDefaultTighteningForTruncation = true
@@ -116,6 +125,7 @@ public final class CalendarViewController: NSViewController, CalendarGridViewDel
         ])
         view = container
         countdown.addObserver { [weak self] in self?.render() }
+        menuBarCity.addObserver { [weak self] in self?.render() }
         render()
     }
 
@@ -135,6 +145,7 @@ public final class CalendarViewController: NSViewController, CalendarGridViewDel
         let geometry = GridGeometry.standard.widened(to: width - 2 * Self.horizontalInset)
         if grid.geometry != geometry {
             grid.geometry = geometry
+            summaryLabel.preferredMaxLayoutWidth = geometry.size.width
         }
     }
 
@@ -218,11 +229,14 @@ public final class CalendarViewController: NSViewController, CalendarGridViewDel
         render()
     }
 
+    private func holidayDays(for city: City) -> [Day: String] {
+        HolidayRegion(city: city).map { holidays.holidays(in: $0) } ?? [:]
+    }
+
     private func render() {
         grid.page = CalendarPage(state: state, calendar: calendar)
-        grid.holidays = HolidayRegion(city: City(name: strings.currentLocation,
-                                                 timeZoneIdentifier: calendar.timeZone.identifier))
-            .map { holidays.holidays(in: $0) } ?? [:]
+        let here = City(name: strings.currentLocation, timeZoneIdentifier: calendar.timeZone.identifier)
+        grid.holidays = holidayDays(for: here)
         todayButton.isHidden = state.isShowingToday
         if state.selected != reportedSelection {
             reportedSelection = state.selected
@@ -235,7 +249,10 @@ public final class CalendarViewController: NSViewController, CalendarGridViewDel
                 string: button.isHidden ? "" : titleParts[index].text,
                 attributes: [.font: Palette.titleFont, .foregroundColor: NSColor.labelColor])
         }
-        let summary = RangeSummary(state: state, strings: strings, calendar: calendar)
+        let workCity = menuBarCity.city ?? here
+        let summary = RangeSummary(state: state, strings: strings, calendar: calendar,
+                                   holidays: Set(holidayDays(for: workCity).keys))
+        let summaryChanged = summaryLabel.stringValue != summary.text
         summaryLabel.stringValue = summary.text
         summaryLabel.font = summary.isCount ? Palette.summaryCountFont : Palette.summaryFont
         summaryLabel.textColor = summary.isCount ? Palette.summary : Palette.summaryHint
@@ -245,6 +262,9 @@ public final class CalendarViewController: NSViewController, CalendarGridViewDel
         countdownLabel.stringValue = label?.detail ?? strings.countdownHint
         countdownLabel.font = label == nil ? Palette.summaryFont : Palette.summaryCountFont
         countdownLabel.textColor = label == nil ? Palette.summaryHint : Palette.summary
+        if summaryChanged {
+            onContentChange?()
+        }
         countdownLabel.toolTip = label == nil ? nil : strings.countdownChangeHint
     }
 

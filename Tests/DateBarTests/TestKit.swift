@@ -103,3 +103,10 @@ func hostWindow(for view: NSView, size: NSSize) -> NSWindow {
     window.contentView = view
     return window
 }
+
+/// A day count as the summary writes it, with each count held together: "17 days · 16 nights".
+func counts(_ text: String) -> String {
+    text.components(separatedBy: AppStrings.summarySeparator)
+        .map { $0.replacingOccurrences(of: " ", with: AppStrings.nonBreakingSpace) }
+        .joined(separator: AppStrings.summarySeparator)
+}

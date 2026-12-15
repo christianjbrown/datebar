@@ -23,7 +23,7 @@ public enum AppComposition {
                 ticker: MinuteTicker(clock: clock), pasteboard: NSPasteboard.general,
                 holidays: holidays, menuBarCity: menuBarCity)),
             calendar: CalendarViewController(clock: clock, calendar: calendar, strings: strings, countdown: countdown,
-                                             holidays: holidays))
+                                             holidays: holidays, menuBarCity: menuBarCity))
         return AppController(dependencies: .init(
             strings: strings,
             statusBar: NSStatusBar.system,
