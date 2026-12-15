@@ -135,6 +135,11 @@ final class KeyCatcher: NSResponder {
 }
 
 
+@MainActor
+final class FakeMainMenu: MainMenuHolding {
+    var mainMenu: NSMenu?
+}
+
 final class FakeMenuBarCityStore: MenuBarCityStore {
     var saved: City?
     private(set) var saveCount = 0

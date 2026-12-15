@@ -43,7 +43,8 @@ public enum AppComposition {
                 worldClock: WorldClock(calendar: calendar, currentLocationName: strings.currentLocation,
                                        holidays: holidays),
                 zoneCode: ZoneCode()),
-            ticker: MinuteTicker(clock: clock)
+            ticker: MinuteTicker(clock: clock),
+            mainMenu: NSApplication.shared
         ))
     }
 }

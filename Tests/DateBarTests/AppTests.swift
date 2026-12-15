@@ -437,6 +437,7 @@ func appTests() {
         let countdown: CountdownKeeper
         let menuBarCity: MenuBarCityKeeper
         let ticker = FakeTicker()
+        let mainMenu = FakeMainMenu()
         let controller: AppController
 
         init(countdownTo day: Day? = nil, menuBarCity city: City? = nil) {
@@ -453,7 +454,7 @@ func appTests() {
                 menuBarClock: MenuBarClock(
                     worldClock: WorldClock(calendar: gregorian(), currentLocationName: "", holidays: FakeHolidays()),
                     zoneCode: ZoneCode()),
-                ticker: ticker))
+                ticker: ticker, mainMenu: mainMenu))
         }
 
         func tearDown() {
@@ -467,6 +468,10 @@ func appTests() {
         h.controller.start()
         let item = h.controller.statusItem!
         try expectEqual(item.autosaveName, AppController.autosaveName)
+        let edit = h.mainMenu.mainMenu!.items.first!.submenu!
+        try expectEqual(edit.items.map(\.keyEquivalent), ["z", "z", "x", "c", "v", "a"])
+        try expectEqual(edit.items.last!.action, #selector(NSText.selectAll(_:)))
+        try expectEqual(edit.items[1].keyEquivalentModifierMask, [.command, .shift])
         try expect(item.button!.image!.isTemplate)
         try expectEqual(item.button!.toolTip, "Calendrier")
         try expect(item.button!.target === h.controller)

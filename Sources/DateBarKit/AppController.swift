@@ -23,13 +23,15 @@ public final class AppController: NSObject {
         let menuBarClock: MenuBarClock
         /// Keeps the chosen city's time beside the icon current.
         let ticker: Ticking
+        /// Takes the hidden Edit menu that makes the editing keys work.
+        let mainMenu: MainMenuHolding
 
         public init(strings: AppStrings, statusBar: StatusBarProviding, presenter: CalendarPresenting, today: TodayRefreshing,
                     dayChanges: DayChangeSource, loginItem: LoginItemService,
                     launchAtLoginPrompt: LaunchAtLoginPrompt, menuPresenter: MenuPresenting,
                     errorPresenter: ErrorPresenting, events: EventSource, activator: AppActivating,
                     clock: Clock, calendar: Calendar, countdown: Countdowning, menuBarCity: MenuBarCityChoosing,
-                    menuBarClock: MenuBarClock, ticker: Ticking) {
+                    menuBarClock: MenuBarClock, ticker: Ticking, mainMenu: MainMenuHolding) {
             self.strings = strings
             self.statusBar = statusBar
             self.presenter = presenter
@@ -47,6 +49,7 @@ public final class AppController: NSObject {
             self.menuBarCity = menuBarCity
             self.menuBarClock = menuBarClock
             self.ticker = ticker
+            self.mainMenu = mainMenu
         }
     }
 
@@ -60,6 +63,7 @@ public final class AppController: NSObject {
     }
 
     public func start() {
+        dependencies.mainMenu.mainMenu = EditMenuFactory.make()
         let item = dependencies.statusBar.statusItem(withLength: NSStatusItem.variableLength)
         item.autosaveName = Self.autosaveName
         let button = item.button!
