@@ -42,6 +42,7 @@ public final class PopoverContentViewController: NSViewController, TodayRefreshi
         view = stack
         // A popover grows to fit its content by itself, but never shrinks back, so it is told.
         worldClock.onContentChange = { [weak self] in self?.fitContent() }
+        calendar.onContentChange = { [weak self] in self?.fitContent() }
         fitContent()
     }
 

@@ -30,7 +30,7 @@ enum Palette {
     /// Marks a public holiday under a day.
     static let holiday = NSColor.systemRed
     /// How strongly a holiday's name under a city is coloured, quieter than the city itself.
-    static let holidayNameAlpha: CGFloat = 0.7
+    static let holidayNameAlpha: CGFloat = 0.9
     static let holidayName = holiday.withAlphaComponent(holidayNameAlpha)
     /// How strongly a holiday in the next or last month is marked, like its dimmed number.
     static let adjacentHolidayAlpha: CGFloat = 0.4

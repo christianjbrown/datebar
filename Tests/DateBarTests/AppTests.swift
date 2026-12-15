@@ -10,12 +10,14 @@ func appTests() {
     // MARK: CalendarViewController
 
     func makeController(_ now: Date = date(2026, 11, 18), strings: AppStrings = .english,
-                        countdown: Countdowning? = nil, holidays: FakeHolidays = FakeHolidays())
+                        countdown: Countdowning? = nil, holidays: FakeHolidays = FakeHolidays(),
+                        menuBarCity: MenuBarCityChoosing? = nil)
         -> (CalendarViewController, FakeClock) {
         let clock = FakeClock(now)
         let keeper = countdown ?? CountdownKeeper(store: FakeCountdownStore())
         return (CalendarViewController(clock: clock, calendar: calendar, strings: strings, countdown: keeper,
-                                       holidays: holidays), clock)
+                                       holidays: holidays,
+                                       menuBarCity: menuBarCity ?? MenuBarCityKeeper(store: FakeMenuBarCityStore())), clock)
     }
     func titles(_ controller: CalendarViewController) -> [String] {
         controller.titleButtons.filter { !$0.isHidden }.map(\.title)
@@ -43,7 +45,8 @@ func appTests() {
         var utc = calendar
         utc.timeZone = TimeZone(identifier: "UTC")!
         let elsewhere = CalendarViewController(clock: FakeClock(date(2026, 11, 18)), calendar: utc, strings: .english,
-                                               countdown: CountdownKeeper(store: FakeCountdownStore()), holidays: holidays)
+                                               countdown: CountdownKeeper(store: FakeCountdownStore()), holidays: holidays,
+                                               menuBarCity: MenuBarCityKeeper(store: FakeMenuBarCityStore()))
         _ = elsewhere.view
         try expectEqual(elsewhere.grid.holidays, [:], "no country, no holidays")
     }
@@ -128,6 +131,49 @@ func appTests() {
         try expect(window.firstResponder === controller.grid)
     }
 
+    t.run("CalendarViewController", "counts work days without the holidays of the menu bar's city") {
+        let christmas = Day(year: 2026, month: 12, day: 25)
+        let monday = Day(year: 2026, month: 12, day: 28)
+        let holidays = FakeHolidays([HolidayRegion(code: "GB-ENG"): [christmas: "Christmas Day", monday: "Boxing Day"],
+                                     HolidayRegion(code: "AU-NSW"): [christmas: "Christmas Day"]])
+        let keeper = MenuBarCityKeeper(store: FakeMenuBarCityStore())
+        let (controller, _) = makeController(holidays: holidays, menuBarCity: keeper)
+        _ = controller.view
+        controller.gridView(controller.grid, didRequest: .select(Day(year: 2026, month: 12, day: 21)))
+        controller.gridView(controller.grid, didRequest: .select(Day(year: 2026, month: 12, day: 31)))
+        try expectEqual(controller.summaryLabel.stringValue, counts("11 days · 10 nights · 9 weekdays · 7 work days"),
+                        "where the Mac is, with the current location picked")
+        keeper.choose(City.defaults[0])
+        try expectEqual(controller.summaryLabel.stringValue, counts("11 days · 10 nights · 9 weekdays · 8 work days"))
+        keeper.choose(City(name: "Nowhere", timeZoneIdentifier: "Nowhere/Gone"))
+        try expectEqual(controller.summaryLabel.stringValue, counts("11 days · 10 nights · 9 weekdays"),
+                        "work days only when they differ")
+    }
+    t.run("CalendarViewController", "wraps a long count between counts, never cutting it short, in every language") {
+        let lineHeight = NSLayoutManager().defaultLineHeight(for: Palette.summaryCountFont)
+        func lines(_ text: String) -> Int {
+            let height = (text as NSString).boundingRect(
+                with: NSSize(width: GridGeometry.standard.size.width, height: .greatestFiniteMagnitude),
+                options: .usesLineFragmentOrigin, attributes: [.font: Palette.summaryCountFont]).height
+            return Int((height / lineHeight).rounded())
+        }
+        var tooTall: [String] = []
+        for (language, strings) in AppStrings.byLanguage {
+            let locale = Locale(identifier: language)
+            let year = strings.summary(DayCount(days: 366, weekdays: 262, workDays: 252), locale: locale)
+            let longest = strings.summary(DayCount(days: 9999, weekdays: 7142, workDays: 6888), locale: locale)
+            tooTall += [year, longest].filter { lines($0) > CalendarViewController.summaryLines }
+        }
+        try expectEqual(tooTall, [])
+        let (controller, _) = makeController()
+        var changes = 0
+        controller.onContentChange = { changes += 1 }
+        _ = controller.view
+        controller.gridView(controller.grid, didRequest: .select(Day(year: 2026, month: 11, day: 18)))
+        try expectEqual(changes, 2, "the popover is told the count may take another line, from the first")
+        controller.gridView(controller.grid, didRequest: .step(1))
+        try expectEqual(changes, 2, "not when it stays the same")
+    }
     t.run("CalendarViewController", "counts the days between two clicked dates under the grid") {
         let (controller, _) = makeController()
         _ = controller.view
@@ -136,7 +182,7 @@ func appTests() {
         controller.gridView(controller.grid, didRequest: .select(Day(year: 2026, month: 11, day: 18)))
         try expectEqual(controller.summaryLabel.stringValue, "Now click the end date")
         controller.gridView(controller.grid, didRequest: .select(Day(year: 2026, month: 12, day: 4)))
-        try expectEqual(controller.summaryLabel.stringValue, "17 days · 16 nights · 13 weekdays")
+        try expectEqual(controller.summaryLabel.stringValue, counts("17 days · 16 nights · 13 weekdays"))
         try expectEqual(controller.summaryLabel.textColor, Palette.summary)
         try expectEqual(controller.summaryLabel.font, Palette.summaryCountFont)
         guard case .days(_, _, _, let range)? = controller.grid.page else { throw TestFailure(description: "not days") }
