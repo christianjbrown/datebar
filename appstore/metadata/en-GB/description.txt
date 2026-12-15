@@ -7,11 +7,11 @@ Count the days
 World clock
 • Sydney, Singapore, Berlin, London, New York, São Paulo and San Francisco to start with, earliest time first, so the order follows the sun.
 • A city whose date isn't yours shows its weekday next to the time.
-• Click the cog to add a city, up to seven: start typing and pick it from the list. Click the minus to remove one.
+• Click the cog to add a city, up to seven: start typing its name, country or time zone letters, and pick it from the list. Click the minus to remove one.
 • Times follow your 12 or 24 hour setting.
 • Pick the button next to a city to keep its time in the menu bar beside the icon, like "Sydney (AEST) 03:00". Leave it on your current location for just the icon, since your Mac already shows your own time.
 • Your own time sits among the cities in bold, every city has its flag, and a sun or moon shows whether it's day or night there.
-• Each city shows its time zone, like Perth (AWST), London (BST) or Hanoi (GMT+7), and a red dot on its public holidays. Hover over the dot to see which holiday it is.
+• Each city shows its time zone, like Perth (AWST), London (BST) or Hanoi (GMT+7), and the name of any public holiday there underneath.
 • Click a day in the calendar and the clocks show that day, at the time it is now, with its clock changes and holidays. The date sits at the top of the clocks.
 • Drag the slider under the clocks to move them all up to 12 hours forwards or back. Handy for finding a time that suits everyone.
 • The copy button next to the slider puts every time on your clipboard, in 24 hour time with each zone's code, ready to paste into a message: "London 15:00 GMT · New York 10:00 EST · Tokyo 00:00 JST (Fri)".
