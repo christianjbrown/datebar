@@ -35,8 +35,12 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
     static let cogSymbol = "gearshape"
     static let editingCogSymbol = "gearshape.fill"
     static let cogPointSize: CGFloat = 11
+    /// "Mon 15 December" in the header: the day the times are for.
+    static let dateTemplate = "EEEdMMMM"
 
     let titleLabel: NSTextField
+    /// The date the clocks show, quiet on today and in the today colour on any other day.
+    let dateLabel = NSTextField(labelWithString: "")
     let cogButton: NSButton
     let rowsStack = NSStackView()
     let field = NSTextField()
@@ -53,8 +57,11 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
     private let worldClock: WorldClock
     private let labeler: CityLabeler
     private let sharedTimes: SharedTimes
+    private let dateFormatter = DateFormatter()
     private(set) var state: WorldClockState
     private(set) var rows: [WorldClockRow] = []
+    /// The day picked in the calendar, whose times the clocks show. Nil until the calendar says.
+    private(set) var shownDay: Day?
 
     public init(dependencies: Dependencies) {
         self.dependencies = dependencies
@@ -62,6 +69,8 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
                                 holidays: dependencies.holidays)
         labeler = CityLabeler(locale: dependencies.calendar.locale)
         sharedTimes = SharedTimes(calendar: dependencies.calendar, fallbackName: dependencies.strings.currentLocation)
+        dateFormatter.locale = dependencies.calendar.locale
+        dateFormatter.setLocalizedDateFormatFromTemplate(Self.dateTemplate)
         state = WorldClockState(cities: dependencies.store.load() ?? City.defaults)
         titleLabel = NSTextField(labelWithString: dependencies.strings.worldClock)
         cogButton = NSButton(image: Self.cogImage(editing: false, label: dependencies.strings.editCities),
@@ -82,7 +91,10 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
         cogButton.toolTip = dependencies.strings.editCities
         cogButton.target = self
         cogButton.action = #selector(cogClicked)
-        let header = NSStackView(views: [titleLabel, NSView(), cogButton])
+        dateLabel.font = Palette.headerFont
+        dateLabel.lineBreakMode = .byTruncatingTail
+        dateLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        let header = NSStackView(views: [titleLabel, NSView(), dateLabel, cogButton])
 
         rowsStack.orientation = .vertical
         rowsStack.spacing = Self.rowSpacing
@@ -130,6 +142,13 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
         render()
     }
 
+    /// Shows the times on another day, at the time it is now: daylight saving, codes and
+    /// holidays as they will be, or were, on that day.
+    func show(day: Day) {
+        shownDay = day
+        render()
+    }
+
     // MARK: Actions
 
     @objc func cogClicked() {
@@ -148,7 +167,9 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
     /// Puts every clock's time on the clipboard, at the time the slider shows.
     @objc func copyClicked() {
         dependencies.pasteboard.clearContents()
-        dependencies.pasteboard.setString(sharedTimes.text(for: rows, at: shownMoment), forType: .string)
+        let moment = moment
+        let date = moment.isToday ? nil : dateFormatter.string(from: moment.shown)
+        dependencies.pasteboard.setString(sharedTimes.text(for: rows, at: moment.shown, date: date), forType: .string)
         timeShift.showCopied()
     }
 
@@ -187,8 +208,12 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
     }
 
     private func render() {
-        let now = shownMoment
-        rows = worldClock.rows(for: state.cities, at: now, today: dependencies.clock.now())
+        let moment = moment
+        let now = moment.shown
+        rows = worldClock.rows(for: state.cities, at: now, today: moment.base)
+        dateFormatter.timeZone = dependencies.calendar.timeZone
+        dateLabel.stringValue = dateFormatter.string(from: now)
+        dateLabel.textColor = moment.isToday ? Palette.header : Palette.today
         let removeLabel = state.isEditing ? dependencies.strings.remove : nil
         let rowViews = rows.enumerated().map { index, row in
             WorldClockRowView(row: row, name: labeler.name(for: row.city), periodLabel: periodLabel(isDaytime: row.isDaytime), removeLabel: removeLabel, target: self,
@@ -221,9 +246,10 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
         onContentChange?()
     }
 
-    /// Now, moved by the slider.
-    private var shownMoment: Date {
-        dependencies.clock.now().addingTimeInterval(TimeInterval(state.shift) * MinuteTicker.minute)
+    /// What the clocks show: now, or this time of day on the day picked, moved by the slider.
+    private var moment: ClockMoment {
+        ClockMoment(now: dependencies.clock.now(), day: shownDay, shiftMinutes: state.shift,
+                    calendar: dependencies.calendar)
     }
 
     private func periodLabel(isDaytime: Bool) -> String {

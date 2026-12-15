@@ -14,6 +14,28 @@ func coreTests() {
         try expectEqual(Day(date(2026, 11, 18, hour: 0), calendar: monday), Day(year: 2026, month: 11, day: 18))
         try expectEqual(Day(date(2026, 11, 18, hour: 23), calendar: monday), Day(year: 2026, month: 11, day: 18))
     }
+    t.run("Day", "takes a moment's clock time to another day, across a clock change") {
+        let calendar = gregorian()
+        let winterAfternoon = date(2026, 12, 15, hour: 14).addingTimeInterval(30 * 60 + 15)
+        let summer = Day(year: 2027, month: 7, day: 1).at(timeOf: winterAfternoon, calendar: calendar)
+        try expectEqual(calendar.dateComponents([.month, .day, .hour, .minute, .second], from: summer),
+                        DateComponents(month: 7, day: 1, hour: 14, minute: 30, second: 15))
+    }
+    t.run("ClockMoment", "is now on today, and this time of day on a day picked") {
+        let calendar = gregorian()
+        let now = date(2026, 12, 15, hour: 14)
+        let today = ClockMoment(now: now, day: nil, shiftMinutes: 0, calendar: calendar)
+        try expectEqual(today, ClockMoment(now: now, day: Day(year: 2026, month: 12, day: 15), shiftMinutes: 0,
+                                           calendar: calendar))
+        try expectEqual(today.shown, now)
+        try expect(today.isToday)
+        let picked = ClockMoment(now: now, day: Day(year: 2027, month: 7, day: 1), shiftMinutes: -90, calendar: calendar)
+        try expectEqual(picked.base, date(2027, 7, 1, hour: 14), "14:00 BST on the day, after the clocks went forward")
+        try expectEqual(picked.shown, date(2027, 7, 1, hour: 14).addingTimeInterval(-90 * 60))
+        try expect(!picked.isToday)
+        let lateTonight = ClockMoment(now: now, day: nil, shiftMinutes: 600, calendar: calendar)
+        try expect(!lateTonight.isToday, "the slider past midnight is tomorrow")
+    }
     t.run("Day", "round-trips through a date at midday") {
         let day = Day(year: 2026, month: 3, day: 29)
         try expectEqual(Day(day.date(in: monday), calendar: monday), day)

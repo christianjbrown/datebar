@@ -26,10 +26,14 @@ public enum KeyMap {
         }
     }
 
+    static let escape = "\u{1b}"
+    /// T, for today.
+    static let today = "t"
+
     private static func action(forCharacters characters: String?) -> KeyAction? {
         switch characters {
-        case "\u{1b}": return .dismiss
-        case "t": return .command(.showToday)
+        case escape: return .dismiss
+        case today: return .command(.showToday)
         default: return nil
         }
     }

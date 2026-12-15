@@ -62,8 +62,16 @@ public struct SharedTimes {
         formatter.dateFormat = Self.timeFormat
     }
 
-    /// The world clock's rows, in their order, at the moment they show.
-    public func text(for rows: [WorldClockRow], at moment: Date) -> String {
+    /// Comes between the date, when there is one, and the times.
+    public static let dateSeparator = ": "
+
+    /// The world clock's rows, in their order, at the moment they show. A date, on a day that is
+    /// not today, goes first: "Wed 1 July: London 15:00 BST · ...".
+    public func text(for rows: [WorldClockRow], at moment: Date, date: String? = nil) -> String {
+        (date.map { $0 + Self.dateSeparator } ?? "") + times(for: rows, at: moment)
+    }
+
+    private func times(for rows: [WorldClockRow], at moment: Date) -> String {
         let here = Day(moment, calendar: calendar)
         var seen = Set<String>()
         return rows.compactMap { row in

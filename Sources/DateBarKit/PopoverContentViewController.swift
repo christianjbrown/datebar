@@ -25,6 +25,8 @@ public final class PopoverContentViewController: NSViewController, TodayRefreshi
         addChild(worldClock)
         addChild(calendar)
         worldClock.onFinishEditing = { [weak self] in self?.focusGrid() }
+        // Before the calendar's view loads, so its first selection reaches the world clock too.
+        calendar.onSelect = { [weak self] day in self?.worldClock.show(day: day) }
         separator.boxType = .separator
 
         let stack = NSStackView(views: [worldClock.view, separator, calendar.view])

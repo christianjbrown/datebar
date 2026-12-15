@@ -156,7 +156,8 @@ func kitTests() {
         try expectEqual(grid.holidayTips[1].rect, GridGeometry.standard.cellRect(index: 10))
         let rep = render(grid)
         let scale = CGFloat(rep.pixelsWide) / grid.bounds.width
-        let cell = GridGeometry.standard.cellRect(index: 10).insetBy(dx: 2, dy: 1.5)
+        let inset = CalendarGridView.dayInset
+        let cell = GridGeometry.standard.cellRect(index: 10).insetBy(dx: inset.width, dy: inset.height)
         let dot = rep.colorAt(x: Int(cell.midX * scale), y: Int((cell.maxY - CalendarGridView.holidayDotInset - 1.5) * scale))!
             .usingColorSpace(.sRGB)!
         try expect(dot.redComponent > 0.8 && dot.greenComponent < 0.5, "a red dot: \(dot)")

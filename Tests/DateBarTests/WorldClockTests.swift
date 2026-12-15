@@ -319,6 +319,14 @@ func worldClockCoreTests() {
                         "San Francisco 04:00 PST · New York 07:00 EST · São Paulo 09:00 GMT-3 · London 12:00 GMT"
                             + " · Berlin 13:00 CET · Singapore 20:00 GMT+8 · Sydney 23:00 AEDT")
     }
+    t.run("SharedTimes", "puts the date first when there is one") {
+        let calendar = gregorian()
+        let clock = WorldClock(calendar: calendar, currentLocationName: "Current location", holidays: FakeHolidays())
+        let moment = date(2026, 3, 20)
+        let rows = clock.rows(for: [city("New York")], at: moment, today: moment)
+        try expectEqual(SharedTimes(calendar: calendar, fallbackName: "Here").text(for: rows, at: moment, date: "Fri 20 March"),
+                        "Fri 20 March: New York 08:00 EDT · London 12:00 GMT")
+    }
     t.run("SharedTimes", "gives the weekday where it is another day, at the moment the slider shows") {
         let calendar = gregorian()
         let clock = WorldClock(calendar: calendar, currentLocationName: "Current location", holidays: FakeHolidays())
@@ -448,6 +456,43 @@ func worldClockKitTests() {
         clock.current = date(2026, 11, 18, hour: 22)
         controller.refresh()
         try expectEqual(rowViews(controller).last!.timeLabel.stringValue, "09:00")
+    }
+    t.run("WorldClockViewController", "shows the holidays of the day picked") {
+        let christmas = Day(year: 2026, month: 12, day: 25)
+        let holidays = FakeHolidays([HolidayRegion(code: "GB-ENG"): [christmas: "Christmas Day"]])
+        let (controller, _, _) = makeWorldClock(date(2026, 11, 18, hour: 12), holidays: holidays)
+        _ = controller.view
+        @MainActor func london() -> WorldClockRowView { rowViews(controller).first { $0.nameLabel.stringValue.hasSuffix(" London") }! }
+        try expect(london().holidayIcon == nil)
+        controller.show(day: christmas)
+        try expectEqual(london().holidayIcon?.toolTip, "Christmas Day")
+    }
+    t.run("WorldClockViewController", "shows the times on the day picked, with its date at the top") {
+        let pasteboard = FakePasteboard()
+        let (controller, _, _) = makeWorldClock(date(2026, 11, 18, hour: 12), pasteboard: pasteboard)
+        _ = controller.view
+        try expectEqual(controller.dateLabel.stringValue, "Wed 18 November")
+        try expectEqual(controller.dateLabel.textColor, Palette.header, "quiet on today")
+        func row(_ name: String) -> WorldClockRow { controller.rows.first { $0.city.name == name }! }
+        try expectEqual(row("New York").time, "07:00")
+        // New York has moved its clocks by 20 March, London not until the 29th.
+        controller.show(day: Day(year: 2026, month: 3, day: 20))
+        try expectEqual(controller.dateLabel.stringValue, "Fri 20 March")
+        try expectEqual(controller.dateLabel.textColor, Palette.today, "another day stands out")
+        try expectEqual(row("New York").time, "08:00")
+        try expectEqual(row("New York").zoneCode, "EDT")
+        try expectEqual(row(controller.rows.first { $0.isCurrentLocation }!.city.name).time, "12:00", "same time of day here")
+        try expectEqual(row("Sydney").weekday, nil, "weekdays go by the day picked, not today")
+        controller.copyClicked()
+        try expect(pasteboard.string!.hasPrefix("Fri 20 March: San Francisco 05:00 PDT · "), pasteboard.string!)
+        controller.timeShift.slider.integerValue = 720
+        controller.sliderMoved()
+        try expectEqual(controller.dateLabel.stringValue, "Sat 21 March", "the slider can cross midnight")
+        controller.show(day: Day(year: 2026, month: 11, day: 18))
+        controller.nowClicked()
+        try expectEqual(row("New York").time, "07:00", "back on today, back to now")
+        controller.copyClicked()
+        try expect(pasteboard.string!.hasPrefix("San Francisco"), "no date on today")
     }
     t.run("WorldClockViewController", "loads the saved cities") {
         let (controller, _, _) = makeWorldClock(store: FakeCityStore([City.defaults[3]]))
@@ -676,11 +721,14 @@ func worldClockKitTests() {
         try expect(window.firstResponder === worldClock.field.currentEditor())
         worldClock.cogClicked()
         try expect(window.firstResponder === calendarController.grid, "focus goes back to the calendar")
+        try expectEqual(worldClock.shownDay, Day(year: 2026, month: 11, day: 18), "the calendar's first day reaches the clock")
 
         clock.current = date(2026, 12, 1)
         worldTime.current = date(2026, 12, 1, hour: 21)
         content.refreshToday()
         try expectEqual(calendarController.state.today, Day(year: 2026, month: 12, day: 1))
         try expectEqual(worldClock.rows.last!.weekday, "Wed")
+        calendarController.gridView(calendarController.grid, didRequest: .select(Day(year: 2027, month: 7, day: 1)))
+        try expectEqual(worldClock.shownDay, Day(year: 2027, month: 7, day: 1), "and every day picked after it")
     }
 }

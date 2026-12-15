@@ -17,6 +17,9 @@ protocol CalendarGridViewDelegate: AnyObject {
 /// their name as its tooltip.
 final class CalendarGridView: NSView {
     /// The holiday dot's size, and its gap from the bottom of the day.
+    /// A day's number and the room around it inside its cell.
+    static let dayFontSize: CGFloat = 12
+    static let dayInset = NSSize(width: 2, height: 1.5)
     static let holidayDotSide: CGFloat = 3
     static let holidayDotInset: CGFloat = 1.5
     /// A holiday's number moves up this much to leave room for its dot.
@@ -100,9 +103,9 @@ final class CalendarGridView: NSView {
         for (index, day) in grid.days.enumerated() {
             let style = CellStyle(day: day, month: grid.month, today: today, selected: selected, range: range,
                                   hovered: hovered)
-            let rect = geometry.cellRect(index: index).insetBy(dx: 2, dy: 1.5)
+            let rect = geometry.cellRect(index: index).insetBy(dx: Self.dayInset.width, dy: Self.dayInset.height)
             let isHoliday = holidays[day] != nil
-            drawCell("\(day.day)", in: rect, style: style, fontSize: 12, textLift: isHoliday ? Self.holidayTextLift : 0)
+            drawCell("\(day.day)", in: rect, style: style, fontSize: Self.dayFontSize, textLift: isHoliday ? Self.holidayTextLift : 0)
             if isHoliday {
                 drawHolidayDot(in: rect, color: Palette.holidayColor(style.text))
             }

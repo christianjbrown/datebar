@@ -35,6 +35,9 @@ public final class CalendarViewController: NSViewController, CalendarGridViewDel
     /// Back to this month, shown only while another month, or a picker, is on screen.
     let todayButton: NSButton
     weak var dismisser: CalendarDismissing?
+    /// The selected day changed, so the world clock can show that day's times.
+    var onSelect: ((Day) -> Void)?
+    private var reportedSelection: Day?
 
     static let todayFont = NSFont.systemFont(ofSize: 11, weight: .medium)
 
@@ -211,6 +214,10 @@ public final class CalendarViewController: NSViewController, CalendarGridViewDel
                                                  timeZoneIdentifier: calendar.timeZone.identifier))
             .map { holidays.holidays(in: $0) } ?? [:]
         todayButton.isHidden = state.isShowingToday
+        if state.selected != reportedSelection {
+            reportedSelection = state.selected
+            onSelect?(state.selected)
+        }
         titleParts = CalendarHeader.parts(for: state, calendar: calendar)
         for (index, button) in titleButtons.enumerated() {
             button.isHidden = index >= titleParts.count
