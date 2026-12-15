@@ -141,12 +141,15 @@ struct Palette {
 func popoverImage(scene: Scene, strings: AppStrings, calendar: Calendar, appearance: NSAppearance,
                   pixelScale: CGFloat = zoom * canvasScale) -> NSBitmapImageRep {
     let clock = FixedClock(date: calendar.date(from: shownDay)!)
+    let holidays = HolidayBook(language: AppStrings.byLanguage.first { $0.value == strings }!.key)
     let calendarController = CalendarViewController(clock: clock, calendar: calendar, strings: strings,
-                                                    countdown: CountdownKeeper(store: ShownCountdown()))
+                                                    countdown: CountdownKeeper(store: ShownCountdown()),
+                                                    holidays: holidays)
     let worldClock = WorldClockViewController(dependencies: .init(
         clock: clock, calendar: calendar, strings: strings,
         catalogue: .standard(knownIdentifiers: TimeZone.knownTimeZoneIdentifiers),
-        store: DefaultCities(), ticker: StillTicker(), pasteboard: NSPasteboard(name: .init(screenshotPasteboard))))
+        store: DefaultCities(), ticker: StillTicker(), pasteboard: NSPasteboard(name: .init(screenshotPasteboard)),
+        holidays: holidays))
     let controller = PopoverContentViewController(worldClock: worldClock, calendar: calendarController)
     let view = controller.view
     // The view takes its light or dark look from the window it sits in.

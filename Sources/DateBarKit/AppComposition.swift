@@ -7,6 +7,7 @@ import ServiceManagement
 public enum AppComposition {
     public static func makeController() -> AppController {
         let strings = AppStrings.preferred(Locale.preferredLanguages)
+        let holidays = HolidayBook(language: AppStrings.preferredLanguage(Locale.preferredLanguages))
         let loginItem = SMAppService.mainApp
         let errorPresenter = AlertErrorPresenter(title: strings.launchAtLoginFailed)
         let clock = SystemClock()
@@ -17,8 +18,10 @@ public enum AppComposition {
                 clock: clock, calendar: calendar, strings: strings,
                 catalogue: .standard(knownIdentifiers: TimeZone.knownTimeZoneIdentifiers),
                 store: DefaultsCityStore(settings: UserDefaults.standard),
-                ticker: MinuteTicker(clock: clock), pasteboard: NSPasteboard.general)),
-            calendar: CalendarViewController(clock: clock, calendar: calendar, strings: strings, countdown: countdown))
+                ticker: MinuteTicker(clock: clock), pasteboard: NSPasteboard.general,
+                holidays: holidays)),
+            calendar: CalendarViewController(clock: clock, calendar: calendar, strings: strings, countdown: countdown,
+                                             holidays: holidays))
         return AppController(dependencies: .init(
             strings: strings,
             statusBar: NSStatusBar.system,

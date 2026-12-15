@@ -10,15 +10,43 @@ func appTests() {
     // MARK: CalendarViewController
 
     func makeController(_ now: Date = date(2026, 11, 18), strings: AppStrings = .english,
-                        countdown: Countdowning? = nil) -> (CalendarViewController, FakeClock) {
+                        countdown: Countdowning? = nil, holidays: FakeHolidays = FakeHolidays())
+        -> (CalendarViewController, FakeClock) {
         let clock = FakeClock(now)
         let keeper = countdown ?? CountdownKeeper(store: FakeCountdownStore())
-        return (CalendarViewController(clock: clock, calendar: calendar, strings: strings, countdown: keeper), clock)
+        return (CalendarViewController(clock: clock, calendar: calendar, strings: strings, countdown: keeper,
+                                       holidays: holidays), clock)
     }
     func titles(_ controller: CalendarViewController) -> [String] {
         controller.titleButtons.filter { !$0.isHidden }.map(\.title)
     }
 
+    t.run("CalendarViewController", "shows Today only away from today's month, and goes back with it") {
+        let (controller, _) = makeController()
+        _ = controller.view
+        try expect(controller.todayButton.isHidden)
+        try expectEqual(controller.todayButton.title, "Today")
+        controller.showNext()
+        try expect(!controller.todayButton.isHidden)
+        controller.todayButton.performClick(nil)
+        try expect(controller.todayButton.isHidden)
+        try expectEqual(controller.state.month, Month(year: 2026, month: 11))
+        controller.titleClicked(controller.titleButtons[0])
+        try expect(!controller.todayButton.isHidden, "the month picker is not today's month")
+    }
+    t.run("CalendarViewController", "marks the holidays where the user is") {
+        let christmas = Day(year: 2026, month: 12, day: 25)
+        let holidays = FakeHolidays([HolidayRegion(code: "GB-ENG"): [christmas: "Christmas Day"]])
+        let (controller, _) = makeController(holidays: holidays)
+        _ = controller.view
+        try expectEqual(controller.grid.holidays, [christmas: "Christmas Day"])
+        var utc = calendar
+        utc.timeZone = TimeZone(identifier: "UTC")!
+        let elsewhere = CalendarViewController(clock: FakeClock(date(2026, 11, 18)), calendar: utc, strings: .english,
+                                               countdown: CountdownKeeper(store: FakeCountdownStore()), holidays: holidays)
+        _ = elsewhere.view
+        try expectEqual(elsewhere.grid.holidays, [:], "no country, no holidays")
+    }
     t.run("CalendarViewController", "is never built from a nib") {
         try expect(CalendarViewController(coder: NSCoder()) == nil)
     }
@@ -148,7 +176,7 @@ func appTests() {
 
     t.run("CalendarPopover", "grows to fit the add field and suggestions, and shrinks back") {
         let (controller, _) = makeController()
-        let (worldClock, _, _) = makeWorldClock()
+        let (worldClock, _, _) = makeWorldClock(store: FakeCityStore(citiesWithRoom))
         let popover = CalendarPopover(content: PopoverContentViewController(worldClock: worldClock, calendar: controller))
         let anchor = NSView(frame: NSRect(x: 0, y: 0, width: 40, height: 20))
         let window = hostWindow(for: anchor, size: anchor.frame.size)

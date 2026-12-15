@@ -13,8 +13,15 @@ protocol CalendarGridViewDelegate: AnyObject {
 }
 
 /// Draws the current page (a month of days, or a month or year picker) and reports
-/// clicks, keys and scrolling to its delegate.
+/// clicks, keys and scrolling to its delegate. Public holidays get a dot under the day, and
+/// their name as its tooltip.
 final class CalendarGridView: NSView {
+    /// The holiday dot's size, and its gap from the bottom of the day.
+    static let holidayDotSide: CGFloat = 3
+    static let holidayDotInset: CGFloat = 1.5
+    /// A holiday's number moves up this much to leave room for its dot.
+    static let holidayTextLift: CGFloat = 2
+
     let geometry = GridGeometry.standard
     weak var delegate: CalendarGridViewDelegate?
 
@@ -22,6 +29,15 @@ final class CalendarGridView: NSView {
         didSet {
             hoveredIndex = nil
             needsDisplay = true
+            updateToolTips()
+        }
+    }
+
+    /// The public holidays where the user is, by day.
+    var holidays: [Day: String] = [:] {
+        didSet {
+            needsDisplay = true
+            updateToolTips()
         }
     }
 
@@ -33,6 +49,8 @@ final class CalendarGridView: NSView {
         }
     }
 
+    /// The holiday tooltips on the days showing.
+    private(set) var holidayTips: [(rect: NSRect, name: String)] = []
     private var stepper = ScrollStepper()
 
     override var isFlipped: Bool { true }
@@ -82,8 +100,34 @@ final class CalendarGridView: NSView {
         for (index, day) in grid.days.enumerated() {
             let style = CellStyle(day: day, month: grid.month, today: today, selected: selected, range: range,
                                   hovered: hovered)
-            drawCell("\(day.day)", in: geometry.cellRect(index: index).insetBy(dx: 2, dy: 1.5),
-                     style: style, fontSize: 12)
+            let rect = geometry.cellRect(index: index).insetBy(dx: 2, dy: 1.5)
+            let isHoliday = holidays[day] != nil
+            drawCell("\(day.day)", in: rect, style: style, fontSize: 12, textLift: isHoliday ? Self.holidayTextLift : 0)
+            if isHoliday {
+                drawHolidayDot(in: rect, color: Palette.holidayColor(style.text))
+            }
+        }
+    }
+
+    private func drawHolidayDot(in rect: NSRect, color: NSColor) {
+        let side = Self.holidayDotSide
+        color.setFill()
+        NSBezierPath(ovalIn: NSRect(x: rect.midX - side / 2, y: rect.maxY - Self.holidayDotInset - side,
+                                    width: side, height: side)).fill()
+    }
+
+    /// Each holiday's name shows when the pointer rests on its day.
+    private func updateToolTips() {
+        removeAllToolTips()
+        guard case .days(let grid, _, _, _)? = page else {
+            holidayTips = []
+            return
+        }
+        holidayTips = grid.days.enumerated().compactMap { index, day in
+            holidays[day].map { (geometry.cellRect(index: index), $0) }
+        }
+        for tip in holidayTips {
+            addToolTip(tip.rect, owner: tip.name as NSString, userData: nil)
         }
     }
 
@@ -95,7 +139,7 @@ final class CalendarGridView: NSView {
         }
     }
 
-    private func drawCell(_ label: String, in rect: NSRect, style: CellStyle, fontSize: CGFloat) {
+    private func drawCell(_ label: String, in rect: NSRect, style: CellStyle, fontSize: CGFloat, textLift: CGFloat = 0) {
         let path = NSBezierPath(roundedRect: rect, xRadius: 5, yRadius: 5)
         if let fill = Palette.background(style.background) {
             fill.setFill()
@@ -107,7 +151,7 @@ final class CalendarGridView: NSView {
             path.stroke()
         }
 
-        drawCentred(label, in: rect, attributes: textAttributes(font: Palette.font(style.text, size: fontSize),
+        drawCentred(label, in: rect.offsetBy(dx: 0, dy: -textLift), attributes: textAttributes(font: Palette.font(style.text, size: fontSize),
                                                                 color: Palette.textColor(style.text)))
     }
 

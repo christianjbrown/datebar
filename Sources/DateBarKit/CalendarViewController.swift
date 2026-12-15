@@ -32,22 +32,30 @@ public final class CalendarViewController: NSViewController, CalendarGridViewDel
     let titleButtons = [makeTitleButton(tag: 0), makeTitleButton(tag: 1)]
     let previousButton: NSButton
     let nextButton: NSButton
+    /// Back to this month, shown only while another month, or a picker, is on screen.
+    let todayButton: NSButton
     weak var dismisser: CalendarDismissing?
+
+    static let todayFont = NSFont.systemFont(ofSize: 11, weight: .medium)
 
     private let clock: Clock
     private let calendar: Calendar
     private let strings: AppStrings
     private let countdown: Countdowning
+    private let holidays: HolidayLookup
     private(set) var state: CalendarState
     private var titleParts: [HeaderPart] = []
 
-    public init(clock: Clock, calendar: Calendar, strings: AppStrings, countdown: Countdowning) {
+    public init(clock: Clock, calendar: Calendar, strings: AppStrings, countdown: Countdowning,
+                holidays: HolidayLookup) {
         self.clock = clock
         self.calendar = calendar
         self.strings = strings
         self.countdown = countdown
+        self.holidays = holidays
         previousButton = Self.makeButton(symbol: "chevron.left", label: strings.previous, pointSize: 11)
         nextButton = Self.makeButton(symbol: "chevron.right", label: strings.next, pointSize: 11)
+        todayButton = NSButton(title: strings.today, target: nil, action: nil)
         state = CalendarState(today: Day(clock.now(), calendar: calendar))
         super.init(nibName: nil, bundle: nil)
     }
@@ -66,13 +74,18 @@ public final class CalendarViewController: NSViewController, CalendarGridViewDel
         previousButton.action = #selector(showPrevious)
         nextButton.target = self
         nextButton.action = #selector(showNext)
+        todayButton.target = self
+        todayButton.action = #selector(todayClicked)
+        todayButton.isBordered = false
+        todayButton.attributedTitle = NSAttributedString(
+            string: strings.today, attributes: [.font: Self.todayFont, .foregroundColor: Palette.today])
         grid.delegate = self
 
         let title = NSStackView(views: titleButtons)
         title.spacing = 4
         let buttons = NSStackView(views: [previousButton, nextButton])
         buttons.spacing = 2
-        let header = NSStackView(views: [title, NSView(), buttons])
+        let header = NSStackView(views: [title, NSView(), todayButton, buttons])
         summaryLabel.alignment = .center
         summaryLabel.lineBreakMode = .byTruncatingTail
         summaryLabel.allowsDefaultTighteningForTruncation = true
@@ -130,6 +143,10 @@ public final class CalendarViewController: NSViewController, CalendarGridViewDel
 
     @objc func showNext() {
         apply(.step(1))
+    }
+
+    @objc func todayClicked() {
+        apply(.showToday)
     }
 
     // MARK: CalendarGridViewDelegate
@@ -190,6 +207,10 @@ public final class CalendarViewController: NSViewController, CalendarGridViewDel
 
     private func render() {
         grid.page = CalendarPage(state: state, calendar: calendar)
+        grid.holidays = HolidayRegion(city: City(name: strings.currentLocation,
+                                                 timeZoneIdentifier: calendar.timeZone.identifier))
+            .map { holidays.holidays(in: $0) } ?? [:]
+        todayButton.isHidden = state.isShowingToday
         titleParts = CalendarHeader.parts(for: state, calendar: calendar)
         for (index, button) in titleButtons.enumerated() {
             button.isHidden = index >= titleParts.count

@@ -27,6 +27,19 @@ enum Palette {
     static let summaryCountFont = NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .medium)
     static let summary = NSColor.secondaryLabelColor
     static let summaryHint = NSColor.tertiaryLabelColor
+    /// Marks a public holiday, under a day and beside a city.
+    static let holiday = NSColor.systemRed
+    /// How strongly a holiday in the next or last month is marked, like its dimmed number.
+    static let adjacentHolidayAlpha: CGFloat = 0.4
+
+    /// The holiday dot under a day: white on today, dimmed in the next or last month.
+    static func holidayColor(_ text: CellStyle.Text) -> NSColor {
+        switch text {
+        case .today: return textColor(.today)
+        case .current: return holiday
+        case .adjacent: return holiday.withAlphaComponent(adjacentHolidayAlpha)
+        }
+    }
 
     static func background(_ background: CellStyle.Background) -> NSColor? {
         switch background {

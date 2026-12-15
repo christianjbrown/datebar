@@ -91,6 +91,21 @@ func coreTests() {
         try expectEqual(state.mode, .days)
         try expectEqual(state.years, 2021..<2033)
     }
+    t.run("CalendarState", "goes back to today's month from anywhere") {
+        var state = CalendarState(today: today)
+        try expect(state.isShowingToday)
+        state.apply(.step(3), calendar: monday)
+        try expect(!state.isShowingToday)
+        state.apply(.showToday, calendar: monday)
+        try expect(state.isShowingToday)
+        try expectEqual(state.month, Month(today))
+        state.apply(.select(Day(year: 2026, month: 11, day: 2)), calendar: monday)
+        state.apply(.showMonths, calendar: monday)
+        try expect(!state.isShowingToday, "a picker is not today's month")
+        state.apply(.showToday, calendar: monday)
+        try expectEqual(state.mode, .days)
+        try expectEqual(state.selected, today, "today is selected again")
+    }
     t.run("CalendarState", "changes month without moving the selection") {
         var state = CalendarState(today: today)
         state.apply(.step(2), calendar: monday)
@@ -242,8 +257,8 @@ func coreTests() {
         try expectEqual(KeyMap.action(for: .pageUp), .command(.step(-1)))
         try expectEqual(KeyMap.action(for: .pageDown), .command(.step(1)))
     }
-    t.run("KeyMap", "maps Escape and ignores everything else") {
-        try expectEqual(KeyMap.action(for: .other("t")), nil)
+    t.run("KeyMap", "maps Escape, T for today, and ignores everything else") {
+        try expectEqual(KeyMap.action(for: .other("T")), .command(.showToday))
         try expectEqual(KeyMap.action(for: .other("\u{1b}")), .dismiss)
         try expectEqual(KeyMap.action(for: .other("x")), nil)
         try expectEqual(KeyMap.action(for: .other(nil)), nil)
@@ -396,6 +411,10 @@ func localisationTests() {
         try expectEqual(AppStrings.preferred(["da"]), .danish)
         try expectEqual(AppStrings.preferred(["en-US", "de"]), .english)
     }
+    t.run("AppStrings", "names the language it picks") {
+        try expectEqual(AppStrings.preferredLanguage(["ja-JP", "de-AT"]), "de")
+        try expectEqual(AppStrings.preferredLanguage(["ja-JP"]), "en")
+    }
     t.run("AppStrings", "falls back to English") {
         try expectEqual(AppStrings.preferred(["ja-JP", "zh-Hans"]), .english)
         try expectEqual(AppStrings.preferred([]), .english)
@@ -410,9 +429,10 @@ func localisationTests() {
                        strings.rangeHint, strings.rangePending, strings.days.one, strings.days.other,
                        strings.weekdays.one, strings.weekdays.other, strings.copyTimes, strings.copied,
                        strings.countDownTo, strings.stopCountdown, strings.until, strings.today,
-                       strings.countdownHint, strings.countdownChangeHint]
+                       strings.countdownHint, strings.countdownChangeHint, strings.cityLimit]
             try expect(all.allSatisfy { !$0.isEmpty }, "\(code) has an empty string")
             try expect(strings.quit.contains("DateBar"), "\(code) quit names the app")
+            try expect(strings.cityLimit.contains("%d"), "\(code) city limit has its number")
             try expect(strings.launchAtLoginQuestion.contains("DateBar"), "\(code) question names the app")
             if code != "en" {
                 try expect(strings != .english, "\(code) is translated")

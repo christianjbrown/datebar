@@ -12,9 +12,10 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
         let store: CityStore
         let ticker: Ticking
         let pasteboard: TextPasteboard
+        let holidays: HolidayLookup
 
         public init(clock: Clock, calendar: Calendar, strings: AppStrings, catalogue: CityCatalogue,
-                    store: CityStore, ticker: Ticking, pasteboard: TextPasteboard) {
+                    store: CityStore, ticker: Ticking, pasteboard: TextPasteboard, holidays: HolidayLookup) {
             self.clock = clock
             self.calendar = calendar
             self.strings = strings
@@ -22,6 +23,7 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
             self.store = store
             self.ticker = ticker
             self.pasteboard = pasteboard
+            self.holidays = holidays
         }
     }
 
@@ -56,7 +58,8 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
 
     public init(dependencies: Dependencies) {
         self.dependencies = dependencies
-        worldClock = WorldClock(calendar: dependencies.calendar, currentLocationName: dependencies.strings.currentLocation)
+        worldClock = WorldClock(calendar: dependencies.calendar, currentLocationName: dependencies.strings.currentLocation,
+                                holidays: dependencies.holidays)
         labeler = CityLabeler(locale: dependencies.calendar.locale)
         sharedTimes = SharedTimes(calendar: dependencies.calendar, fallbackName: dependencies.strings.currentLocation)
         state = WorldClockState(cities: dependencies.store.load() ?? City.defaults)
@@ -85,7 +88,6 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
         rowsStack.spacing = Self.rowSpacing
         suggestionsStack.orientation = .vertical
         suggestionsStack.spacing = 0
-        field.placeholderString = dependencies.strings.addCity
         field.delegate = self
 
         let stack = NSStackView(views: [header, rowsStack, timeShift, field, suggestionsStack])
@@ -197,6 +199,9 @@ public final class WorldClockViewController: NSViewController, NSTextFieldDelega
 
         cogButton.image = Self.cogImage(editing: state.isEditing, label: dependencies.strings.editCities)
         field.isHidden = !state.isEditing
+        field.isEnabled = !state.isFull
+        field.placeholderString = state.isFull
+            ? String(format: dependencies.strings.cityLimit, WorldClockState.cityLimit) : dependencies.strings.addCity
         if field.stringValue != state.query {
             field.stringValue = state.query
         }

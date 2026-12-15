@@ -147,6 +147,27 @@ func kitTests() {
             try expect(pixel.blueComponent > 0.8 && pixel.blueComponent - pixel.redComponent > 0.4, "today is blue in \(appearance): \(pixel)")
         }
     }
+    t.run("CalendarGridView", "marks holidays with a dot and names them in a tooltip") {
+        let (grid, _, _) = makeGrid()
+        grid.page = daysPage
+        let first = MonthGrid(month: Month(today), calendar: calendar).days
+        grid.holidays = [first[0]: "Earlier", first[23]: "Today's holiday", first[10]: "Holiday"]
+        try expectEqual(grid.holidayTips.map(\.name), ["Earlier", "Holiday", "Today's holiday"])
+        try expectEqual(grid.holidayTips[1].rect, GridGeometry.standard.cellRect(index: 10))
+        let rep = render(grid)
+        let scale = CGFloat(rep.pixelsWide) / grid.bounds.width
+        let cell = GridGeometry.standard.cellRect(index: 10).insetBy(dx: 2, dy: 1.5)
+        let dot = rep.colorAt(x: Int(cell.midX * scale), y: Int((cell.maxY - CalendarGridView.holidayDotInset - 1.5) * scale))!
+            .usingColorSpace(.sRGB)!
+        try expect(dot.redComponent > 0.8 && dot.greenComponent < 0.5, "a red dot: \(dot)")
+        grid.page = monthsPage
+        try expectEqual(grid.holidayTips.count, 0, "no tooltips on a picker")
+    }
+    t.run("Palette", "dims a holiday's dot with its day, and whitens it on today") {
+        try expectEqual(Palette.holidayColor(.current), Palette.holiday)
+        try expectEqual(Palette.holidayColor(.today), Palette.textColor(.today))
+        try expectEqual(Palette.holidayColor(.adjacent).alphaComponent, Palette.adjacentHolidayAlpha)
+    }
     t.run("CalendarGridView", "draws a week number beside each row of days") {
         let (grid, _, _) = makeGrid()
         grid.page = daysPage

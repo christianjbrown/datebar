@@ -29,6 +29,7 @@ public enum KeyMap {
     private static func action(forCharacters characters: String?) -> KeyAction? {
         switch characters {
         case "\u{1b}": return .dismiss
+        case "t": return .command(.showToday)
         default: return nil
         }
     }
