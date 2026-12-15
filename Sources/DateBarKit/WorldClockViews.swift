@@ -38,10 +38,11 @@ enum WorldClockStyle {
     static let zoneCodeColor = NSColor.secondaryLabelColor
     /// The letters sit closer to the name than the other parts of a row do.
     static let zoneCodeSpacing: CGFloat = 3
-    /// The holiday dot beside a city, the same mark as under a day in the calendar.
-    static let holidaySymbol = "circle.fill"
-    static let holidayPointSize: CGFloat = 5
-    static let holidaySpacing: CGFloat = 4
+    /// A public holiday's name sits under the city's, small and in a quieter red.
+    static let holidayFont = NSFont.systemFont(ofSize: 10)
+    /// A long holiday name is cut short, with the whole name in its tooltip, rather than
+    /// widening the popover: just below the priority the popover's fitted size is worked out at.
+    static let holidayCompression = NSLayoutConstraint.Priority(NSLayoutConstraint.Priority.fittingSizeCompression.rawValue - 1)
 
     static func label(_ text: String, font: NSFont, color: NSColor) -> NSTextField {
         let label = NSTextField(labelWithString: text)
@@ -65,7 +66,7 @@ enum WorldClockStyle {
 }
 
 /// One city on the world clock: a radio button that puts it in the menu bar, an optional remove
-/// button, the name with its time zone and a dot on a public holiday, and on the right a sun or
+/// button, the name with its time zone and under it any public holiday, and on the right a sun or
 /// moon and the time.
 final class WorldClockRowView: NSStackView {
     /// On for the one city the menu bar shows, or for the current location when it shows none.
@@ -73,8 +74,8 @@ final class WorldClockRowView: NSStackView {
     let nameLabel: NSTextField
     /// The time zone's code, "(AWST)" or "(GMT+7)". Cities only: the current location is not a city.
     let zoneCodeLabel: NSTextField?
-    /// Only on a public holiday there, with the holiday's name as its tooltip.
-    let holidayIcon: NSImageView?
+    /// Only on a public holiday there: its name, also in the tooltip in case it is cut short.
+    let holidayLabel: NSTextField?
     let timeLabel: NSTextField
     let periodIcon: NSImageView
     /// The weekday, shown only when it is not today here.
@@ -100,14 +101,11 @@ final class WorldClockRowView: NSStackView {
             WorldClockStyle.label(String(format: WorldClockStyle.zoneCodeFormat, $0), font: WorldClockStyle.zoneCodeFont,
                                   color: WorldClockStyle.zoneCodeColor)
         }
-        holidayIcon = row.holiday.map { holiday in
-            let configuration = NSImage.SymbolConfiguration(pointSize: WorldClockStyle.holidayPointSize, weight: .regular)
-            let view = NSImageView(image: NSImage(systemSymbolName: WorldClockStyle.holidaySymbol,
-                                                  accessibilityDescription: holiday)!
-                .withSymbolConfiguration(configuration)!)
-            view.contentTintColor = Palette.holiday
-            view.toolTip = holiday
-            return view
+        holidayLabel = row.holiday.map { holiday in
+            let label = WorldClockStyle.label(holiday, font: WorldClockStyle.holidayFont, color: Palette.holidayName)
+            label.toolTip = holiday
+            label.setContentCompressionResistancePriority(WorldClockStyle.holidayCompression, for: .horizontal)
+            return label
         }
         timeLabel = WorldClockStyle.label(row.time, font: isCurrent ? WorldClockStyle.currentLocationTimeFont
                                                                     : WorldClockStyle.timeFont, color: .labelColor)
@@ -135,13 +133,14 @@ final class WorldClockRowView: NSStackView {
         super.init(frame: .zero)
         removeGap?.widthAnchor.constraint(equalToConstant: WorldClockStyle.buttonSide).isActive = true
         nameLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        // The name, its letters and its holiday dot stretch together, so they sit right after
-        // the name.
-        let nameGroup = NSStackView(views: [nameLabel] + [zoneCodeLabel, holidayIcon].compactMap { $0 })
-        nameGroup.spacing = WorldClockStyle.holidaySpacing
-        if zoneCodeLabel != nil {
-            nameGroup.setCustomSpacing(WorldClockStyle.zoneCodeSpacing, after: nameLabel)
-        }
+        // The name and its letters stretch together, so the letters sit right after the name,
+        // with any holiday underneath.
+        let nameLine = NSStackView(views: [nameLabel] + [zoneCodeLabel].compactMap { $0 })
+        nameLine.spacing = WorldClockStyle.zoneCodeSpacing
+        let nameGroup = NSStackView(views: [nameLine] + [holidayLabel].compactMap { $0 })
+        nameGroup.orientation = .vertical
+        nameGroup.alignment = .leading
+        nameGroup.spacing = 0
         nameGroup.setHuggingPriority(WorldClockStyle.nameHugging, for: .horizontal)
         let views: [NSView?] = [chooseButton, removeButton ?? removeGap, nameGroup, weekdayLabel, periodIcon, timeLabel]
         for view in views.compactMap({ $0 }) {

@@ -27,8 +27,11 @@ enum Palette {
     static let summaryCountFont = NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .medium)
     static let summary = NSColor.secondaryLabelColor
     static let summaryHint = NSColor.tertiaryLabelColor
-    /// Marks a public holiday, under a day and beside a city.
+    /// Marks a public holiday under a day.
     static let holiday = NSColor.systemRed
+    /// How strongly a holiday's name under a city is coloured, quieter than the city itself.
+    static let holidayNameAlpha: CGFloat = 0.7
+    static let holidayName = holiday.withAlphaComponent(holidayNameAlpha)
     /// How strongly a holiday in the next or last month is marked, like its dimmed number.
     static let adjacentHolidayAlpha: CGFloat = 0.4
 

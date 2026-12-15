@@ -454,7 +454,7 @@ func worldClockKitTests() {
         let (controller, _, _) = makeWorldClock(date(2026, 11, 18, hour: 12), holidays: holidays)
         _ = controller.view
         @MainActor func london() -> WorldClockRowView { rowViews(controller).first { $0.nameLabel.stringValue.hasSuffix(" London") }! }
-        try expect(london().holidayIcon == nil)
+        try expect(london().holidayLabel == nil)
         controller.show(day: christmas)
         try expectEqual(london().holidayIcon?.toolTip, "Christmas Day")
     }
@@ -760,7 +760,7 @@ func worldClockKitTests() {
         }
         let zoneCode = ZoneCode()
         var cut: [String] = []
-        for city in CityCatalogue.standard(knownIdentifiers: TimeZone.knownTimeZoneIdentifiers).cities {
+        for city in CityCatalogue.standard(knownIdentifiers: TimeZone.knownTimeZoneIdentifiers, countryLocale: Locale(identifier: "en_GB")).cities {
             for moment in [date(2026, 1, 15), date(2026, 7, 15)] {
                 let row = WorldClockRow(city: city, time: time, isDaytime: true, weekday: weekday,
                                         zoneCode: zoneCode.code(for: city.timeZone!, at: moment), holiday: "Holiday")
@@ -779,14 +779,14 @@ func worldClockKitTests() {
         }
         try expectEqual(cut, [], "cut short with \(weekday) and \(time)")
     }
-    t.run("WorldClockRowView", "puts a dot after the name on a holiday, named in its tooltip") {
+    t.run("WorldClockRowView", "names a holiday under the city in a quieter red, cut short rather than widening") {
         let row = WorldClockRow(city: City.defaults[3], time: "12:00", isDaytime: true, weekday: nil,
                                 zoneCode: "GMT", holiday: "Christmas Day")
         let view = WorldClockRowView(row: row, name: "London", periodLabel: "Daytime", removeLabel: nil, target: nil,
                                      removeAction: nil, tag: 0)
-        try expectEqual(view.holidayIcon?.toolTip, "Christmas Day")
-        try expectEqual(view.holidayIcon?.image?.accessibilityDescription, "Christmas Day")
-        try expectEqual(view.holidayIcon?.contentTintColor, Palette.holiday)
+        try expectEqual(view.holidayLabel?.stringValue, "Christmas Day")
+        try expectEqual(view.holidayLabel?.toolTip, "Christmas Day")
+        try expectEqual(view.holidayLabel?.textColor, Palette.holidayName)
         let group = view.arrangedSubviews[1] as! NSStackView
         try expect(group.arrangedSubviews == [view.nameLabel, view.zoneCodeLabel!, view.holidayIcon!])
         let plain = WorldClockRowView(row: WorldClockRow(city: City.defaults[3], time: "12:00", isDaytime: true, weekday: nil),
