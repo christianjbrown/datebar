@@ -1,5 +1,7 @@
 DateBar is a menu bar app. It has no Dock icon and no window of its own.
 
+Since the last review it has grown well beyond a month view. What it does that other menu bar calendars do not: it counts the days, nights, weekdays and work days between two dates; it carries the public holidays of nearly every country offline, by state in Australia and by nation in the UK, and names them under each city on its world clock; its clocks follow the daylight saving of whichever day is picked; a slider moves every clock through the day and the times copy out as one line for a message; and a countdown or any city's time can sit in the menu bar.
+
 On first launch it asks whether to open at login. After that, click the calendar icon near the right of the menu bar to open it. Four things to try:
 
 1. Day counter: click any date, then a second date. The line under the calendar shows the number of days between them, the nights, and how many of the days are weekdays, both ends included. When the range takes in a public holiday on a weekday, such as 21 to 31 December, it also shows the work days without the holidays, using the holidays of the city picked with the radio button in the world clock, or the Mac's own region for the current location.

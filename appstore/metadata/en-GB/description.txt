@@ -1,4 +1,4 @@
-A small calendar for your menu bar, with a world clock on top and a day counter underneath. Click the icon, see the month and the time around the world, click away.
+Count the days between any two dates: days, nights, weekdays and work days, with the public holidays of nearly every country built in. Then see what time, and what day, it is around the world. All one click away in your menu bar.
 
 Count the days
 • Click a date, then another. The line under the calendar tells you how many days that is, how many nights, and how many of the days are weekdays, both ends included. Handy for notice periods, holidays and deadlines. When public holidays fall on weekdays, it also counts the work days without them.

@@ -26,8 +26,9 @@ let captionFontSize: CGFloat = 56
 let captionInset: CGFloat = 110
 /// Any day will do. This one is fictional and only picks which month is on show.
 let shownDay = DateComponents(year: 2027, month: 5, day: 13, hour: 12)
-/// The two dates clicked to show off the day count.
-let rangeEnds = [Day(year: 2027, month: 5, day: 10), Day(year: 2027, month: 5, day: 21)]
+/// The two dates clicked to show off the day count. The range ends on a public holiday where
+/// the shots are taken, so the count shows work days and the clocks name the holiday.
+let rangeEnds = [Day(year: 2027, month: 5, day: 10), Day(year: 2027, month: 5, day: 31)]
 /// The time zone the screenshots are taken in, which the world clock's current location row
 /// shows. Fictional, and picked to sit between the default cities.
 let shownTimeZone = TimeZone(identifier: "America/Chicago")!
@@ -94,8 +95,8 @@ struct Captions {
 /// listing is in English only.
 let languages: [(store: String, app: String, locale: String, captions: Captions)] = [
     ("en-GB", "en", "en_GB", Captions(
-        dayCount: "Count the days between any two dates", addCity: "Add any city to your world clock",
-        months: "Click the month to see the whole year", dark: "Follows light and dark mode")),
+        dayCount: "Count days, nights and work days between two dates", addCity: "Add any city to your world clock",
+        months: "Click the month to see the whole year", dark: "Public holidays for nearly every country, built in")),
 ]
 
 let shots = [
