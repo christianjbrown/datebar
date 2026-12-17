@@ -1,1 +1,1 @@
-The month with week numbers, a world clock you can slide through time, and a day counter that knows the nights. One click away in your menu bar.
+Count the days, nights and work days between any two dates, with public holidays for nearly every country built in. Plus a world clock you can slide through time.
