@@ -9,7 +9,8 @@ public enum AppComposition {
         let strings = AppStrings.preferred(Locale.preferredLanguages)
         let holidays = HolidayBook(language: AppStrings.preferredLanguage(Locale.preferredLanguages))
         let loginItem = SMAppService.mainApp
-        let errorPresenter = AlertErrorPresenter(title: strings.launchAtLoginFailed)
+        let errorPresenter = AlertErrorPresenter(title: strings.launchAtLoginFailed,
+                                                 errorLog: SystemErrorLog())
         let clock = SystemClock()
         let calendar = Calendar.autoupdatingCurrent
         let countdown = CountdownKeeper(store: DefaultsCountdownStore(settings: UserDefaults.standard))

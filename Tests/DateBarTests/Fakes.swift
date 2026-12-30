@@ -71,6 +71,11 @@ final class FakeErrorPresenter: ErrorPresenting {
     func present(_ error: Error) { errors.append(error) }
 }
 
+final class FakeErrorLog: ErrorLogging {
+    private(set) var errors: [Error] = []
+    func log(_ error: Error) { errors.append(error) }
+}
+
 @MainActor
 final class FakeQuestion: LaunchAtLoginAsking {
     var answer = true
