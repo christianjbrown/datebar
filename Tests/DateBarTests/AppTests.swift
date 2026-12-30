@@ -268,16 +268,36 @@ func appTests() {
         closer.invalidate()
         try expect(item.menu == nil)
     }
-    t.run("AlertErrorPresenter", "shows the error under a fixed headline") {
-        let presenter = AlertErrorPresenter(title: "Headline")
-        let alert = presenter.makeAlert(for: NSError(domain: "test", code: 1,
-                                                     userInfo: [NSLocalizedDescriptionKey: "Details"]))
+    t.run("AlertErrorPresenter", "shows only the headline and logs the error") {
+        let log = FakeErrorLog()
+        let presenter = AlertErrorPresenter(title: "Headline", errorLog: log)
+        let alert = presenter.makeAlert()
         try expectEqual(alert.messageText, "Headline")
         try expectEqual(alert.informativeText, "")
-        let closer = Timer(timeInterval: 0.2, repeats: false) { _ in MainActor.assumeIsolated { NSApp.abortModal() } }
+        let raw = NSError(domain: "SMAppServiceErrorDomain", code: 125, userInfo: [
+            NSLocalizedDescriptionKey: "Raw description",
+            NSLocalizedRecoverySuggestionErrorKey: "Raw recovery",
+        ])
+        nonisolated(unsafe) var shown: [String] = []
+        let closer = Timer(timeInterval: 0.2, repeats: false) { _ in
+            MainActor.assumeIsolated {
+                var views = [NSApp.modalWindow?.contentView].compactMap { $0 }
+                while let view = views.popLast() {
+                    views.append(contentsOf: view.subviews)
+                    if let field = view as? NSTextField { shown.append(field.stringValue) }
+                }
+                NSApp.abortModal()
+            }
+        }
         RunLoop.main.add(closer, forMode: .common)
-        presenter.present(FakeError())
+        presenter.present(raw)
         closer.invalidate()
+        try expect(shown.contains("Headline"))
+        try expect(!shown.contains { $0.contains("Raw") || $0.contains("SMAppService") })
+        try expectEqual(log.errors.map { ($0 as NSError).code }, [125])
+    }
+    t.run("SystemErrorLog", "takes an error") {
+        SystemErrorLog().log(FakeError())
     }
     t.run("DayChangeObserver", "reports midnight, clock, time zone and wake notifications") {
         let center = NotificationCenter()
